@@ -1,0 +1,107 @@
+# MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
+
+## 💰 Hoja de Ruta 2027 — Módulo Económico de Pluses y Productividad por Puntos (Especificación de Lendo, 2026-11-30)
+*Objetivo principal de la app: que los compañeros puedan ver de un vistazo qué festivos, sábados y domingos trabajan y el **importe bruto estimado** de todos sus pluses mensuales (y anuales), con soporte para el nuevo régimen retributivo que entra en vigor el **1 de enero de 2027**.*
+
+### 1. Conceptos retributivos (importes brutos)
+1. **Festivos, Domingos y Sábados:**
+   - **Tarifa actual (2026):** `48,74 €` brutos por festivo/domingo completo. Los **sábados** se cobran como **medio festivo** (`24,37 €`).
+   - **Cambio el 01/01/2027:** Los **sábados pasan a contar como festivo completo** (igual que domingos y festivos). El importe exacto del festivo para 2027 subirá ligeramente respecto a `48,74 €` (pendiente de confirmar cifra oficial → diseñar la tarifa como constante/parámetro fácilmente actualizable).
+2. **Plus de Turnicidad (Tardes y Noches):**
+   - **Tarde (`T`):** `15,84 €` brutos por turno trabajado.
+   - **Noche (`N`):** el **doble** que la tarde (`31,68 €` brutos por turno trabajado).
+   - **Mañana (`M`):** `0 €` (sin plus de tarde/noche).
+3. **Nueva Productividad por Puntos (desde 01/01/2027 — solo por asistencia efectiva):**
+   - **Valor fijo por punto:** `15,00 €` brutos/punto.
+   - **Tramos de días puntuables:** días de **`1` punto (`15 €`)**, **`1,5` puntos (`22,50 €`)** y **`2` puntos (`30 €`)** para incentivar la asistencia y evitar asuntos propios en fechas clave.
+   - **Calendario de puntos:** todavía no se conocen oficialmente qué fechas exactas llevarán `1`, `1,5` o `2` puntos (diseñar tabla configurable por fecha).
+   - **Condición clave (asistencia efectiva / desmarcado interactivo):** Solo se cobra si el agente **acude a trabajar**. Si un compañero pide un día (asunto propio / ausencia) en un día puntuado, debe poder **deseleccionar ese día** en el calendario para que el resumen mensual/anual **recalcule al instante** el importe bruto real que va a percibir.
+
+### 2. Reglas de cálculo confirmadas por Lendo (2026-11-30)
+1. **Desmarcar un día (asunto propio / ausencia):** Los **únicos días desmarcables** son los días con puntos (por defecto vienen todos **marcados**). Al desmarcar un día puntuado (ej. un domingo de `1,5` puntos), resta **únicamente el dinero de los puntos** de ese día. Por sentencia judicial, los pluses de festivo, sábado, domingo, tarde y noche asignados al turno se cobran igualmente aunque el agente no acuda.
+2. **Acumulación total:** Todos los conceptos son acumulables en un mismo día (ej. domingo de noche con 2 puntos suma festivo + plus noche + 2 puntos).
+3. **Domingos y festivos trasladados al lunes:** Un festivo en domingo cuenta como 1 festivo (no doble), y si el festivo se traslada al lunes (`GijonHolidaysEngine` ya lo calcula), ese lunes también se cobra como festivo si se trabaja.
+4. **Tarifas parametrizadas por año:** Todos los años suben tanto los festivos como los pluses de tarde/noche. Al desconocerse todavía la subida exacta de 2027, las tarifas se almacenan en una tabla/configuración por año y la prueba ficticia de Diciembre usará las tarifas actuales (`48,74 €` festivo/domingo, `24,37 €` sábado en 2026, `15,84 €` tarde, `31,68 €` noche y `15,00 €`/punto).
+
+### 3. Siguiente paso acordado (Prueba ficticia en Diciembre)
+- Antes de disponer del listado oficial de días con puntos de 2027 y de la subida exacta del festivo, realizar una **prueba ficticia sobre el mes de Diciembre** combinando:
+  - Festivos, sábados y domingos trabajados.
+  - Pluses de tardes (`15,84 €`) y noches (`31,68 €`).
+  - Días ficticios de `1`, `1,5` y `2` puntos (`15 €`/punto) con capacidad de **deseleccionar/marcar ausencia** para comprobar el recálculo en vivo en el resumen del mes.
+
+---
+
+## v0.3.3 (build 13) — 2026-11-30
+- **Infraestructura de tarifas por año + panel transparente «Tarifas aplicadas» (`PayAndPointsEngine.java`, `bottom_sheet_rates.xml`, `MainActivity.java`):**
+  - Centralizada la tabla `YearRates` por año (`getRatesForYear`), lista para actualizar en 1 línea las cifras oficiales de 2027 (ya incluye sábado como festivo completo desde 01/01/2027).
+  - Al pulsar la tarjeta de «Pluses brutos estimados», se abre un `BottomSheetDialog` cristal mostrando las tarifas exactas aplicadas al año en pantalla y la nota legal/provisional correspondiente.
+
+## v0.3.2 (build 12) — 2026-11-30
+- **Micro-ajuste anti-desborde en 360px (`MainActivity.java`):**
+  - Cuando **Hoy** coincide con un día con puntos, la etiqueta inferior muestra limpiamente `1p` / `1.5p` / `2p` (sin el prefijo `HOY·`), dejando el protagonismo de hoy al borde grueso `3dp` blanco para evitar cualquier apriete horizontal en pantallas estrechas.
+
+## v0.3.1 (build 11) — 2026-11-30
+- **Celda HOY destacada y botón «Hoy» con respuesta visual (`MainActivity.java`):**
+  - Prioridad máxima de borde para `isToday` (`3dp` blanco puro en celdas de color y `#F43F5E` en Descanso blanco) + etiqueta `HOY` visible dentro de la celda.
+  - Botón superior `Hoy` ahora hace scroll suave al calendario y dispara un rebote/destello rápido (`ObjectAnimator` 420ms) sobre la celda de hoy para confirmar visualmente la acción incluso estando ya en el mes actual.
+
+## v0.3.0 (build 10) — 2026-11-30
+- **Módulo económico de pluses brutos + prueba ficticia de puntos en Diciembre 2026 (`PayAndPointsEngine.java`, `MainActivity.java`, `activity_main.xml`):**
+  - **Cálculo de pluses brutos (`Mes / Año`):** Festivos/Domingos (`48,74 €`), Sábados (`24,37 €` en 2026 · `48,74 €` desde 2027), Tardes (`15,84 €`), Noches (`31,68 €`) y Productividad por puntos (`15,00 €`/pto).
+  - **Prueba ficticia Diciembre 2026:** `2p` (24, 25, 31 dic), `1.5p` (domingos y festivos dic) y `1p` (sábados dic) únicamente en días trabajados por el grupo activo.
+  - **Animación de respiración y toque interactivo:** Las celdas con puntos activos muestran borde dorado, etiqueta (`1p`, `1.5p`, `2p`) y pulso suave (`ObjectAnimator` escala/alpha). Al pulsar un día con puntos se desmarca/reactiva (persistido en `SharedPreferences`), deteniendo la respiración, tachando los puntos y restando **únicamente** el importe de puntos en el resumen mensual/anual.
+
+## v0.2.7 (build 9) — 2026-11-30
+- **Máxima viveza y recorte en números de Sábados y Domingos (`MainActivity.java`):**
+  - Saturación máxima en celdas de color y cabecera: Domingos `#FF1744` y Sábados `#FF9100`.
+  - Tamaño subido a `12.5sp` en negrita y sombra sutil de contraste (`setShadowLayer`) sobre las celdas de color para que no se apaguen sobre el azul claro y el verde.
+
+## v0.2.6 (build 8) — 2026-11-30
+- **Contraste de sábados y domingos en el calendario (`MainActivity.java`):**
+  - **Domingos (`D` + números):** rojo vivo (`#FF5252` sobre celdas de color y `#DC2626` sobre Descanso blanco) en negrita.
+  - **Sábados (`S` + números):** naranja vivo (`#FB923C` sobre celdas de color y `#EA580C` sobre Descanso blanco) en negrita.
+  - **Festivos:** conservados con amarillo y estrella `★`.
+
+## v0.2.5 (build 7) — 2026-11-30
+- **Colores más vivos para Mañanas y Tardes:**
+  - **Mañanas (M):** Subida de intensidad en celdas (`#B30EA5E9`, 70 % opacidad con letra blanca `#FFFFFF`), Hero (`bg_hero_sky.xml` con `#BF0284C7`) y KPI (`#590EA5E9`).
+  - **Tardes (T):** Subida de intensidad en celdas (`#B316A34A`, 70 % opacidad con letra blanca `#FFFFFF`), Hero (`bg_hero_emerald.xml` con `#BF15803D`) y KPI (`#5916A34A`).
+  - **Noches (N) y Descanso (L):** Conservados sin cambios.
+
+## v0.2.4 (build 6) — 2026-11-30
+- **Blanco real de alto contraste para Descanso (`L`):**
+  - Sustituido el blanco semitransparente (`#2EFFFFFF`, que se veía gris oscuro sobre el fondo marino) por blanco sólido luminoso (`#F1F5F9` en celdas, `#E2E8F0` en KPI y degradado `#F8FAFC` → `#CBD5E1` en `bg_hero_white.xml`).
+  - Texto oscuro de alto contraste (`#0F172A` / `#334155`) sobre las superficies blancas de Descanso (domingos `#DC2626` y festivos `#B45309`).
+
+## v0.2.3 (build 5) — 2026-11-29
+- **Navegación mensual armoniosa (`activity_main.xml`):**
+  - Sustituidos los antiguos triángulos de texto `◀` / `▶` por botones circulares *Liquid Glass* (`bg_nav_circle.xml`, `36dp × 36dp` con efecto *ripple* circular) e iconos vectoriales finos con extremos redondeados (`ic_chevron_left.xml` e `ic_chevron_right.xml`).
+
+## v0.2.2 (build 4) — 2026-11-29
+- **Nueva paleta de colores de turnos unificada en toda la app (Ley 14):**
+  - **Mañana (M):** Azul claro (`#38BDF8` / `#7DD3FC`, fondo `bg_hero_sky`).
+  - **Tarde (T):** Verde (`#22C55E` / `#4ADE80`, fondo `bg_hero_emerald`).
+  - **Noche (N):** Azul oscuro (`#1E3A8A` / `#2563EB` / `#60A5FA`, nuevo fondo `bg_hero_navy`).
+  - **Descanso (L):** Blanco (`#FFFFFF` / cristal blanco `#2EFFFFFF`, nuevo fondo `bg_hero_white`).
+  - Aplicado de forma coherente en tarjeta Hero, celdas del calendario, tarjetas KPI (etiqueta actualizada a *Descanso*) y puntos de color de la leyenda (`SpannableString` en `tv_legend`).
+
+## v0.2.1 (build 3) — 2026-11-29
+- **Corrección visual en dispositivo real (Android 15/16 · `targetSdk 36`):**
+  - **Safe Area (`WindowInsetsCompat`):** Habilitado `WindowCompat.setDecorFitsSystemWindows(getWindow(), false)`, iconos claros en barras del sistema (`WindowInsetsControllerCompat`) y listener de `systemBars | displayCutout` sobre `ScrollView#root_scroll` con `android:clipToPadding="false"`, eliminando el solapamiento del título con la barra de estado.
+  - **Cabecera anti-desborde en 360px (`activity_main.xml`):** Título principal `"Calendario de Turnos"` en una línea superior con `autoSizeTextType="uniform"` y fila secundaria dedicada 50%/50% para `btn_group_selector` y `btn_today`.
+  - **Centrado en celdas y KPIs (`MainActivity.java`):** Asignado `LayoutParams(WRAP_CONTENT, WRAP_CONTENT)` y `Gravity.CENTER` a `tvDay`, `tvShift`, `tvVal` y `tvLbl` para evitar alineación pegada al borde izquierdo.
+  - **Anti-viudas y 1 línea:** Compactado el texto de racha (`"Día X/Y · Turno en N días"`), detalle diario (`"EEEE, d MMM yyyy · Turno"`), leyenda inferior con `★&#160;Festivo` y `autoSizeTextType="uniform"` (`8sp..10sp`) en 1 fila, y `tv_stats_title` (`11sp..14sp`, `maxLines="1"`).
+
+## v0.2.0 (build 2) — 2026-11-29
+- **Rediseño Premium Liquid Glass:**
+  - **Tarjeta Hero «Tu turno de hoy»:** degradado cristal con color dinámico según el turno (ámbar Mañana, cielo Tarde, índigo Noche, esmeralda Libre), badge circular, indicador de racha (*«Día X de 6»*) y cuenta atrás al próximo cambio (`ShiftCalendarEngine.getStreakInfo`).
+  - **Selector de grupo en `BottomSheetDialog` cristal** (`bottom_sheet_groups.xml`) con chips agrupados en *2 Turnos* y *3 Turnos* (reemplaza el `AlertDialog` nativo).
+  - **Calendario táctil:** gesto deslizar izquierda/derecha para pasar de mes (`GestureDetector`), festivos marcados con `★` dorada y leyenda compacta en 1 fila.
+  - **Tarjetas KPI de métricas con selector `Mes / Año`:** pastillas individuales con número grande y color propio (Mañanas, Tardes, Noches, Libres, Sábados, Festivos/Dom).
+
+## v0.1.0 (build 1) — 2026-11-29
+- **Nacimiento de la app nativa independiente (`com.zeustata.calendarioturnos`):** Rescatado el módulo de Calendario de Turnos desde `Portal_Policia_Gijon` como proyecto Android nativo 100 % offline, preparado para recibir las novedades del próximo año.
+- **Motores portados:**
+  - `GijonHolidaysEngine.java`: festivos fijos nacionales, Asturias y Gijón + traslados de domingo a lunes + Pascua (Jueves Santo, Viernes Santo, Martes de Carnaval / Antroxu).
+  - `ShiftCalendarEngine.java`: 10 grupos completos (`2 Turnos AN/BN/AP/BP` ciclo 24 días y `3 Turnos AN/BN/CN/AP/BP/CP` ciclo 36 días) con contadores mensuales y anuales (Mañanas, Tardes, Noches, Sábados trabajados, Festivos/Domingos trabajados).
+- **Interfaz inicial (`MainActivity`):** Acabado oscuro *Liquid Glass*, selector de grupo guardado en `SharedPreferences`, navegación mensual + botón «Hoy», cuadrícula mensual con colores diferenciados por turno y festivos marcados, y tarjetas de resumen mensual y anual.

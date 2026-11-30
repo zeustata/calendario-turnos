@@ -1,0 +1,692 @@
+package com.zeustata.calendarioturnos;
+
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.view.GestureDetector;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import com.zeustata.calendarioturnos.engine.GijonHolidaysEngine;
+import com.zeustata.calendarioturnos.engine.PayAndPointsEngine;
+import com.zeustata.calendarioturnos.engine.PayAndPointsEngine.PaySummary;
+import com.zeustata.calendarioturnos.engine.PayAndPointsEngine.YearRates;
+import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine;
+import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.DayStreakInfo;
+import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftGroup;
+import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftStats;
+import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftType;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final String PREFS_NAME = "calendario_turnos_prefs";
+    private static final String KEY_GROUP = "selected_group";
+    private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
+    private static final String[] MONTH_NAMES = {
+            "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    };
+    private static final String[] WEEKDAYS = {"L", "M", "X", "J", "V", "S", "D"};
+
+    private ShiftGroup currentGroup;
+    private YearMonth currentMonth;
+    private LocalDate selectedDate;
+    private boolean showYearStats = false;
+
+    private TextView btnGroupSelector;
+    private LinearLayout cardHeroToday;
+    private TextView tvHeroKicker;
+    private TextView tvHeroShift;
+    private TextView tvHeroBadge;
+    private TextView tvHeroStreak;
+    private TextView tvMonthTitle;
+    private TextView tvDayDetail;
+    private TextView tvStatsTitle;
+    private TextView btnTabMonth;
+    private TextView btnTabYear;
+    private LinearLayout llWeekdays;
+    private LinearLayout llCalendarGrid;
+    private LinearLayout llKpiRow1;
+    private LinearLayout llKpiRow2;
+    private TextView tvPayTotal;
+    private TextView tvPayBreakdown;
+    private ScrollView rootScroll;
+    private View todayCellView;
+    private Set<String> uncheckedPointDates = new HashSet<>();
+    private final List<ObjectAnimator> activePulseAnimators = new ArrayList<>();
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (insetsController != null) {
+            insetsController.setAppearanceLightStatusBars(false);
+            insetsController.setAppearanceLightNavigationBars(false);
+        }
+
+        rootScroll = findViewById(R.id.root_scroll);
+        ViewCompat.setOnApplyWindowInsetsListener(rootScroll, (v, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(rootScroll);
+
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        currentGroup = ShiftGroup.fromId(prefs.getString(KEY_GROUP, ShiftGroup.AN_3TURNOS.id));
+        Set<String> savedUnchecked = prefs.getStringSet(KEY_UNCHECKED_POINTS, null);
+        if (savedUnchecked != null) {
+            uncheckedPointDates = new HashSet<>(savedUnchecked);
+        }
+        LocalDate today = LocalDate.now();
+        currentMonth = YearMonth.from(today);
+        selectedDate = today;
+
+        TextView tvVersion = findViewById(R.id.tv_version);
+        tvVersion.setText("v" + BuildConfig.VERSION_NAME + " · Gijón");
+
+        btnGroupSelector = findViewById(R.id.btn_group_selector);
+        cardHeroToday = findViewById(R.id.card_hero_today);
+        tvHeroKicker = findViewById(R.id.tv_hero_kicker);
+        tvHeroShift = findViewById(R.id.tv_hero_shift);
+        tvHeroBadge = findViewById(R.id.tv_hero_badge);
+        tvHeroStreak = findViewById(R.id.tv_hero_streak);
+        tvMonthTitle = findViewById(R.id.tv_month_title);
+        tvDayDetail = findViewById(R.id.tv_day_detail);
+        tvStatsTitle = findViewById(R.id.tv_stats_title);
+        btnTabMonth = findViewById(R.id.btn_tab_month);
+        btnTabYear = findViewById(R.id.btn_tab_year);
+        llWeekdays = findViewById(R.id.ll_weekdays);
+        llCalendarGrid = findViewById(R.id.ll_calendar_grid);
+        llKpiRow1 = findViewById(R.id.ll_kpi_row1);
+        llKpiRow2 = findViewById(R.id.ll_kpi_row2);
+        tvPayTotal = findViewById(R.id.tv_pay_total);
+        tvPayBreakdown = findViewById(R.id.tv_pay_breakdown);
+
+        View llPaySummary = findViewById(R.id.ll_pay_summary);
+        if (llPaySummary != null) {
+            float d = getResources().getDisplayMetrics().density;
+            GradientDrawable payBg = new GradientDrawable();
+            payBg.setCornerRadius(14 * d);
+            payBg.setColor(Color.parseColor("#2410B981"));
+            payBg.setStroke((int) (1 * d), Color.parseColor("#6610B981"));
+            llPaySummary.setBackground(payBg);
+            llPaySummary.setOnClickListener(v -> showRatesBottomSheet());
+        }
+
+        buildWeekdayHeader();
+        styleLegend();
+        setupCalendarSwipe();
+
+        btnGroupSelector.setOnClickListener(v -> showGroupBottomSheet());
+        findViewById(R.id.btn_prev_month).setOnClickListener(v -> changeMonth(-1));
+        findViewById(R.id.btn_next_month).setOnClickListener(v -> changeMonth(1));
+        findViewById(R.id.btn_today).setOnClickListener(v -> {
+            LocalDate now = LocalDate.now();
+            currentMonth = YearMonth.from(now);
+            selectedDate = now;
+            renderAll();
+            View calCard = findViewById(R.id.card_calendar);
+            if (rootScroll != null && calCard != null) {
+                rootScroll.smoothScrollTo(0, Math.max(0, calCard.getTop() - 24));
+            }
+            if (todayCellView != null) {
+                ObjectAnimator pop = ObjectAnimator.ofPropertyValuesHolder(
+                        todayCellView,
+                        PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.16f, 1f),
+                        PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.16f, 1f)
+                );
+                pop.setDuration(420);
+                pop.start();
+            }
+        });
+
+        btnTabMonth.setOnClickListener(v -> {
+            showYearStats = false;
+            renderStats();
+        });
+        btnTabYear.setOnClickListener(v -> {
+            showYearStats = true;
+            renderStats();
+        });
+
+        renderAll();
+    }
+
+    private void changeMonth(int delta) {
+        currentMonth = currentMonth.plusMonths(delta);
+        renderAll();
+    }
+
+    private void setupCalendarSwipe() {
+        GestureDetector detector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
+                if (e1 == null || e2 == null) return false;
+                float dx = e2.getX() - e1.getX();
+                float dy = e2.getY() - e1.getY();
+                if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 90 && Math.abs(vx) > 150) {
+                    changeMonth(dx < 0 ? 1 : -1);
+                    return true;
+                }
+                return false;
+            }
+        });
+        View calCard = findViewById(R.id.card_calendar);
+        calCard.setOnTouchListener((v, event) -> detector.onTouchEvent(event));
+    }
+
+    private void styleLegend() {
+        TextView tvLegend = findViewById(R.id.tv_legend);
+        if (tvLegend == null) return;
+        String text = "● M Mañana  ● T Tarde  ● N Noche  ● L Descanso  ★\u00A0Festivo";
+        SpannableString sp = new SpannableString(text);
+        int idxM = text.indexOf("● M");
+        int idxT = text.indexOf("● T");
+        int idxN = text.indexOf("● N");
+        int idxL = text.indexOf("● L");
+        int idxStar = text.indexOf("★");
+        if (idxM >= 0) sp.setSpan(new ForegroundColorSpan(Color.parseColor("#38BDF8")), idxM, idxM + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (idxT >= 0) sp.setSpan(new ForegroundColorSpan(Color.parseColor("#22C55E")), idxT, idxT + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (idxN >= 0) sp.setSpan(new ForegroundColorSpan(Color.parseColor("#2563EB")), idxN, idxN + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (idxL >= 0) sp.setSpan(new ForegroundColorSpan(Color.parseColor("#FFFFFF")), idxL, idxL + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (idxStar >= 0) sp.setSpan(new ForegroundColorSpan(Color.parseColor("#FDE047")), idxStar, idxStar + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        tvLegend.setText(sp);
+    }
+
+    private void buildWeekdayHeader() {
+        llWeekdays.removeAllViews();
+        for (int i = 0; i < WEEKDAYS.length; i++) {
+            TextView tv = new TextView(this);
+            tv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            tv.setGravity(Gravity.CENTER);
+            tv.setText(WEEKDAYS[i]);
+            tv.setTextSize(12f);
+            tv.setTypeface(null, Typeface.BOLD);
+            tv.setTextColor(i == 6 ? Color.parseColor("#FF1744")
+                    : (i == 5 ? Color.parseColor("#FF9100") : Color.parseColor("#94A3B8")));
+            llWeekdays.addView(tv);
+        }
+    }
+
+    private void showRatesBottomSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_rates, null);
+        YearRates r = PayAndPointsEngine.getRatesForYear(currentMonth.getYear());
+
+        TextView tvTitle = sheet.findViewById(R.id.tv_rates_title);
+        TextView tvBody = sheet.findViewById(R.id.tv_rates_body);
+        TextView tvNote = sheet.findViewById(R.id.tv_rates_note);
+
+        tvTitle.setText("Tarifas brutas · " + r.year);
+        String satLabel = r.year >= 2027 ? "festivo completo" : "medio festivo";
+        String body = "• Festivo / Domingo: " + PayAndPointsEngine.formatEuros(r.holidayRate) + "\n"
+                + "• Sábado (" + satLabel + "): " + PayAndPointsEngine.formatEuros(r.saturdayRate) + "\n"
+                + "• Plus de Tarde: " + PayAndPointsEngine.formatEuros(r.afternoonRate) + "\n"
+                + "• Plus de Noche: " + PayAndPointsEngine.formatEuros(r.nightRate) + "\n"
+                + "• Productividad puntos: " + PayAndPointsEngine.formatEuros(r.pointRate) + " / punto";
+        tvBody.setText(body);
+
+        if (r.provisional) {
+            tvNote.setText("Nota: Desde el 01/01/2027 los sábados cuentan como festivo completo. Importes provisionales (base 2026) a la espera de la subida oficial de 2027 y el calendario definitivo de puntos.");
+        } else {
+            tvNote.setText("Nota: Por sentencia judicial, desmarcar un día con puntos solo resta el importe de puntos; festivos, sábados, domingos, tardes y noches se mantienen íntegros.");
+        }
+
+        dialog.setContentView(sheet);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().findViewById(com.google.android.material.R.id.design_bottom_sheet)
+                    .setBackgroundColor(Color.TRANSPARENT);
+        }
+        dialog.show();
+    }
+
+    private void showGroupBottomSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_groups, null);
+        ChipGroup cgTwo = sheet.findViewById(R.id.cg_two_shifts);
+        ChipGroup cgThree = sheet.findViewById(R.id.cg_three_shifts);
+
+        for (ShiftGroup group : ShiftGroup.values()) {
+            Chip chip = new Chip(this);
+            chip.setText(group.displayName.replace("2 Turnos · ", "").replace("3 Turnos · ", ""));
+            chip.setCheckable(true);
+            boolean isSelected = (group == currentGroup);
+            chip.setChecked(isSelected);
+            chip.setTextColor(isSelected ? Color.parseColor("#070D19") : Color.parseColor("#F8FAFC"));
+            chip.setChipBackgroundColor(ColorStateList.valueOf(
+                    isSelected ? Color.parseColor("#38BDF8") : Color.parseColor("#2638BDF8")));
+            chip.setChipStrokeWidth(2f);
+            chip.setChipStrokeColor(ColorStateList.valueOf(
+                    isSelected ? Color.parseColor("#7DD3FC") : Color.parseColor("#4D94A3B8")));
+            chip.setOnClickListener(v -> {
+                currentGroup = group;
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .putString(KEY_GROUP, currentGroup.id)
+                        .apply();
+                renderAll();
+                dialog.dismiss();
+            });
+            if (group.isThreeShifts) {
+                cgThree.addView(chip);
+            } else {
+                cgTwo.addView(chip);
+            }
+        }
+
+        dialog.setContentView(sheet);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().findViewById(com.google.android.material.R.id.design_bottom_sheet)
+                    .setBackgroundColor(Color.TRANSPARENT);
+        }
+        dialog.show();
+    }
+
+    private void renderAll() {
+        String shortGroup = currentGroup.displayName
+                .replace("2 Turnos · ", "2T · ")
+                .replace("3 Turnos · ", "3T · ");
+        btnGroupSelector.setText(shortGroup + " ▾");
+        tvMonthTitle.setText(MONTH_NAMES[currentMonth.getMonthValue() - 1] + " " + currentMonth.getYear());
+
+        renderHeroToday();
+        renderCalendarGrid();
+        renderDayDetail(selectedDate);
+        renderStats();
+    }
+
+    private void renderHeroToday() {
+        LocalDate today = LocalDate.now();
+        DayStreakInfo info = ShiftCalendarEngine.getStreakInfo(today, currentGroup);
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("EEEE d MMM", new Locale("es", "ES"));
+        String holiday = GijonHolidaysEngine.getHolidayName(today);
+
+        String kicker = "HOY · " + today.format(fmt).toUpperCase(new Locale("es", "ES"));
+        if (holiday != null) kicker += " · ★ " + holiday.toUpperCase(new Locale("es", "ES"));
+        tvHeroKicker.setText(kicker);
+        tvHeroShift.setText(info.shift.label);
+        tvHeroBadge.setText(info.shift.code);
+
+        int heroBgRes;
+        int accentColor;
+        switch (info.shift) {
+            case M:
+                heroBgRes = R.drawable.bg_hero_sky;
+                accentColor = Color.parseColor("#38BDF8");
+                break;
+            case T:
+                heroBgRes = R.drawable.bg_hero_emerald;
+                accentColor = Color.parseColor("#22C55E");
+                break;
+            case N:
+                heroBgRes = R.drawable.bg_hero_navy;
+                accentColor = Color.parseColor("#60A5FA");
+                break;
+            default:
+                heroBgRes = R.drawable.bg_hero_white;
+                accentColor = Color.parseColor("#0F172A");
+                break;
+        }
+        cardHeroToday.setBackgroundResource(heroBgRes);
+
+        boolean isLightHero = (info.shift == ShiftType.L);
+        tvHeroKicker.setTextColor(Color.parseColor(isLightHero ? "#475569" : "#94A3B8"));
+        tvHeroShift.setTextColor(Color.parseColor(isLightHero ? "#0F172A" : "#F8FAFC"));
+        tvHeroStreak.setTextColor(Color.parseColor(isLightHero ? "#1E293B" : "#F8FAFC"));
+
+        GradientDrawable badgeBg = new GradientDrawable();
+        badgeBg.setShape(GradientDrawable.OVAL);
+        badgeBg.setColor(isLightHero
+                ? Color.parseColor("#1A0F172A")
+                : Color.argb(60, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor)));
+        badgeBg.setStroke((int) (2 * getResources().getDisplayMetrics().density), accentColor);
+        tvHeroBadge.setBackground(badgeBg);
+        tvHeroBadge.setTextColor(accentColor);
+
+        String plural = info.daysUntilChange == 1 ? "día" : "días";
+        tvHeroStreak.setText("Día " + info.dayInStreak + "/" + info.totalStreakDays
+                + " · " + info.nextShift.label + " en " + info.daysUntilChange + " " + plural);
+    }
+
+    private void renderCalendarGrid() {
+        for (ObjectAnimator anim : activePulseAnimators) {
+            anim.cancel();
+        }
+        activePulseAnimators.clear();
+        todayCellView = null;
+        llCalendarGrid.removeAllViews();
+        LocalDate firstDay = currentMonth.atDay(1);
+        int startOffset = firstDay.getDayOfWeek().getValue() - 1;
+        int daysInMonth = currentMonth.lengthOfMonth();
+        LocalDate today = LocalDate.now();
+        float density = getResources().getDisplayMetrics().density;
+        int dp3 = (int) (3 * density);
+        int cellHeight = (int) (54 * density);
+
+        int rows = (int) Math.ceil((startOffset + daysInMonth) / 7.0);
+
+        for (int r = 0; r < rows; r++) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            for (int c = 0; c < 7; c++) {
+                int dayNum = r * 7 + c - startOffset + 1;
+
+                LinearLayout cell = new LinearLayout(this);
+                cell.setOrientation(LinearLayout.VERTICAL);
+                cell.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, cellHeight, 1f);
+                lp.setMargins(dp3, dp3, dp3, dp3);
+                cell.setLayoutParams(lp);
+
+                if (dayNum >= 1 && dayNum <= daysInMonth) {
+                    LocalDate date = currentMonth.atDay(dayNum);
+                    ShiftType shift = ShiftCalendarEngine.getShift(date, currentGroup);
+                    boolean isHoliday = GijonHolidaysEngine.isHoliday(date);
+                    boolean isSaturday = date.getDayOfWeek() == DayOfWeek.SATURDAY;
+                    boolean isSunday = date.getDayOfWeek() == DayOfWeek.SUNDAY;
+                    boolean isToday = date.equals(today);
+                    boolean isSelected = date.equals(selectedDate);
+                    double dayPoints = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date) : 0.0;
+                    boolean hasPoints = dayPoints > 0;
+                    boolean isPointActive = hasPoints && !uncheckedPointDates.contains(date.toString());
+
+                    GradientDrawable bg = new GradientDrawable();
+                    bg.setCornerRadius(12 * density);
+                    bg.setColor(getShiftBgColor(shift, isHoliday));
+
+                    if (isToday) {
+                        bg.setStroke((int) (3 * density),
+                                shift == ShiftType.L ? Color.parseColor("#F43F5E") : Color.parseColor("#FFFFFF"));
+                    } else if (isSelected) {
+                        bg.setStroke((int) (2 * density), Color.parseColor("#38BDF8"));
+                    } else if (isPointActive) {
+                        bg.setStroke((int) (1.8f * density), Color.parseColor("#FACC15"));
+                    } else if (isHoliday) {
+                        bg.setStroke((int) (1.2f * density), Color.parseColor("#FACC15"));
+                    } else if (hasPoints) {
+                        bg.setStroke((int) (1f * density), Color.parseColor("#6694A3B8"));
+                    }
+                    cell.setBackground(bg);
+
+                    TextView tvDay = new TextView(this);
+                    tvDay.setLayoutParams(new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                    tvDay.setGravity(Gravity.CENTER);
+                    tvDay.setText(isHoliday ? dayNum + "★" : String.valueOf(dayNum));
+                    tvDay.setTextSize((isSunday || isSaturday || isHoliday) ? 12.5f : 11f);
+                    tvDay.setTypeface(null, (isToday || isSunday || isSaturday || isHoliday) ? Typeface.BOLD : Typeface.NORMAL);
+                    boolean isLightCell = (shift == ShiftType.L);
+                    tvDay.setTextColor(isLightCell
+                            ? (isHoliday ? Color.parseColor("#B45309")
+                                    : (isSunday ? Color.parseColor("#DC2626")
+                                            : (isSaturday ? Color.parseColor("#EA580C") : Color.parseColor("#0F172A"))))
+                            : (isHoliday ? Color.parseColor("#FDE047")
+                                    : (isSunday ? Color.parseColor("#FF1744")
+                                            : (isSaturday ? Color.parseColor("#FF9100") : Color.parseColor("#E2E8F0")))));
+                    if (!isLightCell && (isSunday || isSaturday || isHoliday)) {
+                        tvDay.setShadowLayer(3f, 0f, 1.5f, Color.parseColor("#E6000000"));
+                    }
+
+                    TextView tvShift = new TextView(this);
+                    tvShift.setLayoutParams(new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                    tvShift.setGravity(Gravity.CENTER);
+                    tvShift.setText(shift.code);
+                    tvShift.setTextSize(13f);
+                    tvShift.setTypeface(null, Typeface.BOLD);
+                    tvShift.setTextColor(getShiftTextColor(shift));
+
+                    cell.addView(tvDay);
+                    cell.addView(tvShift);
+
+                    if (isToday) {
+                        todayCellView = cell;
+                    }
+
+                    if (hasPoints) {
+                        TextView tvPts = new TextView(this);
+                        tvPts.setLayoutParams(new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                        tvPts.setGravity(Gravity.CENTER);
+                        tvPts.setText(PayAndPointsEngine.formatPoints(dayPoints));
+                        tvPts.setTextSize(8.5f);
+                        tvPts.setTypeface(null, Typeface.BOLD);
+                        if (isPointActive) {
+                            tvPts.setTextColor(Color.parseColor("#FDE047"));
+                            tvPts.setShadowLayer(2.5f, 0f, 1f, Color.parseColor("#E6000000"));
+                            ObjectAnimator pulse = ObjectAnimator.ofPropertyValuesHolder(
+                                    cell,
+                                    PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.045f),
+                                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.045f),
+                                    PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.72f)
+                            );
+                            pulse.setDuration(1350);
+                            pulse.setRepeatMode(ValueAnimator.REVERSE);
+                            pulse.setRepeatCount(ValueAnimator.INFINITE);
+                            pulse.start();
+                            activePulseAnimators.add(pulse);
+                        } else {
+                            tvPts.setTextColor(Color.parseColor("#94A3B8"));
+                            tvPts.setPaintFlags(tvPts.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+                        }
+                        cell.addView(tvPts);
+                    } else if (isToday) {
+                        TextView tvHoy = new TextView(this);
+                        tvHoy.setLayoutParams(new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                        tvHoy.setGravity(Gravity.CENTER);
+                        tvHoy.setText("HOY");
+                        tvHoy.setTextSize(7.5f);
+                        tvHoy.setTypeface(null, Typeface.BOLD);
+                        tvHoy.setTextColor(shift == ShiftType.L
+                                ? Color.parseColor("#F43F5E")
+                                : Color.parseColor("#FFFFFF"));
+                        cell.addView(tvHoy);
+                    }
+
+                    cell.setOnClickListener(v -> {
+                        selectedDate = date;
+                        if (hasPoints) {
+                            String key = date.toString();
+                            if (uncheckedPointDates.contains(key)) {
+                                uncheckedPointDates.remove(key);
+                            } else {
+                                uncheckedPointDates.add(key);
+                            }
+                            getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                                    .edit()
+                                    .putStringSet(KEY_UNCHECKED_POINTS, new HashSet<>(uncheckedPointDates))
+                                    .apply();
+                            renderStats();
+                        }
+                        renderCalendarGrid();
+                        renderDayDetail(date);
+                    });
+                }
+                row.addView(cell);
+            }
+            llCalendarGrid.addView(row);
+        }
+    }
+
+    private int getShiftBgColor(ShiftType shift, boolean isHoliday) {
+        if (isHoliday && shift.isWorkDay()) return Color.parseColor("#3DFACC15");
+        switch (shift) {
+            case M: return Color.parseColor("#B30EA5E9");
+            case T: return Color.parseColor("#B316A34A");
+            case N: return Color.parseColor("#991E3A8A");
+            default: return Color.parseColor("#F1F5F9");
+        }
+    }
+
+    private int getShiftTextColor(ShiftType shift) {
+        switch (shift) {
+            case M: return Color.parseColor("#FFFFFF");
+            case T: return Color.parseColor("#FFFFFF");
+            case N: return Color.parseColor("#60A5FA");
+            default: return Color.parseColor("#0F172A");
+        }
+    }
+
+    private void renderDayDetail(LocalDate date) {
+        if (date == null) return;
+        ShiftType shift = ShiftCalendarEngine.getShift(date, currentGroup);
+        String holidayName = GijonHolidaysEngine.getHolidayName(date);
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("EEEE, d MMM yyyy", new Locale("es", "ES"));
+        String dateStr = date.format(fmt);
+        if (!dateStr.isEmpty()) {
+            dateStr = dateStr.substring(0, 1).toUpperCase(new Locale("es", "ES")) + dateStr.substring(1);
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(dateStr).append(" · ").append(shift.label);
+        if (holidayName != null) {
+            sb.append("\n★ Festivo: ").append(holidayName);
+        }
+        double pts = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date) : 0.0;
+        if (pts > 0) {
+            boolean active = !uncheckedPointDates.contains(date.toString());
+            if (active) {
+                sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
+                        .append(" (+").append(PayAndPointsEngine.formatEuros(pts * PayAndPointsEngine.RATE_PER_POINT))
+                        .append(") · Activo (pulsa para desmarcar)");
+            } else {
+                sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
+                        .append(" · Desmarcado (0,00 € · pulsa para activar)");
+            }
+        }
+        tvDayDetail.setText(sb.toString());
+    }
+
+    private void renderStats() {
+        btnTabMonth.setBackgroundResource(showYearStats ? 0 : R.drawable.bg_pill);
+        btnTabMonth.setTextColor(Color.parseColor(showYearStats ? "#94A3B8" : "#38BDF8"));
+        btnTabYear.setBackgroundResource(showYearStats ? R.drawable.bg_pill : 0);
+        btnTabYear.setTextColor(Color.parseColor(showYearStats ? "#38BDF8" : "#94A3B8"));
+
+        ShiftStats s;
+        if (showYearStats) {
+            tvStatsTitle.setText("Resumen anual " + currentMonth.getYear());
+            s = ShiftCalendarEngine.computeYearStats(currentMonth.getYear(), currentGroup);
+        } else {
+            tvStatsTitle.setText("Resumen de " + MONTH_NAMES[currentMonth.getMonthValue() - 1]);
+            s = ShiftCalendarEngine.computeMonthStats(
+                    currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup);
+        }
+
+        llKpiRow1.removeAllViews();
+        llKpiRow2.removeAllViews();
+
+        llKpiRow1.addView(buildKpiTile(String.valueOf(s.mornings), "Mañanas", "#7DD3FC", "#590EA5E9"));
+        llKpiRow1.addView(buildKpiTile(String.valueOf(s.afternoons), "Tardes", "#4ADE80", "#5916A34A"));
+        if (currentGroup.isThreeShifts) {
+            llKpiRow1.addView(buildKpiTile(String.valueOf(s.nights), "Noches", "#60A5FA", "#591E3A8A"));
+        }
+
+        llKpiRow2.addView(buildKpiTile(String.valueOf(s.offDays), "Descanso", "#0F172A", "#E2E8F0", "#334155"));
+        llKpiRow2.addView(buildKpiTile(String.valueOf(s.workedSaturdays), "Sábados", "#E2E8F0", "#1A94A3B8"));
+        llKpiRow2.addView(buildKpiTile(String.valueOf(s.workedHolidaysOrSundays), "Fest./Dom.", "#FCA5A5", "#26EF4444"));
+
+        PaySummary pay = showYearStats
+                ? PayAndPointsEngine.computeYearPay(currentMonth.getYear(), currentGroup, uncheckedPointDates)
+                : PayAndPointsEngine.computeMonthPay(currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, uncheckedPointDates);
+
+        tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(pay.totalGross));
+        StringBuilder pb = new StringBuilder();
+        pb.append("• Festivos/Dom y Sábados: ").append(PayAndPointsEngine.formatEuros(pay.holidaysAmount));
+        pb.append("\n• Tardes y Noches: ").append(PayAndPointsEngine.formatEuros(pay.shiftsAmount));
+        if (pay.totalPossiblePoints > 0) {
+            pb.append("\n• Puntos (")
+                    .append(PayAndPointsEngine.formatPoints(pay.activePoints))
+                    .append("/")
+                    .append(PayAndPointsEngine.formatPoints(pay.totalPossiblePoints))
+                    .append(" · prueba dic.): ")
+                    .append(PayAndPointsEngine.formatEuros(pay.pointsAmount));
+        }
+        tvPayBreakdown.setText(pb.toString());
+    }
+
+    private View buildKpiTile(String value, String label, String textHex, String bgHex) {
+        return buildKpiTile(value, label, textHex, bgHex, "#CBD5E1");
+    }
+
+    private View buildKpiTile(String value, String label, String textHex, String bgHex, String labelHex) {
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMargins((int) (3 * d), 0, (int) (3 * d), 0);
+        tile.setLayoutParams(lp);
+        tile.setPadding((int) (6 * d), (int) (10 * d), (int) (6 * d), (int) (10 * d));
+
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(14 * d);
+        bg.setColor(Color.parseColor(bgHex));
+        tile.setBackground(bg);
+
+        TextView tvVal = new TextView(this);
+        tvVal.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvVal.setGravity(Gravity.CENTER);
+        tvVal.setText(value);
+        tvVal.setTextSize(20f);
+        tvVal.setTypeface(null, Typeface.BOLD);
+        tvVal.setTextColor(Color.parseColor(textHex));
+
+        TextView tvLbl = new TextView(this);
+        tvLbl.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvLbl.setGravity(Gravity.CENTER);
+        tvLbl.setText(label);
+        tvLbl.setTextSize(11f);
+        tvLbl.setTextColor(Color.parseColor(labelHex));
+
+        tile.addView(tvVal);
+        tile.addView(tvLbl);
+        return tile;
+    }
+}
