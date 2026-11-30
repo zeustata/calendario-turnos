@@ -5,6 +5,7 @@ import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
@@ -501,7 +502,22 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     if (hasPoints) {
-                        TextView tvPts = new TextView(this);
+                        final boolean drawRedStrike = !isPointActive;
+                        final Paint redStrikePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                        redStrikePaint.setColor(Color.parseColor("#FF1744"));
+                        redStrikePaint.setStrokeWidth(1.5f * density);
+                        redStrikePaint.setStrokeCap(Paint.Cap.ROUND);
+
+                        TextView tvPts = new TextView(this) {
+                            @Override
+                            protected void onDraw(Canvas canvas) {
+                                super.onDraw(canvas);
+                                if (drawRedStrike) {
+                                    float y = getHeight() / 2f;
+                                    canvas.drawLine(0f, y, getWidth(), y, redStrikePaint);
+                                }
+                            }
+                        };
                         tvPts.setLayoutParams(new LinearLayout.LayoutParams(
                                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
                         tvPts.setGravity(Gravity.CENTER);
@@ -523,9 +539,8 @@ public class MainActivity extends AppCompatActivity {
                             pulse.start();
                             activePulseAnimators.add(pulse);
                         } else {
-                            tvPts.setTextColor(Color.parseColor("#FF5252"));
-                            tvPts.setShadowLayer(2.5f, 0f, 1f, Color.parseColor("#E6000000"));
-                            tvPts.setPaintFlags(tvPts.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+                            tvPts.setTextColor(Color.parseColor("#CBD5E1"));
+                            tvPts.setShadowLayer(2f, 0f, 1f, Color.parseColor("#CC000000"));
                         }
                         cell.addView(tvPts);
                     } else if (isToday) {

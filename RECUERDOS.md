@@ -31,6 +31,10 @@
 
 ---
 
+## v0.3.7 (build 17) — 2026-11-30
+- **Contraste bicolor en puntos desmarcados (`MainActivity.java`):**
+  - Al desmarcar un día puntuable, el texto (`1p` / `1.5p` / `2p`) pasa a gris claro (`#CBD5E1`) con sombra sutil y se dibuja encima una línea de tachado horizontal en **rojo vivo (`#FF1744`, `1.5dp`)** mediante `onDraw` personalizado, logrando máximo contraste sobre cualquier color de turno.
+
 ## v0.3.6 (build 16) — 2026-11-30
 - **Aviso visible de actualización pendiente + puntos desmarcados tachados en rojo (`AppUpdateManager.java`, `MainActivity.java`):**
   - Cuando existe una nueva versión en GitHub (incluso tras pulsar *«Más tarde»*), la línea de versión bajo *«Calendario de Turnos»* muestra en rojo **`● Actualización disponible`** (`#FF5252`) para que el usuario sepa al instante dónde pulsar para actualizar.
