@@ -32,6 +32,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.zeustata.calendarioturnos.engine.AppUpdateManager;
 import com.zeustata.calendarioturnos.engine.GijonHolidaysEngine;
 import com.zeustata.calendarioturnos.engine.PayAndPointsEngine;
 import com.zeustata.calendarioturnos.engine.PayAndPointsEngine.PaySummary;
@@ -124,6 +125,7 @@ public class MainActivity extends AppCompatActivity {
 
         TextView tvVersion = findViewById(R.id.tv_version);
         tvVersion.setText("v" + BuildConfig.VERSION_NAME + " · Gijón");
+        tvVersion.setOnClickListener(v -> AppUpdateManager.checkForUpdates(this, true));
 
         btnGroupSelector = findViewById(R.id.btn_group_selector);
         cardHeroToday = findViewById(R.id.card_hero_today);
@@ -191,6 +193,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         renderAll();
+        AppUpdateManager.checkForUpdates(this, false);
     }
 
     private void changeMonth(int delta) {
@@ -448,9 +451,12 @@ public class MainActivity extends AppCompatActivity {
                     } else if (isHoliday) {
                         bg.setStroke((int) (1.2f * density), Color.parseColor("#FACC15"));
                     } else if (hasPoints) {
-                        bg.setStroke((int) (1f * density), Color.parseColor("#6694A3B8"));
+                        bg.setStroke((int) (1.5f * density), Color.parseColor("#F87171"));
                     }
                     cell.setBackground(bg);
+                    if (hasPoints && !isPointActive) {
+                        cell.setAlpha(0.78f);
+                    }
 
                     TextView tvDay = new TextView(this);
                     tvDay.setLayoutParams(new LinearLayout.LayoutParams(
@@ -510,8 +516,17 @@ public class MainActivity extends AppCompatActivity {
                             pulse.start();
                             activePulseAnimators.add(pulse);
                         } else {
-                            tvPts.setTextColor(Color.parseColor("#94A3B8"));
-                            tvPts.setPaintFlags(tvPts.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+                            tvPts.setText("✕" + PayAndPointsEngine.formatPoints(dayPoints));
+                            tvPts.setTextSize(7.5f);
+                            tvPts.setMaxLines(1);
+                            tvPts.setTextColor(Color.parseColor("#FFFFFF"));
+                            int padH = (int) (3 * density);
+                            int padV = (int) (0.5f * density);
+                            tvPts.setPadding(padH, padV, padH, padV);
+                            GradientDrawable pillBg = new GradientDrawable();
+                            pillBg.setCornerRadius(6 * density);
+                            pillBg.setColor(Color.parseColor("#DC2626"));
+                            tvPts.setBackground(pillBg);
                         }
                         cell.addView(tvPts);
                     } else if (isToday) {

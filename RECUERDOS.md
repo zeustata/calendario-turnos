@@ -31,6 +31,18 @@
 
 ---
 
+## v0.3.5 (build 15) — 2026-11-30
+- **Micro-pastilla roja de ausencia en días con puntos desmarcados (`MainActivity.java`):**
+  - Sustituido el texto gris tachado (poco legible sobre verde/azul) por una micro-pastilla roja (`#DC2626`) con texto blanco nítido `✕1p` / `✕1.5p` / `✕2p` (`7.5sp`, `maxLines = 1`, `paddingH = 3dp`), borde rojo coral (`#F87171`) y ligera atenuación (`alpha 0.78`) en la celda para distinguir de un vistazo los días descartados frente a los activos (dorados).
+
+## v0.3.4 (build 14) — 2026-11-30
+- **Auto-actualizador desde GitHub Releases (`AppUpdateManager.java`, `bottom_sheet_update.xml`, `AndroidManifest.xml`, `file_paths.xml`, `MainActivity.java`):**
+  - Añadidos permisos `INTERNET` y `REQUEST_INSTALL_PACKAGES` + `FileProvider` (`${applicationId}.fileprovider`) para distribución directa por APK a los compañeros de Gijón.
+  - Chequeo automático en segundo plano al abrir la app contra `https://api.github.com/repos/zeustata/calendario-turnos/releases/latest` (comparación semántica contra `BuildConfig.VERSION_NAME`, con enfriamiento de 24 h si el usuario pulsa *«Más tarde»*).
+  - Chequeo manual disponible pulsando directamente sobre el texto de versión (`v0.3.4 · Gijón`).
+  - Diálogo *Liquid Glass* con notas del Release, barra de progreso real de descarga en caché interna (`updates/calendario-turnos-update.apk`) y apertura directa del instalador nativo de Android (gestionando el permiso de *orígenes desconocidos* en Android 8+).
+  - **Regla de prueba previa:** Antes de subir cualquier mejora a GitHub/Release, Lendo prueba primero el APK en su teléfono mediante su buzón de Telegram.
+
 ## v0.3.3 (build 13) — 2026-11-30
 - **Infraestructura de tarifas por año + panel transparente «Tarifas aplicadas» (`PayAndPointsEngine.java`, `bottom_sheet_rates.xml`, `MainActivity.java`):**
   - Centralizada la tabla `YearRates` por año (`getRatesForYear`), lista para actualizar en 1 línea las cifras oficiales de 2027 (ya incluye sábado como festivo completo desde 01/01/2027).
