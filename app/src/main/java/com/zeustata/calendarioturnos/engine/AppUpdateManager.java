@@ -68,11 +68,19 @@ public final class AppUpdateManager {
         }
     }
 
+    public interface UpdateAvailableListener {
+        void onUpdateAvailable(ReleaseInfo info);
+    }
+
     /**
      * Comprueba si hay una versión superior en GitHub Releases.
      * @param manualCheck true si el usuario pulsó manualmente sobre la versión (muestra Toast si ya está al día).
      */
     public static void checkForUpdates(Activity activity, boolean manualCheck) {
+        checkForUpdates(activity, manualCheck, null);
+    }
+
+    public static void checkForUpdates(Activity activity, boolean manualCheck, UpdateAvailableListener listener) {
         if (activity == null || activity.isFinishing()) return;
 
         EXECUTOR.execute(() -> {
@@ -96,6 +104,10 @@ public final class AppUpdateManager {
                                 Toast.LENGTH_SHORT).show();
                     }
                     return;
+                }
+
+                if (listener != null) {
+                    listener.onUpdateAvailable(info);
                 }
 
                 if (!manualCheck && isRecentlyDismissed(activity, info.versionName)) {

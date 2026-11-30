@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.6 (build 16) — 2026-11-30
+- **Aviso visible de actualización pendiente + puntos desmarcados tachados en rojo (`AppUpdateManager.java`, `MainActivity.java`):**
+  - Cuando existe una nueva versión en GitHub (incluso tras pulsar *«Más tarde»*), la línea de versión bajo *«Calendario de Turnos»* muestra en rojo **`● Actualización disponible`** (`#FF5252`) para que el usuario sepa al instante dónde pulsar para actualizar.
+  - Días con puntos desmarcados: restaurado el diseño limpio sin `✕` ni pastilla, manteniendo el texto (`1p` / `1.5p` / `2p`) **tachado en rojo vivo (`#FF5252`)** con sombra oscura para máximo contraste sobre verde y azul.
+
 ## v0.3.5 (build 15) — 2026-11-30
 - **Micro-pastilla roja de ausencia en días con puntos desmarcados (`MainActivity.java`):**
   - Sustituido el texto gris tachado (poco legible sobre verde/azul) por una micro-pastilla roja (`#DC2626`) con texto blanco nítido `✕1p` / `✕1.5p` / `✕2p` (`7.5sp`, `maxLines = 1`, `paddingH = 3dp`), borde rojo coral (`#F87171`) y ligera atenuación (`alpha 0.78`) en la celda para distinguir de un vistazo los días descartados frente a los activos (dorados).

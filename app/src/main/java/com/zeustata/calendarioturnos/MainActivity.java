@@ -125,7 +125,7 @@ public class MainActivity extends AppCompatActivity {
 
         TextView tvVersion = findViewById(R.id.tv_version);
         tvVersion.setText("v" + BuildConfig.VERSION_NAME + " · Gijón");
-        tvVersion.setOnClickListener(v -> AppUpdateManager.checkForUpdates(this, true));
+        tvVersion.setOnClickListener(v -> AppUpdateManager.checkForUpdates(this, true, info -> showUpdateBadge(tvVersion)));
 
         btnGroupSelector = findViewById(R.id.btn_group_selector);
         cardHeroToday = findViewById(R.id.card_hero_today);
@@ -193,7 +193,17 @@ public class MainActivity extends AppCompatActivity {
         });
 
         renderAll();
-        AppUpdateManager.checkForUpdates(this, false);
+        AppUpdateManager.checkForUpdates(this, false, info -> showUpdateBadge(tvVersion));
+    }
+
+    private void showUpdateBadge(TextView tvVersion) {
+        if (tvVersion == null) return;
+        String base = "v" + BuildConfig.VERSION_NAME + " · Gijón  ";
+        String badge = "● Actualización disponible";
+        SpannableString ss = new SpannableString(base + badge);
+        ss.setSpan(new ForegroundColorSpan(Color.parseColor("#FF5252")),
+                base.length(), ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        tvVersion.setText(ss);
     }
 
     private void changeMonth(int delta) {
@@ -451,12 +461,9 @@ public class MainActivity extends AppCompatActivity {
                     } else if (isHoliday) {
                         bg.setStroke((int) (1.2f * density), Color.parseColor("#FACC15"));
                     } else if (hasPoints) {
-                        bg.setStroke((int) (1.5f * density), Color.parseColor("#F87171"));
+                        bg.setStroke((int) (1f * density), Color.parseColor("#6694A3B8"));
                     }
                     cell.setBackground(bg);
-                    if (hasPoints && !isPointActive) {
-                        cell.setAlpha(0.78f);
-                    }
 
                     TextView tvDay = new TextView(this);
                     tvDay.setLayoutParams(new LinearLayout.LayoutParams(
@@ -516,17 +523,9 @@ public class MainActivity extends AppCompatActivity {
                             pulse.start();
                             activePulseAnimators.add(pulse);
                         } else {
-                            tvPts.setText("✕" + PayAndPointsEngine.formatPoints(dayPoints));
-                            tvPts.setTextSize(7.5f);
-                            tvPts.setMaxLines(1);
-                            tvPts.setTextColor(Color.parseColor("#FFFFFF"));
-                            int padH = (int) (3 * density);
-                            int padV = (int) (0.5f * density);
-                            tvPts.setPadding(padH, padV, padH, padV);
-                            GradientDrawable pillBg = new GradientDrawable();
-                            pillBg.setCornerRadius(6 * density);
-                            pillBg.setColor(Color.parseColor("#DC2626"));
-                            tvPts.setBackground(pillBg);
+                            tvPts.setTextColor(Color.parseColor("#FF5252"));
+                            tvPts.setShadowLayer(2.5f, 0f, 1f, Color.parseColor("#E6000000"));
+                            tvPts.setPaintFlags(tvPts.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
                         }
                         cell.addView(tvPts);
                     } else if (isToday) {
