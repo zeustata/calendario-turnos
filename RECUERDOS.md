@@ -31,6 +31,12 @@
 
 ---
 
+## v0.3.8 (build 18) — 2026-12-01
+- **Días con puntos más visibles e interactivos (Opción A, `MainActivity.java`, `activity_main.xml`):**
+  - Sustituido el texto plano diminuto (`8.5sp`) por una **mini-pastilla táctil** (`GradientDrawable`, esquinas `6dp`): dorada sólida (`#FACC15`) con texto oscuro en negrita (`#0F172A`) en días activos, y pastilla oscura translúcida (`#660F172A`) con texto gris claro y línea de tachado en rojo vivo (`#FF1744`) al desmarcar.
+  - Añadido relieve táctil (`elevation 4dp`), borde dorado más nítido (`2.2dp`) y respiración suavizada (`scale 1.035`, `alpha 0.86`) en días puntuables activos.
+  - Incorporada pista contextual compacta en 1 línea (`tv_points_hint`: *"👆 Toca un día dorado para marcar o desmarcar ausencia"*) visible únicamente en meses con días puntuables.
+
 ## v0.3.7 (build 17) — 2026-11-30
 - **Contraste bicolor en puntos desmarcados (`MainActivity.java`):**
   - Al desmarcar un día puntuable, el texto (`1p` / `1.5p` / `2p`) pasa a gris claro (`#CBD5E1`) con sombra sutil y se dibuja encima una línea de tachado horizontal en **rojo vivo (`#FF1744`, `1.5dp`)** mediante `onDraw` personalizado, logrando máximo contraste sobre cualquier color de turno.

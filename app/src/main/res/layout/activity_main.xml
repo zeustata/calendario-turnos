@@ -225,6 +225,22 @@
                 app:autoSizeMinTextSize="8sp"
                 app:autoSizeTextType="uniform" />
 
+            <!-- Pista interactiva de puntos (solo visible en meses con días puntuables) -->
+            <TextView
+                android:id="@+id/tv_points_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="👆 Toca un día dorado para marcar o desmarcar ausencia"
+                android:textColor="#FDE047"
+                android:textSize="10sp"
+                android:visibility="gone"
+                app:autoSizeMaxTextSize="10sp"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeTextType="uniform" />
+
             <!-- Detalle del día pulsado -->
             <TextView
                 android:id="@+id/tv_day_detail"

@@ -77,6 +77,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvHeroBadge;
     private TextView tvHeroStreak;
     private TextView tvMonthTitle;
+    private TextView tvPointsHint;
     private TextView tvDayDetail;
     private TextView tvStatsTitle;
     private TextView btnTabMonth;
@@ -135,6 +136,7 @@ public class MainActivity extends AppCompatActivity {
         tvHeroBadge = findViewById(R.id.tv_hero_badge);
         tvHeroStreak = findViewById(R.id.tv_hero_streak);
         tvMonthTitle = findViewById(R.id.tv_month_title);
+        tvPointsHint = findViewById(R.id.tv_points_hint);
         tvDayDetail = findViewById(R.id.tv_day_detail);
         tvStatsTitle = findViewById(R.id.tv_stats_title);
         btnTabMonth = findViewById(R.id.btn_tab_month);
@@ -419,6 +421,7 @@ public class MainActivity extends AppCompatActivity {
         int cellHeight = (int) (54 * density);
 
         int rows = (int) Math.ceil((startOffset + daysInMonth) / 7.0);
+        boolean monthHasPoints = false;
 
         for (int r = 0; r < rows; r++) {
             LinearLayout row = new LinearLayout(this);
@@ -458,13 +461,16 @@ public class MainActivity extends AppCompatActivity {
                     } else if (isSelected) {
                         bg.setStroke((int) (2 * density), Color.parseColor("#38BDF8"));
                     } else if (isPointActive) {
-                        bg.setStroke((int) (1.8f * density), Color.parseColor("#FACC15"));
+                        bg.setStroke((int) (2.2f * density), Color.parseColor("#FACC15"));
                     } else if (isHoliday) {
                         bg.setStroke((int) (1.2f * density), Color.parseColor("#FACC15"));
                     } else if (hasPoints) {
                         bg.setStroke((int) (1f * density), Color.parseColor("#6694A3B8"));
                     }
                     cell.setBackground(bg);
+                    if (isPointActive) {
+                        cell.setElevation(4f * density);
+                    }
 
                     TextView tvDay = new TextView(this);
                     tvDay.setLayoutParams(new LinearLayout.LayoutParams(
@@ -502,10 +508,11 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     if (hasPoints) {
+                        monthHasPoints = true;
                         final boolean drawRedStrike = !isPointActive;
                         final Paint redStrikePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
                         redStrikePaint.setColor(Color.parseColor("#FF1744"));
-                        redStrikePaint.setStrokeWidth(1.5f * density);
+                        redStrikePaint.setStrokeWidth(1.6f * density);
                         redStrikePaint.setStrokeCap(Paint.Cap.ROUND);
 
                         TextView tvPts = new TextView(this) {
@@ -514,33 +521,43 @@ public class MainActivity extends AppCompatActivity {
                                 super.onDraw(canvas);
                                 if (drawRedStrike) {
                                     float y = getHeight() / 2f;
-                                    canvas.drawLine(0f, y, getWidth(), y, redStrikePaint);
+                                    canvas.drawLine(2f * density, y, getWidth() - 2f * density, y, redStrikePaint);
                                 }
                             }
                         };
-                        tvPts.setLayoutParams(new LinearLayout.LayoutParams(
-                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                        LinearLayout.LayoutParams ptsLp = new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                        ptsLp.topMargin = (int) (1 * density);
+                        tvPts.setLayoutParams(ptsLp);
                         tvPts.setGravity(Gravity.CENTER);
+                        tvPts.setMaxLines(1);
+                        tvPts.setPadding((int) (4.5f * density), (int) (0.5f * density), (int) (4.5f * density), (int) (0.5f * density));
                         tvPts.setText(PayAndPointsEngine.formatPoints(dayPoints));
                         tvPts.setTextSize(8.5f);
                         tvPts.setTypeface(null, Typeface.BOLD);
+
+                        GradientDrawable pillBg = new GradientDrawable();
+                        pillBg.setCornerRadius(6f * density);
                         if (isPointActive) {
-                            tvPts.setTextColor(Color.parseColor("#FDE047"));
-                            tvPts.setShadowLayer(2.5f, 0f, 1f, Color.parseColor("#E6000000"));
+                            pillBg.setColor(Color.parseColor("#FACC15"));
+                            tvPts.setTextColor(Color.parseColor("#0F172A"));
+                            tvPts.setBackground(pillBg);
                             ObjectAnimator pulse = ObjectAnimator.ofPropertyValuesHolder(
                                     cell,
-                                    PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.045f),
-                                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.045f),
-                                    PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.72f)
+                                    PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.035f),
+                                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.035f),
+                                    PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.86f)
                             );
-                            pulse.setDuration(1350);
+                            pulse.setDuration(1250);
                             pulse.setRepeatMode(ValueAnimator.REVERSE);
                             pulse.setRepeatCount(ValueAnimator.INFINITE);
                             pulse.start();
                             activePulseAnimators.add(pulse);
                         } else {
+                            pillBg.setColor(Color.parseColor("#660F172A"));
+                            pillBg.setStroke((int) (0.8f * density), Color.parseColor("#8094A3B8"));
                             tvPts.setTextColor(Color.parseColor("#CBD5E1"));
-                            tvPts.setShadowLayer(2f, 0f, 1f, Color.parseColor("#CC000000"));
+                            tvPts.setBackground(pillBg);
                         }
                         cell.addView(tvPts);
                     } else if (isToday) {
@@ -579,6 +596,9 @@ public class MainActivity extends AppCompatActivity {
                 row.addView(cell);
             }
             llCalendarGrid.addView(row);
+        }
+        if (tvPointsHint != null) {
+            tvPointsHint.setVisibility(monthHasPoints ? View.VISIBLE : View.GONE);
         }
     }
 
