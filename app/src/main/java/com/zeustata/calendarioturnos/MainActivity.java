@@ -49,9 +49,11 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
@@ -59,6 +61,12 @@ public class MainActivity extends AppCompatActivity {
     private static final String PREFS_NAME = "calendario_turnos_prefs";
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
+    private static final String KEY_ABSENCES = "day_absences_map";
+    private static final String ABS_V = "V";
+    private static final String ABS_AP = "AP";
+    private static final String ABS_BL = "BL";
+    private static final String ABS_B = "B";
+    private static final String ABS_CLEAR = "";
     private static final String[] MONTH_NAMES = {
             "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
             "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
@@ -69,8 +77,18 @@ public class MainActivity extends AppCompatActivity {
     private YearMonth currentMonth;
     private LocalDate selectedDate;
     private boolean showYearStats = false;
+    private boolean isEditingAbsences = false;
+    private String selectedAbsenceCode = ABS_V;
 
     private TextView btnGroupSelector;
+    private TextView btnEditAbsences;
+    private LinearLayout llAbsenceEditor;
+    private TextView btnAbsV;
+    private TextView btnAbsAp;
+    private TextView btnAbsBl;
+    private TextView btnAbsB;
+    private TextView btnAbsClear;
+    private TextView tvAbsenceModeHint;
     private LinearLayout cardHeroToday;
     private TextView tvHeroKicker;
     private TextView tvHeroShift;
@@ -90,7 +108,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvPayBreakdown;
     private ScrollView rootScroll;
     private View todayCellView;
-    private Set<String> uncheckedPointDates = new HashSet<>();
+    private final Map<String, String> dayAbsences = new HashMap<>();
     private final List<ObjectAnimator> activePulseAnimators = new ArrayList<>();
 
     @Override
@@ -117,10 +135,7 @@ public class MainActivity extends AppCompatActivity {
 
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         currentGroup = ShiftGroup.fromId(prefs.getString(KEY_GROUP, ShiftGroup.AN_3TURNOS.id));
-        Set<String> savedUnchecked = prefs.getStringSet(KEY_UNCHECKED_POINTS, null);
-        if (savedUnchecked != null) {
-            uncheckedPointDates = new HashSet<>(savedUnchecked);
-        }
+        loadAbsences(prefs);
         LocalDate today = LocalDate.now();
         currentMonth = YearMonth.from(today);
         selectedDate = today;
@@ -130,6 +145,14 @@ public class MainActivity extends AppCompatActivity {
         tvVersion.setOnClickListener(v -> AppUpdateManager.checkForUpdates(this, true, info -> showUpdateBadge(tvVersion)));
 
         btnGroupSelector = findViewById(R.id.btn_group_selector);
+        btnEditAbsences = findViewById(R.id.btn_edit_absences);
+        llAbsenceEditor = findViewById(R.id.ll_absence_editor);
+        btnAbsV = findViewById(R.id.btn_abs_v);
+        btnAbsAp = findViewById(R.id.btn_abs_ap);
+        btnAbsBl = findViewById(R.id.btn_abs_bl);
+        btnAbsB = findViewById(R.id.btn_abs_b);
+        btnAbsClear = findViewById(R.id.btn_abs_clear);
+        tvAbsenceModeHint = findViewById(R.id.tv_absence_mode_hint);
         cardHeroToday = findViewById(R.id.card_hero_today);
         tvHeroKicker = findViewById(R.id.tv_hero_kicker);
         tvHeroShift = findViewById(R.id.tv_hero_shift);
@@ -137,6 +160,9 @@ public class MainActivity extends AppCompatActivity {
         tvHeroStreak = findViewById(R.id.tv_hero_streak);
         tvMonthTitle = findViewById(R.id.tv_month_title);
         tvPointsHint = findViewById(R.id.tv_points_hint);
+        if (tvPointsHint != null) {
+            tvPointsHint.setText("✦ Días dorados con puntos · Pulsa «Editar Ausencias» para marcar ausencia");
+        }
         tvDayDetail = findViewById(R.id.tv_day_detail);
         tvStatsTitle = findViewById(R.id.tv_stats_title);
         btnTabMonth = findViewById(R.id.btn_tab_month);
@@ -162,6 +188,7 @@ public class MainActivity extends AppCompatActivity {
         buildWeekdayHeader();
         styleLegend();
         setupCalendarSwipe();
+        setupAbsenceEditor();
 
         btnGroupSelector.setOnClickListener(v -> showGroupBottomSheet());
         findViewById(R.id.btn_prev_month).setOnClickListener(v -> changeMonth(-1));
@@ -207,6 +234,140 @@ public class MainActivity extends AppCompatActivity {
         ss.setSpan(new ForegroundColorSpan(Color.parseColor("#FF5252")),
                 base.length(), ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         tvVersion.setText(ss);
+    }
+
+    private void loadAbsences(SharedPreferences prefs) {
+        dayAbsences.clear();
+        Set<String> saved = prefs.getStringSet(KEY_ABSENCES, null);
+        if (saved != null) {
+            for (String entry : saved) {
+                int sep = entry.indexOf('|');
+                if (sep > 0 && sep < entry.length() - 1) {
+                    dayAbsences.put(entry.substring(0, sep), entry.substring(sep + 1));
+                }
+            }
+        }
+        Set<String> legacy = prefs.getStringSet(KEY_UNCHECKED_POINTS, null);
+        if (legacy != null && !legacy.isEmpty()) {
+            boolean migrated = false;
+            for (String dateKey : legacy) {
+                if (!dayAbsences.containsKey(dateKey)) {
+                    dayAbsences.put(dateKey, ABS_AP);
+                    migrated = true;
+                }
+            }
+            if (migrated) {
+                saveAbsences();
+            }
+            prefs.edit().remove(KEY_UNCHECKED_POINTS).apply();
+        }
+    }
+
+    private void saveAbsences() {
+        Set<String> serialized = new HashSet<>();
+        for (Map.Entry<String, String> e : dayAbsences.entrySet()) {
+            serialized.add(e.getKey() + "|" + e.getValue());
+        }
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putStringSet(KEY_ABSENCES, serialized)
+                .apply();
+    }
+
+    private void setupAbsenceEditor() {
+        btnEditAbsences.setOnClickListener(v -> {
+            if (!isEditingAbsences) {
+                isEditingAbsences = true;
+                if (selectedAbsenceCode == null) selectedAbsenceCode = ABS_V;
+                updateAbsenceEditorUI();
+                View calCard = findViewById(R.id.card_calendar);
+                if (rootScroll != null && calCard != null) {
+                    rootScroll.smoothScrollTo(0, Math.max(0, btnEditAbsences.getTop() - 16));
+                }
+            } else {
+                saveAbsences();
+                isEditingAbsences = false;
+                updateAbsenceEditorUI();
+                renderAll();
+            }
+        });
+
+        btnAbsV.setOnClickListener(v -> selectAbsenceTool(ABS_V));
+        btnAbsAp.setOnClickListener(v -> selectAbsenceTool(ABS_AP));
+        btnAbsBl.setOnClickListener(v -> selectAbsenceTool(ABS_BL));
+        btnAbsB.setOnClickListener(v -> selectAbsenceTool(ABS_B));
+        btnAbsClear.setOnClickListener(v -> selectAbsenceTool(ABS_CLEAR));
+        updateAbsenceEditorUI();
+    }
+
+    private void selectAbsenceTool(String code) {
+        selectedAbsenceCode = code;
+        updateAbsenceEditorUI();
+    }
+
+    private void updateAbsenceEditorUI() {
+        float d = getResources().getDisplayMetrics().density;
+        if (isEditingAbsences) {
+            btnEditAbsences.setText("✓ Guardar Ausencias");
+            GradientDrawable saveBg = new GradientDrawable();
+            saveBg.setCornerRadius(999 * d);
+            saveBg.setColor(Color.parseColor("#16A34A"));
+            saveBg.setStroke((int) (1.2f * d), Color.parseColor("#4ADE80"));
+            btnEditAbsences.setBackground(saveBg);
+            btnEditAbsences.setTextColor(Color.parseColor("#FFFFFF"));
+            llAbsenceEditor.setVisibility(View.VISIBLE);
+        } else {
+            btnEditAbsences.setText("Editar Ausencias");
+            btnEditAbsences.setBackgroundResource(R.drawable.bg_pill);
+            btnEditAbsences.setTextColor(Color.parseColor("#F8FAFC"));
+            llAbsenceEditor.setVisibility(View.GONE);
+        }
+
+        styleAbsenceChip(btnAbsV, ABS_V, selectedAbsenceCode.equals(ABS_V));
+        styleAbsenceChip(btnAbsAp, ABS_AP, selectedAbsenceCode.equals(ABS_AP));
+        styleAbsenceChip(btnAbsBl, ABS_BL, selectedAbsenceCode.equals(ABS_BL));
+        styleAbsenceChip(btnAbsB, ABS_B, selectedAbsenceCode.equals(ABS_B));
+        styleAbsenceChip(btnAbsClear, ABS_CLEAR, selectedAbsenceCode.equals(ABS_CLEAR));
+
+        if (ABS_CLEAR.equals(selectedAbsenceCode)) {
+            tvAbsenceModeHint.setText("Toca un día del calendario para quitar su ausencia");
+        } else {
+            tvAbsenceModeHint.setText("Toca un día del calendario para marcar "
+                    + selectedAbsenceCode + " (" + getAbsenceLabel(selectedAbsenceCode) + ")");
+        }
+    }
+
+    private void styleAbsenceChip(TextView chip, String code, boolean active) {
+        float d = getResources().getDisplayMetrics().density;
+        int color = code.isEmpty() ? Color.parseColor("#64748B") : getAbsenceColor(code);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(10 * d);
+        if (active) {
+            bg.setColor(color);
+            bg.setStroke((int) (1.6f * d), Color.parseColor("#FFFFFF"));
+            chip.setTextColor(Color.parseColor("#FFFFFF"));
+        } else {
+            bg.setColor(Color.argb(46, Color.red(color), Color.green(color), Color.blue(color)));
+            bg.setStroke((int) (1f * d), Color.argb(140, Color.red(color), Color.green(color), Color.blue(color)));
+            chip.setTextColor(Color.parseColor("#E2E8F0"));
+        }
+        chip.setBackground(bg);
+    }
+
+    private String getAbsenceLabel(String code) {
+        if (ABS_V.equals(code)) return "Vacaciones";
+        if (ABS_AP.equals(code)) return "Asunto Propio";
+        if (ABS_BL.equals(code)) return "Baja Laboral";
+        if (ABS_B.equals(code)) return "Baja No Laboral";
+        return "";
+    }
+
+    private int getAbsenceColor(String code) {
+        if (ABS_V.equals(code)) return Color.parseColor("#9333EA");
+        if (ABS_AP.equals(code)) return Color.parseColor("#EA580C");
+        if (ABS_BL.equals(code)) return Color.parseColor("#DC2626");
+        if (ABS_B.equals(code)) return Color.parseColor("#DB2777");
+        return Color.parseColor("#64748B");
     }
 
     private void changeMonth(int delta) {
@@ -449,7 +610,9 @@ public class MainActivity extends AppCompatActivity {
                     boolean isSelected = date.equals(selectedDate);
                     double dayPoints = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date) : 0.0;
                     boolean hasPoints = dayPoints > 0;
-                    boolean isPointActive = hasPoints && !uncheckedPointDates.contains(date.toString());
+                    String absenceCode = dayAbsences.get(date.toString());
+                    boolean hasAbsence = absenceCode != null;
+                    boolean isPointActive = hasPoints && !hasAbsence;
 
                     GradientDrawable bg = new GradientDrawable();
                     bg.setCornerRadius(12 * density);
@@ -495,10 +658,22 @@ public class MainActivity extends AppCompatActivity {
                     tvShift.setLayoutParams(new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
                     tvShift.setGravity(Gravity.CENTER);
-                    tvShift.setText(shift.code);
-                    tvShift.setTextSize(13f);
-                    tvShift.setTypeface(null, Typeface.BOLD);
-                    tvShift.setTextColor(getShiftTextColor(shift));
+                    if (hasAbsence) {
+                        tvShift.setText(absenceCode);
+                        tvShift.setTextSize(10f);
+                        tvShift.setTypeface(null, Typeface.BOLD);
+                        tvShift.setTextColor(Color.parseColor("#FFFFFF"));
+                        tvShift.setPadding((int) (4 * density), (int) (0.5f * density), (int) (4 * density), (int) (0.5f * density));
+                        GradientDrawable absBg = new GradientDrawable();
+                        absBg.setCornerRadius(6 * density);
+                        absBg.setColor(getAbsenceColor(absenceCode));
+                        tvShift.setBackground(absBg);
+                    } else {
+                        tvShift.setText(shift.code);
+                        tvShift.setTextSize(13f);
+                        tvShift.setTypeface(null, Typeface.BOLD);
+                        tvShift.setTextColor(getShiftTextColor(shift));
+                    }
 
                     cell.addView(tvDay);
                     cell.addView(tvShift);
@@ -576,17 +751,16 @@ public class MainActivity extends AppCompatActivity {
 
                     cell.setOnClickListener(v -> {
                         selectedDate = date;
-                        if (hasPoints) {
+                        if (isEditingAbsences) {
                             String key = date.toString();
-                            if (uncheckedPointDates.contains(key)) {
-                                uncheckedPointDates.remove(key);
+                            if (ABS_CLEAR.equals(selectedAbsenceCode)) {
+                                dayAbsences.remove(key);
+                            } else if (selectedAbsenceCode.equals(dayAbsences.get(key))) {
+                                dayAbsences.remove(key);
                             } else {
-                                uncheckedPointDates.add(key);
+                                dayAbsences.put(key, selectedAbsenceCode);
                             }
-                            getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                                    .edit()
-                                    .putStringSet(KEY_UNCHECKED_POINTS, new HashSet<>(uncheckedPointDates))
-                                    .apply();
+                            saveAbsences();
                             renderStats();
                         }
                         renderCalendarGrid();
@@ -632,19 +806,23 @@ public class MainActivity extends AppCompatActivity {
         }
         StringBuilder sb = new StringBuilder();
         sb.append(dateStr).append(" · ").append(shift.label);
+        String absenceCode = dayAbsences.get(date.toString());
+        if (absenceCode != null) {
+            sb.append("\n● Ausencia: ").append(getAbsenceLabel(absenceCode)).append(" (").append(absenceCode).append(")");
+        }
         if (holidayName != null) {
             sb.append("\n★ Festivo: ").append(holidayName);
         }
         double pts = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date) : 0.0;
         if (pts > 0) {
-            boolean active = !uncheckedPointDates.contains(date.toString());
+            boolean active = (absenceCode == null);
             if (active) {
                 sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
                         .append(" (+").append(PayAndPointsEngine.formatEuros(pts * PayAndPointsEngine.RATE_PER_POINT))
-                        .append(") · Activo (pulsa para desmarcar)");
+                        .append(") · Activo");
             } else {
                 sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
-                        .append(" · Desmarcado (0,00 € · pulsa para activar)");
+                        .append(" · No suma (0,00 € · ").append(getAbsenceLabel(absenceCode)).append(")");
             }
         }
         tvDayDetail.setText(sb.toString());
@@ -680,8 +858,8 @@ public class MainActivity extends AppCompatActivity {
         llKpiRow2.addView(buildKpiTile(String.valueOf(s.workedHolidaysOrSundays), "Fest./Dom.", "#FCA5A5", "#26EF4444"));
 
         PaySummary pay = showYearStats
-                ? PayAndPointsEngine.computeYearPay(currentMonth.getYear(), currentGroup, uncheckedPointDates)
-                : PayAndPointsEngine.computeMonthPay(currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, uncheckedPointDates);
+                ? PayAndPointsEngine.computeYearPay(currentMonth.getYear(), currentGroup, dayAbsences.keySet())
+                : PayAndPointsEngine.computeMonthPay(currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet());
 
         tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(pay.totalGross));
         StringBuilder pb = new StringBuilder();

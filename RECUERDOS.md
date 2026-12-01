@@ -31,6 +31,13 @@
 
 ---
 
+## v0.3.9 (build 19) — 2026-12-02
+- **Editor interactivo de Ausencias (`V`, `AP`, `BL`, `B`) y bloqueo de toques accidentales (`activity_main.xml`, `MainActivity.java`):**
+  - Añadido botón de ancho completo **`Editar Ausencias`** justo debajo de los botones de grupo de turnos y `Hoy`, que al activarse despliega la barra compacta de clases de ausencia (`V` Vacaciones, `AP` Asunto Propio, `BL` Baja Laboral, `B` Baja No Laboral y `✕` Quitar) y cambia el botón a **`✓ Guardar Ausencias`** (verde esmeralda).
+  - Eliminado el desmarcado accidental al tocar días con puntos fuera del modo edición: en vista normal, tocar cualquier día solo muestra su detalle diario.
+  - En modo edición, tocar cualquier día del calendario asigna o retira la ausencia seleccionada (persistida en `SharedPreferences` bajo `day_absences_map`, con migración automática de antiguos puntos desmarcados a `AP`), pintando una micro-pastilla con color distintivo por tipo sobre el fondo del turno original.
+  - Los días con puntos marcados con cualquier ausencia detienen su latido, muestran su pastilla de puntos tachada en rojo vivo (`#FF1744`) y restan automáticamente esos puntos en el cálculo mensual/anual, manteniendo intactos los pluses de turno/festivo.
+
 ## v0.3.8 (build 18) — 2026-12-01
 - **Días con puntos más visibles e interactivos (Opción A, `MainActivity.java`, `activity_main.xml`):**
   - Sustituido el texto plano diminuto (`8.5sp`) por una **mini-pastilla táctil** (`GradientDrawable`, esquinas `6dp`): dorada sólida (`#FACC15`) con texto oscuro en negrita (`#0F172A`) en días activos, y pastilla oscura translúcida (`#660F172A`) con texto gris claro y línea de tachado en rojo vivo (`#FF1744`) al desmarcar.
