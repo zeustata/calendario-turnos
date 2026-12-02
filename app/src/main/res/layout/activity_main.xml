@@ -162,7 +162,20 @@
                     android:maxLines="1"
                     android:paddingVertical="7dp"
                     android:text="B"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btn_abs_l"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingVertical="7dp"
+                    android:text="L"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -174,7 +187,7 @@
                     android:maxLines="1"
                     android:paddingVertical="7dp"
                     android:text="✕"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 

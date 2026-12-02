@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.10 (build 20) — 2026-12-02
+- **Descanso pasa a `D` y nueva clase de ausencia `L` (Licencia) (`ShiftCalendarEngine.java`, `activity_main.xml`, `MainActivity.java`):**
+  - Actualizado el código de turno de Descanso de `L` a **`D`** (`Descanso`) en cuadrícula, tarjeta Hero, detalle diario y leyenda (`● D Descanso`).
+  - Añadida la clase **`L` (Licencia)** en la barra del editor de ausencias (`V` · `AP` · `BL` · `B` · `L` · `✕`) con color turquesa (`#0891B2`), manteniendo el descuento automático de puntos y tachado rojo en días puntuables.
+
 ## v0.3.9 (build 19) — 2026-12-02
 - **Editor interactivo de Ausencias (`V`, `AP`, `BL`, `B`) y bloqueo de toques accidentales (`activity_main.xml`, `MainActivity.java`):**
   - Añadido botón de ancho completo **`Editar Ausencias`** justo debajo de los botones de grupo de turnos y `Hoy`, que al activarse despliega la barra compacta de clases de ausencia (`V` Vacaciones, `AP` Asunto Propio, `BL` Baja Laboral, `B` Baja No Laboral y `✕` Quitar) y cambia el botón a **`✓ Guardar Ausencias`** (verde esmeralda).

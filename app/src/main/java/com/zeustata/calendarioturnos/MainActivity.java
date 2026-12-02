@@ -66,6 +66,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String ABS_AP = "AP";
     private static final String ABS_BL = "BL";
     private static final String ABS_B = "B";
+    private static final String ABS_L = "L";
     private static final String ABS_CLEAR = "";
     private static final String[] MONTH_NAMES = {
             "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -87,6 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView btnAbsAp;
     private TextView btnAbsBl;
     private TextView btnAbsB;
+    private TextView btnAbsL;
     private TextView btnAbsClear;
     private TextView tvAbsenceModeHint;
     private LinearLayout cardHeroToday;
@@ -151,6 +153,7 @@ public class MainActivity extends AppCompatActivity {
         btnAbsAp = findViewById(R.id.btn_abs_ap);
         btnAbsBl = findViewById(R.id.btn_abs_bl);
         btnAbsB = findViewById(R.id.btn_abs_b);
+        btnAbsL = findViewById(R.id.btn_abs_l);
         btnAbsClear = findViewById(R.id.btn_abs_clear);
         tvAbsenceModeHint = findViewById(R.id.tv_absence_mode_hint);
         cardHeroToday = findViewById(R.id.card_hero_today);
@@ -296,6 +299,7 @@ public class MainActivity extends AppCompatActivity {
         btnAbsAp.setOnClickListener(v -> selectAbsenceTool(ABS_AP));
         btnAbsBl.setOnClickListener(v -> selectAbsenceTool(ABS_BL));
         btnAbsB.setOnClickListener(v -> selectAbsenceTool(ABS_B));
+        btnAbsL.setOnClickListener(v -> selectAbsenceTool(ABS_L));
         btnAbsClear.setOnClickListener(v -> selectAbsenceTool(ABS_CLEAR));
         updateAbsenceEditorUI();
     }
@@ -327,6 +331,7 @@ public class MainActivity extends AppCompatActivity {
         styleAbsenceChip(btnAbsAp, ABS_AP, selectedAbsenceCode.equals(ABS_AP));
         styleAbsenceChip(btnAbsBl, ABS_BL, selectedAbsenceCode.equals(ABS_BL));
         styleAbsenceChip(btnAbsB, ABS_B, selectedAbsenceCode.equals(ABS_B));
+        styleAbsenceChip(btnAbsL, ABS_L, selectedAbsenceCode.equals(ABS_L));
         styleAbsenceChip(btnAbsClear, ABS_CLEAR, selectedAbsenceCode.equals(ABS_CLEAR));
 
         if (ABS_CLEAR.equals(selectedAbsenceCode)) {
@@ -359,6 +364,7 @@ public class MainActivity extends AppCompatActivity {
         if (ABS_AP.equals(code)) return "Asunto Propio";
         if (ABS_BL.equals(code)) return "Baja Laboral";
         if (ABS_B.equals(code)) return "Baja No Laboral";
+        if (ABS_L.equals(code)) return "Licencia";
         return "";
     }
 
@@ -367,6 +373,7 @@ public class MainActivity extends AppCompatActivity {
         if (ABS_AP.equals(code)) return Color.parseColor("#EA580C");
         if (ABS_BL.equals(code)) return Color.parseColor("#DC2626");
         if (ABS_B.equals(code)) return Color.parseColor("#DB2777");
+        if (ABS_L.equals(code)) return Color.parseColor("#0891B2");
         return Color.parseColor("#64748B");
     }
 
@@ -396,12 +403,12 @@ public class MainActivity extends AppCompatActivity {
     private void styleLegend() {
         TextView tvLegend = findViewById(R.id.tv_legend);
         if (tvLegend == null) return;
-        String text = "● M Mañana  ● T Tarde  ● N Noche  ● L Descanso  ★\u00A0Festivo";
+        String text = "● M Mañana  ● T Tarde  ● N Noche  ● D Descanso  ★\u00A0Festivo";
         SpannableString sp = new SpannableString(text);
         int idxM = text.indexOf("● M");
         int idxT = text.indexOf("● T");
         int idxN = text.indexOf("● N");
-        int idxL = text.indexOf("● L");
+        int idxL = text.indexOf("● D");
         int idxStar = text.indexOf("★");
         if (idxM >= 0) sp.setSpan(new ForegroundColorSpan(Color.parseColor("#38BDF8")), idxM, idxM + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         if (idxT >= 0) sp.setSpan(new ForegroundColorSpan(Color.parseColor("#22C55E")), idxT, idxT + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

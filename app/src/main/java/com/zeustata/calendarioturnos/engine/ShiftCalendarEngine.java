@@ -14,7 +14,7 @@ public final class ShiftCalendarEngine {
         M("M", "Mañana"),
         T("T", "Tarde"),
         N("N", "Noche"),
-        L("L", "Libre");
+        L("D", "Descanso");
 
         public final String code;
         public final String label;
