@@ -31,6 +31,10 @@
 
 ---
 
+## v0.3.22 (build 32) — 2026-12-02
+- **Nuevo icono ilustrado policial de Gijón con Don Pelayo y la Cruz de la Victoria (`ic_launcher_pelayo.png`, `mipmap-anydpi-v26`):**
+  - Generado icono adaptativo de alta definición (`512×512`) con escudo heráldico policial azul marino, borde metálico dorado, franja ajedrezada azul cielo y emblema dorado de **Don Pelayo alzando la Cruz de la Victoria** en el centro.
+
 ## v0.3.21 (build 31) — 2026-12-02
 - **Escudo policial junto al título y nuevo icono policial de la app (`ic_police_badge.xml`, `ic_launcher_fg.xml`, `activity_main.xml`):**
   - Añadido escudo policial vectorial propio (`22dp`, azul policial + borde dorado + estrella dorada) a la derecha de `CalendarioDeTurno Gijón`.
