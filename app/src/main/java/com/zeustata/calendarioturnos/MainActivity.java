@@ -638,18 +638,20 @@ public class MainActivity extends AppCompatActivity {
 
     private void renderHeroToday() {
         LocalDate today = LocalDate.now();
-        DayStreakInfo info = ShiftCalendarEngine.getStreakInfo(today, currentGroup);
+        LocalDate targetDate = (selectedDate != null) ? selectedDate : today;
+        boolean isToday = targetDate.equals(today);
+        DayStreakInfo info = ShiftCalendarEngine.getStreakInfo(targetDate, currentGroup);
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("EEEE d MMM", new Locale("es", "ES"));
-        String holiday = GijonHolidaysEngine.getHolidayName(today);
+        String holiday = GijonHolidaysEngine.getHolidayName(targetDate);
 
-        String kicker = "HOY · " + today.format(fmt).toUpperCase(new Locale("es", "ES"));
+        String kicker = (isToday ? "HOY · " : "") + targetDate.format(fmt).toUpperCase(new Locale("es", "ES"));
         if (holiday != null) kicker += " · ★ " + holiday.toUpperCase(new Locale("es", "ES"));
         tvHeroKicker.setText(kicker);
 
-        String todayAbsence = dayAbsences.get(today.toString());
-        if (todayAbsence != null) {
-            tvHeroShift.setText(info.shift.label + " · " + getAbsenceLabel(todayAbsence));
-            tvHeroBadge.setText(todayAbsence);
+        String dayAbsence = dayAbsences.get(targetDate.toString());
+        if (dayAbsence != null) {
+            tvHeroShift.setText(info.shift.label + " · " + getAbsenceLabel(dayAbsence));
+            tvHeroBadge.setText(dayAbsence);
         } else {
             tvHeroShift.setText(info.shift.label);
             tvHeroBadge.setText(info.shift.code);
@@ -686,18 +688,22 @@ public class MainActivity extends AppCompatActivity {
         if (heroLiveDot != null) {
             GradientDrawable dotBg = new GradientDrawable();
             dotBg.setShape(GradientDrawable.OVAL);
-            dotBg.setColor(isLightHero ? Color.parseColor("#16A34A") : Color.parseColor("#4ADE80"));
+            if (isToday) {
+                dotBg.setColor(isLightHero ? Color.parseColor("#16A34A") : Color.parseColor("#4ADE80"));
+            } else {
+                dotBg.setColor(Color.parseColor("#FF1744"));
+            }
             heroLiveDot.setBackground(dotBg);
         }
 
         GradientDrawable badgeBg = new GradientDrawable();
         badgeBg.setShape(GradientDrawable.OVAL);
-        if (todayAbsence != null) {
-            int absColor = getAbsenceColor(todayAbsence);
+        if (dayAbsence != null) {
+            int absColor = getAbsenceColor(dayAbsence);
             badgeBg.setColor(absColor);
             badgeBg.setStroke((int) (1.8f * getResources().getDisplayMetrics().density), Color.parseColor("#FFFFFF"));
             tvHeroBadge.setBackground(badgeBg);
-            tvHeroBadge.setTextColor(getAbsenceTextColor(todayAbsence));
+            tvHeroBadge.setTextColor(getAbsenceTextColor(dayAbsence));
         } else {
             badgeBg.setColor(isLightHero
                     ? Color.parseColor("#1A0F172A")
@@ -761,9 +767,9 @@ public class MainActivity extends AppCompatActivity {
                 bottomColor = Color.parseColor("#020617");
                 break;
             default:
-                topColor = Color.parseColor("#334155");
-                midColor = Color.parseColor("#1E293B");
-                bottomColor = Color.parseColor("#0F172A");
+                topColor = Color.parseColor("#64748B");
+                midColor = Color.parseColor("#334155");
+                bottomColor = Color.parseColor("#1E293B");
                 break;
         }
         GradientDrawable screenBg = new GradientDrawable(
@@ -973,6 +979,7 @@ public class MainActivity extends AppCompatActivity {
                         } else {
                             hapticTick(v);
                         }
+                        renderHeroToday();
                         renderCalendarGrid();
                         renderDayDetail(date);
                     });

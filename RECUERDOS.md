@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.16 (build 26) — 2026-12-02
+- **Tarjeta Hero reactiva al día seleccionado y fondo de Descanso más claro (`MainActivity.java`):**
+  - Al pulsar cualquier día del calendario, la tarjeta Hero y el fondo atmosférico se actualizan en vivo con ese día (fecha, turno, ausencia y racha) cambiando el punto indicador de **verde** (Hoy) a **rojo (`#FF1744`)** (otro día); pulsar **`Hoy`** devuelve al día actual con punto verde.
+  - Aclarado el degradado atmosférico de **Descanso (`D`)** (`#64748B` → `#334155` → `#1E293B`) para una sensación más despejada y luminosa sin perder contraste.
+
 ## v0.3.15 (build 25) — 2026-12-02
 - **Táctil corregido, botón `Turno ▾`, título Policía Local de Gijón y fondo dinámico (`activity_main.xml`, `MainActivity.java`):**
   - **Háptica corregida en todos los botones:** Uso de `VIRTUAL_KEY` / `KEYBOARD_TAP` / `CONFIRM` con `FLAG_IGNORE_VIEW_SETTING` para garantizar respuesta táctil nítida también en `Turno` y `Hoy`.
