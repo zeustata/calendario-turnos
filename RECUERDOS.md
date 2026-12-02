@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.23 (build 33) — 2026-12-02
+- **Identidad 100 % Cuadrante Policía Local de Gijón (`ic_launcher_fg.xml`, `ic_police_badge.xml`, `activity_main.xml`):**
+  - Nuevo icono vectorial afilado de **Cuadrante de Turnos de Gijón**: calendario *Liquid Glass* con cabecera de la **bandera de Gijón** (blanco con bordura roja carmesí `#E11D48`), cuadrícula con los colores reales de vuestros turnos (`M` azul cielo, `T` verde, `N` azul marino, `D` blanco) y placa policial dorada/azul en la esquina inferior derecha.
+  - Mini-bandera de Gijón (`24dp × 16dp`) junto al título `CalendarioDeTurno Gijón`.
+
 ## v0.3.22 (build 32) — 2026-12-02
 - **Nuevo icono ilustrado policial de Gijón con Don Pelayo y la Cruz de la Victoria (`ic_launcher_pelayo.png`, `mipmap-anydpi-v26`):**
   - Generado icono adaptativo de alta definición (`512×512`) con escudo heráldico policial azul marino, borde metálico dorado, franja ajedrezada azul cielo y emblema dorado de **Don Pelayo alzando la Cruz de la Victoria** en el centro.
