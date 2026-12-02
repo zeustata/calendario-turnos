@@ -31,6 +31,13 @@
 
 ---
 
+## v0.3.14 (build 24) — 2026-12-02
+- **Respuesta háptica nativa (`HapticFeedbackConstants`) en toda la interfaz (`MainActivity.java`):**
+  - *Tick* sutil (`CLOCK_TICK`) al pulsar botones superiores, flechas de mes, pestañas `Mes / Año`, selector de grupo, clases de ausencia y días en vista normal.
+  - Toque táctil nítido (`KEYBOARD_TAP`) al marcar o retirar ausencias (`V`, `AP`, `BL`, `B`, `L`) sobre los días en modo edición.
+  - Toque de confirmación (`CONFIRM`) al pulsar **`✓ Guardar Ausencias`**.
+  - Cero permisos adicionales y respeto automático a la configuración de vibración del sistema Android.
+
 ## v0.3.13 (build 23) — 2026-12-02
 - **Efecto `GyroGlass` nativo reactivo al movimiento del móvil (`GyroGlassController.java`, `MainActivity.java`, `activity_main.xml`):**
   - Eliminado el barrido automático (`hero_shimmer_view`) de `v0.3.12`.

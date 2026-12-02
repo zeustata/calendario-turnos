@@ -10,12 +10,14 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.view.GestureDetector;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -197,10 +199,20 @@ public class MainActivity extends AppCompatActivity {
         setupCalendarSwipe();
         setupAbsenceEditor();
 
-        btnGroupSelector.setOnClickListener(v -> showGroupBottomSheet());
-        findViewById(R.id.btn_prev_month).setOnClickListener(v -> changeMonth(-1));
-        findViewById(R.id.btn_next_month).setOnClickListener(v -> changeMonth(1));
+        btnGroupSelector.setOnClickListener(v -> {
+            hapticTick(v);
+            showGroupBottomSheet();
+        });
+        findViewById(R.id.btn_prev_month).setOnClickListener(v -> {
+            hapticTick(v);
+            changeMonth(-1);
+        });
+        findViewById(R.id.btn_next_month).setOnClickListener(v -> {
+            hapticTick(v);
+            changeMonth(1);
+        });
         findViewById(R.id.btn_today).setOnClickListener(v -> {
+            hapticTick(v);
             LocalDate now = LocalDate.now();
             currentMonth = YearMonth.from(now);
             selectedDate = now;
@@ -221,10 +233,12 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnTabMonth.setOnClickListener(v -> {
+            hapticTick(v);
             showYearStats = false;
             renderStats();
         });
         btnTabYear.setOnClickListener(v -> {
+            hapticTick(v);
             showYearStats = true;
             renderStats();
         });
@@ -258,6 +272,27 @@ public class MainActivity extends AppCompatActivity {
         gyroGlassController.attach(findViewById(R.id.btn_today), 999f, 0.85f);
         gyroGlassController.attach(btnEditAbsences, 999f, 0.85f);
         gyroGlassController.attach(tvDayDetail, 12f, 0.9f);
+    }
+
+    private void hapticTick(View v) {
+        if (v != null) {
+            v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        }
+    }
+
+    private void hapticTap(View v) {
+        if (v != null) {
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        }
+    }
+
+    private void hapticConfirm(View v) {
+        if (v != null) {
+            int code = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                    ? HapticFeedbackConstants.CONFIRM
+                    : HapticFeedbackConstants.KEYBOARD_TAP;
+            v.performHapticFeedback(code);
+        }
     }
 
     private void showUpdateBadge(TextView tvVersion) {
@@ -311,6 +346,7 @@ public class MainActivity extends AppCompatActivity {
     private void setupAbsenceEditor() {
         btnEditAbsences.setOnClickListener(v -> {
             if (!isEditingAbsences) {
+                hapticTick(v);
                 isEditingAbsences = true;
                 if (selectedAbsenceCode == null) selectedAbsenceCode = ABS_V;
                 updateAbsenceEditorUI();
@@ -319,6 +355,7 @@ public class MainActivity extends AppCompatActivity {
                     rootScroll.smoothScrollTo(0, Math.max(0, btnEditAbsences.getTop() - 16));
                 }
             } else {
+                hapticConfirm(v);
                 saveAbsences();
                 isEditingAbsences = false;
                 updateAbsenceEditorUI();
@@ -326,12 +363,12 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        btnAbsV.setOnClickListener(v -> selectAbsenceTool(ABS_V));
-        btnAbsAp.setOnClickListener(v -> selectAbsenceTool(ABS_AP));
-        btnAbsBl.setOnClickListener(v -> selectAbsenceTool(ABS_BL));
-        btnAbsB.setOnClickListener(v -> selectAbsenceTool(ABS_B));
-        btnAbsL.setOnClickListener(v -> selectAbsenceTool(ABS_L));
-        btnAbsClear.setOnClickListener(v -> selectAbsenceTool(ABS_CLEAR));
+        btnAbsV.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(ABS_V); });
+        btnAbsAp.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(ABS_AP); });
+        btnAbsBl.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(ABS_BL); });
+        btnAbsB.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(ABS_B); });
+        btnAbsL.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(ABS_L); });
+        btnAbsClear.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(ABS_CLEAR); });
         updateAbsenceEditorUI();
     }
 
@@ -844,6 +881,7 @@ public class MainActivity extends AppCompatActivity {
                     cell.setOnClickListener(v -> {
                         selectedDate = date;
                         if (isEditingAbsences) {
+                            hapticTap(v);
                             String key = date.toString();
                             if (ABS_CLEAR.equals(selectedAbsenceCode)) {
                                 dayAbsences.remove(key);
@@ -854,6 +892,8 @@ public class MainActivity extends AppCompatActivity {
                             }
                             saveAbsences();
                             renderStats();
+                        } else {
+                            hapticTick(v);
                         }
                         renderCalendarGrid();
                         renderDayDetail(date);
