@@ -31,6 +31,10 @@
 
 ---
 
+## v0.3.24 (build 34) — 2026-12-02
+- **Icono oficial definitivo de Gijón y su Policía Local con el Elogio del Horizonte (`ic_launcher_gijon.png`, `ic_gijon_badge.png`, `activity_main.xml`):**
+  - Escudo policial *Liquid Glass* azul marino con borde metálico dorado, franja ajedrezada azul cielo/blanca, detalle rojo y blanco de Gijón y el **Elogio del Horizonte** sobre el Cantábrico, aplicado tanto en el icono del lanzador (`512×512` con zona segura adaptativa) como en el emblema junto al título `CalendarioDeTurno Gijón`.
+
 ## v0.3.23 (build 33) — 2026-12-02
 - **Identidad 100 % Cuadrante Policía Local de Gijón (`ic_launcher_fg.xml`, `ic_police_badge.xml`, `activity_main.xml`):**
   - Nuevo icono vectorial afilado de **Cuadrante de Turnos de Gijón**: calendario *Liquid Glass* con cabecera de la **bandera de Gijón** (blanco con bordura roja carmesí `#E11D48`), cuadrícula con los colores reales de vuestros turnos (`M` azul cielo, `T` verde, `N` azul marino, `D` blanco) y placa policial dorada/azul en la esquina inferior derecha.

@@ -54,10 +54,10 @@
                     app:autoSizeTextType="uniform" />
 
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="Bandera de Gijón"
-                    android:src="@drawable/ic_police_badge" />
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:contentDescription="Escudo Policía Local de Gijón"
+                    android:src="@drawable/ic_gijon_badge" />
             </LinearLayout>
 
             <TextView
