@@ -31,6 +31,10 @@
 
 ---
 
+## v0.3.28 (build 38) — 2026-12-02
+- **Unificación de color en botón `Hoy` (`activity_main.xml`):**
+  - Cambiado `btn_today` de `@color/accent_sky` a `@color/text_primary` (blanco), quedando totalmente armonizado con `Turno ▾` y `Editar Ausencias` y con máximo contraste sobre cualquier fondo dinámico.
+
 ## v0.3.27 (build 37) — 2026-12-02
 - **Cabecera refinada: subtítulo en blanco limpio e insignia circular dorada (`activity_main.xml`):**
   - Cambiado el color de la línea de versión/turno (`tv_version`) de gris apagado a blanco limpio (`#F1F5F9`) para máxima legibilidad sobre el fondo atmosférico.
