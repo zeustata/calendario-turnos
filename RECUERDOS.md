@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.27 (build 37) — 2026-12-02
+- **Cabecera refinada: subtítulo en blanco limpio e insignia circular dorada (`activity_main.xml`):**
+  - Cambiado el color de la línea de versión/turno (`tv_version`) de gris apagado a blanco limpio (`#F1F5F9`) para máxima legibilidad sobre el fondo atmosférico.
+  - Integrado el escudo de la cabecera en una insignia circular *Liquid Glass* (`MaterialCardView` `32dp × 32dp`, `cardCornerRadius="16dp"`, `scaleType="centerCrop"`) con borde fino dorado (`#B3FACC15`, `1.2dp`), eliminando el aspecto de cuadrado plano.
+
 ## v0.3.26 (build 36) — 2026-12-02
 - **Colores de números unificados en Sábados, Domingos y Festivos (`MainActivity.java`):**
   - Unificada la paleta de números en toda la cuadrícula (tanto en días de trabajo `M`/`T`/`N` como en días de descanso `D` con fondo blanco): Sábados `#FF9100`, Domingos `#FF1744` y Festivos `★` `#FDE047` (con sombra oscura sutil sobre blanco para garantizar máxima legibilidad).

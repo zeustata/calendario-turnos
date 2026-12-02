@@ -53,11 +53,22 @@
                     app:autoSizeMinTextSize="14sp"
                     app:autoSizeTextType="uniform" />
 
-                <ImageView
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:contentDescription="Escudo Policía Local de Gijón"
-                    android:src="@drawable/ic_gijon_badge" />
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    app:cardBackgroundColor="#0F172A"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#B3FACC15"
+                    app:strokeWidth="1.2dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="Escudo Policía Local de Gijón"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_gijon_badge" />
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
             <TextView
@@ -65,7 +76,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="v0.2.1 · Gijón"
-                android:textColor="@color/text_secondary"
+                android:textColor="#F1F5F9"
                 android:textSize="11sp" />
         </LinearLayout>
 
