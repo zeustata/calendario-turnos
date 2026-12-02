@@ -972,14 +972,11 @@ public class MainActivity extends AppCompatActivity {
                     tvDay.setTextSize((isSunday || isSaturday || isHoliday) ? 12.5f : 11f);
                     tvDay.setTypeface(null, (isToday || isSunday || isSaturday || isHoliday) ? Typeface.BOLD : Typeface.NORMAL);
                     boolean isLightCell = (shift == ShiftType.L);
-                    tvDay.setTextColor(isLightCell
-                            ? (isHoliday ? Color.parseColor("#B45309")
-                                    : (isSunday ? Color.parseColor("#DC2626")
-                                            : (isSaturday ? Color.parseColor("#EA580C") : Color.parseColor("#0F172A"))))
-                            : (isHoliday ? Color.parseColor("#FDE047")
-                                    : (isSunday ? Color.parseColor("#FF1744")
-                                            : (isSaturday ? Color.parseColor("#FF9100") : Color.parseColor("#E2E8F0")))));
-                    if (!isLightCell && (isSunday || isSaturday || isHoliday)) {
+                    tvDay.setTextColor(isHoliday ? Color.parseColor("#FDE047")
+                            : (isSunday ? Color.parseColor("#FF1744")
+                                    : (isSaturday ? Color.parseColor("#FF9100")
+                                            : (isLightCell ? Color.parseColor("#0F172A") : Color.parseColor("#E2E8F0")))));
+                    if ((!isLightCell && (isSunday || isSaturday || isHoliday)) || (isLightCell && isHoliday)) {
                         tvDay.setShadowLayer(3f, 0f, 1.5f, Color.parseColor("#E6000000"));
                     }
 

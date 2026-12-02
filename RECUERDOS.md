@@ -31,6 +31,10 @@
 
 ---
 
+## v0.3.26 (build 36) — 2026-12-02
+- **Colores de números unificados en Sábados, Domingos y Festivos (`MainActivity.java`):**
+  - Unificada la paleta de números en toda la cuadrícula (tanto en días de trabajo `M`/`T`/`N` como en días de descanso `D` con fondo blanco): Sábados `#FF9100`, Domingos `#FF1744` y Festivos `★` `#FDE047` (con sombra oscura sutil sobre blanco para garantizar máxima legibilidad).
+
 ## v0.3.25 (build 35) — 2026-12-02
 - **Festivos respetan el color de fondo del turno trabajado (`MainActivity.java`):**
   - Eliminada la sobrescritura ámbar (`#3DFACC15`) en `getShiftBgColor()` para que los festivos trabajados (`M`, `T`, `N`) conserven íntegro el color de fondo de su turno y no desorienten visualmente, manteniéndose destacados con el número + estrella dorada (`★` en `#FDE047` con sombra) y el borde dorado (`#FACC15`).
