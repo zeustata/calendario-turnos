@@ -658,11 +658,12 @@ public class MainActivity extends AppCompatActivity {
         tvHeroKicker.setText(kicker);
 
         String dayAbsence = dayAbsences.get(targetDate.toString());
+        String heroPhrase = getHeroShiftPhrase(info.shift);
         if (dayAbsence != null) {
-            tvHeroShift.setText(info.shift.label + " · " + getAbsenceLabel(dayAbsence));
+            tvHeroShift.setText(heroPhrase + " · " + getAbsenceLabel(dayAbsence));
             tvHeroBadge.setText(dayAbsence);
         } else {
-            tvHeroShift.setText(info.shift.label);
+            tvHeroShift.setText(heroPhrase);
             tvHeroBadge.setText(info.shift.code);
         }
 
@@ -754,36 +755,51 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private String getHeroShiftPhrase(ShiftType shift) {
+        if (shift == null) return "";
+        switch (shift) {
+            case M: return "De mañanas";
+            case T: return "De tardes";
+            case N: return "De noches";
+            default: return "De descanso";
+        }
+    }
+
     private void applyDynamicScreenBackground(ShiftType todayShift) {
         if (rootContainer == null || todayShift == null) return;
         int topColor;
         int midColor;
         int bottomColor;
-        int particleColor;
+        int auroraPrimary;
+        int auroraSecondary;
         switch (todayShift) {
             case M:
                 topColor = Color.parseColor("#082F49");
                 midColor = Color.parseColor("#0B1D33");
                 bottomColor = Color.parseColor("#070D19");
-                particleColor = Color.parseColor("#7DD3FC");
+                auroraPrimary = Color.parseColor("#38BDF8");
+                auroraSecondary = Color.parseColor("#22D3EE");
                 break;
             case T:
                 topColor = Color.parseColor("#064E3B");
                 midColor = Color.parseColor("#0B2420");
                 bottomColor = Color.parseColor("#070D19");
-                particleColor = Color.parseColor("#6EE7B7");
+                auroraPrimary = Color.parseColor("#22C55E");
+                auroraSecondary = Color.parseColor("#14B8A6");
                 break;
             case N:
                 topColor = Color.parseColor("#0F172A");
                 midColor = Color.parseColor("#070D1F");
                 bottomColor = Color.parseColor("#020617");
-                particleColor = Color.parseColor("#93C5FD");
+                auroraPrimary = Color.parseColor("#3B82F6");
+                auroraSecondary = Color.parseColor("#818CF8");
                 break;
             default:
                 topColor = Color.parseColor("#64748B");
                 midColor = Color.parseColor("#334155");
                 bottomColor = Color.parseColor("#1E293B");
-                particleColor = Color.parseColor("#F8FAFC");
+                auroraPrimary = Color.parseColor("#E2E8F0");
+                auroraSecondary = Color.parseColor("#93C5FD");
                 break;
         }
         GradientDrawable screenBg = new GradientDrawable(
@@ -792,7 +808,7 @@ public class MainActivity extends AppCompatActivity {
         );
         rootContainer.setBackground(screenBg);
         if (ambientParticles != null) {
-            ambientParticles.setTintColor(particleColor);
+            ambientParticles.setTintColors(auroraPrimary, auroraSecondary);
         }
     }
 
@@ -1122,10 +1138,10 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         lp.setMargins((int) (3 * d), 0, (int) (3 * d), 0);
         tile.setLayoutParams(lp);
-        tile.setPadding((int) (6 * d), (int) (10 * d), (int) (6 * d), (int) (10 * d));
+        tile.setPadding((int) (5 * d), (int) (6 * d), (int) (5 * d), (int) (6 * d));
 
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(14 * d);
+        bg.setCornerRadius(11 * d);
         bg.setColor(Color.parseColor(bgHex));
         tile.setBackground(bg);
 
@@ -1134,7 +1150,7 @@ public class MainActivity extends AppCompatActivity {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         tvVal.setGravity(Gravity.CENTER);
         tvVal.setText(value);
-        tvVal.setTextSize(20f);
+        tvVal.setTextSize(16f);
         tvVal.setTypeface(null, Typeface.BOLD);
         tvVal.setTextColor(Color.parseColor(textHex));
 
@@ -1143,7 +1159,7 @@ public class MainActivity extends AppCompatActivity {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         tvLbl.setGravity(Gravity.CENTER);
         tvLbl.setText(label);
-        tvLbl.setTextSize(11f);
+        tvLbl.setTextSize(10f);
         tvLbl.setTextColor(Color.parseColor(labelHex));
 
         tile.addView(tvVal);

@@ -31,6 +31,12 @@
 
 ---
 
+## v0.3.18 (build 28) — 2026-12-02
+- **Aurora Líquida de fondo, KPIs más compactos y textos naturales en tarjeta Hero (`AmbientParticlesView.java`, `MainActivity.java`):**
+  - Sustituidas las motas flotantes por una animación propia de **Aurora / Nebulosa Líquida** (3 halos difusos en movimiento lento tipo *mesh gradient* vivo, tintados en 2 tonos según el turno activo `M`, `T`, `N`, `D`), bien diferenciada de MeteoAstur Lode.
+  - Compactadas las tarjetas KPI del Resumen (`paddingVertical 6dp`, número `16sp`, etiqueta `10sp`) para ganar limpieza y subir el bloque económico.
+  - Textos naturales en la tarjeta Hero encima del calendario: **`De mañanas`**, **`De tardes`**, **`De noches`** y **`De descanso`**.
+
 ## v0.3.17 (build 27) — 2026-12-02
 - **Botón `Hoy` sin scroll, título `CalendarioDeTurno Gijón` y partículas flotantes atmosféricas (`AmbientParticlesView.java`, `activity_main.xml`, `MainActivity.java`):**
   - Eliminado el desplazamiento automático hacia abajo al pulsar **`Hoy`** (se mantiene arriba del todo con el punto verde y el destello en la celda de hoy).
