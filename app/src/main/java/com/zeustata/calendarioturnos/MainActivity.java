@@ -687,13 +687,28 @@ public class MainActivity extends AppCompatActivity {
                 accentColor = Color.parseColor("#0F172A");
                 break;
         }
-        cardHeroToday.setBackgroundResource(heroBgRes);
-        applyDynamicScreenBackground(info.shift);
+        boolean isLightHero = (info.shift == ShiftType.L && dayAbsence == null);
+        if (dayAbsence != null) {
+            int absColor = getAbsenceColor(dayAbsence);
+            float d = getResources().getDisplayMetrics().density;
+            GradientDrawable absHeroBg = new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{
+                            Color.argb(195, Color.red(absColor), Color.green(absColor), Color.blue(absColor)),
+                            Color.argb(110, Color.red(absColor) / 2, Color.green(absColor) / 2, Color.blue(absColor) / 2)
+                    }
+            );
+            absHeroBg.setCornerRadius(18 * d);
+            absHeroBg.setStroke((int) (1.2f * d), Color.argb(140, 255, 255, 255));
+            cardHeroToday.setBackground(absHeroBg);
+        } else {
+            cardHeroToday.setBackgroundResource(heroBgRes);
+        }
+        applyDynamicScreenBackground(info.shift, dayAbsence);
 
-        boolean isLightHero = (info.shift == ShiftType.L);
-        tvHeroKicker.setTextColor(Color.parseColor(isLightHero ? "#475569" : "#CBD5E1"));
-        tvHeroShift.setTextColor(Color.parseColor(isLightHero ? "#0F172A" : "#F8FAFC"));
-        tvHeroStreak.setTextColor(Color.parseColor(isLightHero ? "#1E293B" : "#E2E8F0"));
+        tvHeroKicker.setTextColor(Color.parseColor(isLightHero ? "#475569" : "#E2E8F0"));
+        tvHeroShift.setTextColor(Color.parseColor(isLightHero ? "#0F172A" : "#FFFFFF"));
+        tvHeroStreak.setTextColor(Color.parseColor(isLightHero ? "#1E293B" : "#F1F5F9"));
 
         if (heroLiveDot != null) {
             GradientDrawable dotBg = new GradientDrawable();
@@ -765,42 +780,74 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void applyDynamicScreenBackground(ShiftType todayShift) {
+    private void applyDynamicScreenBackground(ShiftType todayShift, String absenceCode) {
         if (rootContainer == null || todayShift == null) return;
         int topColor;
         int midColor;
         int bottomColor;
         int auroraPrimary;
         int auroraSecondary;
-        switch (todayShift) {
-            case M:
-                topColor = Color.parseColor("#082F49");
-                midColor = Color.parseColor("#0B1D33");
-                bottomColor = Color.parseColor("#070D19");
-                auroraPrimary = Color.parseColor("#38BDF8");
-                auroraSecondary = Color.parseColor("#22D3EE");
-                break;
-            case T:
-                topColor = Color.parseColor("#064E3B");
-                midColor = Color.parseColor("#0B2420");
-                bottomColor = Color.parseColor("#070D19");
-                auroraPrimary = Color.parseColor("#22C55E");
-                auroraSecondary = Color.parseColor("#14B8A6");
-                break;
-            case N:
-                topColor = Color.parseColor("#0F172A");
-                midColor = Color.parseColor("#070D1F");
-                bottomColor = Color.parseColor("#020617");
-                auroraPrimary = Color.parseColor("#3B82F6");
-                auroraSecondary = Color.parseColor("#818CF8");
-                break;
-            default:
-                topColor = Color.parseColor("#64748B");
-                midColor = Color.parseColor("#334155");
-                bottomColor = Color.parseColor("#1E293B");
-                auroraPrimary = Color.parseColor("#E2E8F0");
-                auroraSecondary = Color.parseColor("#93C5FD");
-                break;
+        if (ABS_V.equals(absenceCode)) {
+            topColor = Color.parseColor("#78350F");
+            midColor = Color.parseColor("#451A03");
+            bottomColor = Color.parseColor("#0F172A");
+            auroraPrimary = Color.parseColor("#F59E0B");
+            auroraSecondary = Color.parseColor("#FDE047");
+        } else if (ABS_AP.equals(absenceCode)) {
+            topColor = Color.parseColor("#7C2D12");
+            midColor = Color.parseColor("#431407");
+            bottomColor = Color.parseColor("#0F172A");
+            auroraPrimary = Color.parseColor("#F97316");
+            auroraSecondary = Color.parseColor("#FB923C");
+        } else if (ABS_BL.equals(absenceCode)) {
+            topColor = Color.parseColor("#7F1D1D");
+            midColor = Color.parseColor("#450A0A");
+            bottomColor = Color.parseColor("#0F172A");
+            auroraPrimary = Color.parseColor("#EF4444");
+            auroraSecondary = Color.parseColor("#F87171");
+        } else if (ABS_B.equals(absenceCode)) {
+            topColor = Color.parseColor("#831843");
+            midColor = Color.parseColor("#500724");
+            bottomColor = Color.parseColor("#0F172A");
+            auroraPrimary = Color.parseColor("#EC4899");
+            auroraSecondary = Color.parseColor("#F472B6");
+        } else if (ABS_L.equals(absenceCode)) {
+            topColor = Color.parseColor("#581C87");
+            midColor = Color.parseColor("#3B0764");
+            bottomColor = Color.parseColor("#0F172A");
+            auroraPrimary = Color.parseColor("#A855F7");
+            auroraSecondary = Color.parseColor("#C084FC");
+        } else {
+            switch (todayShift) {
+                case M:
+                    topColor = Color.parseColor("#082F49");
+                    midColor = Color.parseColor("#0B1D33");
+                    bottomColor = Color.parseColor("#070D19");
+                    auroraPrimary = Color.parseColor("#38BDF8");
+                    auroraSecondary = Color.parseColor("#22D3EE");
+                    break;
+                case T:
+                    topColor = Color.parseColor("#064E3B");
+                    midColor = Color.parseColor("#0B2420");
+                    bottomColor = Color.parseColor("#070D19");
+                    auroraPrimary = Color.parseColor("#22C55E");
+                    auroraSecondary = Color.parseColor("#14B8A6");
+                    break;
+                case N:
+                    topColor = Color.parseColor("#0F172A");
+                    midColor = Color.parseColor("#070D1F");
+                    bottomColor = Color.parseColor("#020617");
+                    auroraPrimary = Color.parseColor("#3B82F6");
+                    auroraSecondary = Color.parseColor("#818CF8");
+                    break;
+                default:
+                    topColor = Color.parseColor("#64748B");
+                    midColor = Color.parseColor("#334155");
+                    bottomColor = Color.parseColor("#1E293B");
+                    auroraPrimary = Color.parseColor("#E2E8F0");
+                    auroraSecondary = Color.parseColor("#93C5FD");
+                    break;
+            }
         }
         GradientDrawable screenBg = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,

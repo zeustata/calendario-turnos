@@ -12,8 +12,8 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 /**
- * Capa atmosférica de Aurora / Nebulosa Líquida (estilo mesh gradient vivo).
- * 3 halos suaves de luz difusa que se desplazan lentamente por el fondo.
+ * Capa atmosférica de Aurora / Nebulosa Líquida viva (estilo mesh gradient animado).
+ * 3 halos luminosos que fluyen claramente por detrás de las tarjetas cristal.
  * Se pausa automáticamente en onPause() para consumo mínimo de batería.
  */
 public final class AmbientParticlesView extends View {
@@ -36,11 +36,6 @@ public final class AmbientParticlesView extends View {
     public void setTintColors(int primary, int secondary) {
         this.primaryTint = primary;
         this.secondaryTint = secondary;
-        invalidate();
-    }
-
-    public void setTintColor(int color) {
-        this.primaryTint = color;
         invalidate();
     }
 
@@ -71,20 +66,20 @@ public final class AmbientParticlesView extends View {
 
         float minDim = Math.min(w, h);
 
-        // Halo 1: deriva superior-izquierda ↔ centro
-        float x1 = w * (0.25f + 0.22f * (float) Math.sin(timeSec * 0.35));
-        float y1 = h * (0.18f + 0.12f * (float) Math.cos(timeSec * 0.28));
-        drawAuroraBlob(canvas, x1, y1, minDim * 0.78f, primaryTint, 72);
+        // Halo 1: barrido fluido superior
+        float x1 = w * (0.50f + 0.42f * (float) Math.sin(timeSec * 0.85));
+        float y1 = h * (0.16f + 0.14f * (float) Math.cos(timeSec * 0.65));
+        drawAuroraBlob(canvas, x1, y1, minDim * 0.72f, primaryTint, 145);
 
-        // Halo 2: deriva derecha ↔ centro-abajo
-        float x2 = w * (0.78f + 0.18f * (float) Math.cos(timeSec * 0.31 + 1.4));
-        float y2 = h * (0.48f + 0.16f * (float) Math.sin(timeSec * 0.25 + 0.8));
-        drawAuroraBlob(canvas, x2, y2, minDim * 0.85f, secondaryTint, 60);
+        // Halo 2: onda cruzada zona media
+        float x2 = w * (0.50f + 0.44f * (float) Math.cos(timeSec * 0.72 + 1.2));
+        float y2 = h * (0.48f + 0.18f * (float) Math.sin(timeSec * 0.58 + 0.7));
+        drawAuroraBlob(canvas, x2, y2, minDim * 0.78f, secondaryTint, 130);
 
-        // Halo 3: respiración suave inferior
-        float x3 = w * (0.42f + 0.24f * (float) Math.sin(timeSec * 0.22 + 3.1));
-        float y3 = h * (0.82f + 0.10f * (float) Math.cos(timeSec * 0.27 + 2.2));
-        drawAuroraBlob(canvas, x3, y3, minDim * 0.72f, primaryTint, 52);
+        // Halo 3: pulso inferior cruzado
+        float x3 = w * (0.50f + 0.40f * (float) Math.sin(timeSec * 0.62 + 3.0));
+        float y3 = h * (0.82f + 0.14f * (float) Math.cos(timeSec * 0.78 + 2.1));
+        drawAuroraBlob(canvas, x3, y3, minDim * 0.68f, primaryTint, 120);
 
         if (running) {
             postInvalidateOnAnimation();
@@ -99,10 +94,10 @@ public final class AmbientParticlesView extends View {
                 cx, cy, Math.max(1f, radius),
                 new int[]{
                         Color.argb(maxAlpha, r, g, b),
-                        Color.argb(maxAlpha / 3, r, g, b),
+                        Color.argb((int) (maxAlpha * 0.42f), r, g, b),
                         Color.TRANSPARENT
                 },
-                new float[]{0f, 0.55f, 1f},
+                new float[]{0f, 0.52f, 1f},
                 Shader.TileMode.CLAMP
         );
         paint.setShader(grad);

@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.19 (build 29) — 2026-12-02
+- **Aurora Líquida viva y visible + color propio de cada ausencia en fondo y tarjeta Hero (`AmbientParticlesView.java`, `MainActivity.java`):**
+  - Incrementada la luminosidad (`alpha 120–145`), amplitud de barrido y fluidez de movimiento de los 3 halos de la **Aurora Líquida** para que el fondo vivo se aprecie al instante.
+  - Al seleccionar un día con ausencia (`V` dorado, `AP` naranja, `BL` rojo, `B` rosa/fucsia, `L` morado), tanto la tarjeta Hero como el degradado del fondo y la aurora adoptan el color propio de esa ausencia.
+
 ## v0.3.18 (build 28) — 2026-12-02
 - **Aurora Líquida de fondo, KPIs más compactos y textos naturales en tarjeta Hero (`AmbientParticlesView.java`, `MainActivity.java`):**
   - Sustituidas las motas flotantes por una animación propia de **Aurora / Nebulosa Líquida** (3 halos difusos en movimiento lento tipo *mesh gradient* vivo, tintados en 2 tonos según el turno activo `M`, `T`, `N`, `D`), bien diferenciada de MeteoAstur Lode.
