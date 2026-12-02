@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.11 (build 21) — 2026-12-02
+- **Paleta refinada para Vacaciones (`V`) y Licencias (`L`) (`MainActivity.java`):**
+  - **`V` (Vacaciones):** Amarillo dorado (`#F59E0B`) con texto oscuro (`#0F172A`) para máximo contraste y lectura nítida.
+  - **`L` (Licencia):** Morado vivo (`#9333EA`) con texto blanco, evitando cualquier solapamiento visual con el azul de Mañanas (`M`).
+
 ## v0.3.10 (build 20) — 2026-12-02
 - **Descanso pasa a `D` y nueva clase de ausencia `L` (Licencia) (`ShiftCalendarEngine.java`, `activity_main.xml`, `MainActivity.java`):**
   - Actualizado el código de turno de Descanso de `L` a **`D`** (`Descanso`) en cuadrícula, tarjeta Hero, detalle diario y leyenda (`● D Descanso`).

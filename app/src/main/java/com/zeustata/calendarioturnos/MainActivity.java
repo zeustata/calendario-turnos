@@ -350,7 +350,7 @@ public class MainActivity extends AppCompatActivity {
         if (active) {
             bg.setColor(color);
             bg.setStroke((int) (1.6f * d), Color.parseColor("#FFFFFF"));
-            chip.setTextColor(Color.parseColor("#FFFFFF"));
+            chip.setTextColor(getAbsenceTextColor(code));
         } else {
             bg.setColor(Color.argb(46, Color.red(color), Color.green(color), Color.blue(color)));
             bg.setStroke((int) (1f * d), Color.argb(140, Color.red(color), Color.green(color), Color.blue(color)));
@@ -369,12 +369,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private int getAbsenceColor(String code) {
-        if (ABS_V.equals(code)) return Color.parseColor("#9333EA");
+        if (ABS_V.equals(code)) return Color.parseColor("#F59E0B");
         if (ABS_AP.equals(code)) return Color.parseColor("#EA580C");
         if (ABS_BL.equals(code)) return Color.parseColor("#DC2626");
         if (ABS_B.equals(code)) return Color.parseColor("#DB2777");
-        if (ABS_L.equals(code)) return Color.parseColor("#0891B2");
+        if (ABS_L.equals(code)) return Color.parseColor("#9333EA");
         return Color.parseColor("#64748B");
+    }
+
+    private int getAbsenceTextColor(String code) {
+        if (ABS_V.equals(code)) return Color.parseColor("#0F172A");
+        return Color.parseColor("#FFFFFF");
     }
 
     private void changeMonth(int delta) {
@@ -669,7 +674,7 @@ public class MainActivity extends AppCompatActivity {
                         tvShift.setText(absenceCode);
                         tvShift.setTextSize(10f);
                         tvShift.setTypeface(null, Typeface.BOLD);
-                        tvShift.setTextColor(Color.parseColor("#FFFFFF"));
+                        tvShift.setTextColor(getAbsenceTextColor(absenceCode));
                         tvShift.setPadding((int) (4 * density), (int) (0.5f * density), (int) (4 * density), (int) (0.5f * density));
                         GradientDrawable absBg = new GradientDrawable();
                         absBg.setCornerRadius(6 * density);
