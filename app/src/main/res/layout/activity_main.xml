@@ -206,69 +206,101 @@
                 app:autoSizeTextType="uniform" />
         </LinearLayout>
 
-        <!-- Tarjeta Hero: Tu turno de hoy -->
-        <LinearLayout
+        <!-- Tarjeta Hero compacta estilo MeteoAstur Lode: Tu turno de hoy -->
+        <FrameLayout
             android:id="@+id/card_hero_today"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="9dp"
             android:background="@drawable/bg_hero_sky"
-            android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="14dp">
+            android:clipChildren="true"
+            android:clipToOutline="true"
+            android:clipToPadding="true">
+
+            <!-- Reflejo Marea Shimmer (marca de la casa MeteoAstur Lode) -->
+            <View
+                android:id="@+id/hero_shimmer_view"
+                android:layout_width="76dp"
+                android:layout_height="match_parent"
+                android:alpha="0.22"
+                android:rotation="20"
+                android:translationX="-120dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="9dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/tv_hero_kicker"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="HOY · DOMINGO 29 NOV"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/hero_live_dot"
+                            android:layout_width="7dp"
+                            android:layout_height="7dp"
+                            android:layout_marginEnd="6dp" />
+
+                        <TextView
+                            android:id="@+id/tv_hero_kicker"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="HOY · DOMINGO 29 NOV"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_hero_shift"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="Mañana"
                         android:textColor="@color/text_primary"
-                        android:textSize="24sp"
+                        android:textSize="19sp"
                         android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_hero_streak"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Día 1/6 · Descanso en 6 días"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/tv_hero_badge"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:gravity="center"
                     android:text="M"
                     android:textColor="@color/text_primary"
-                    android:textSize="20sp"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/tv_hero_streak"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Día 1 de 6 · Próximo cambio: Libre en 6 días"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
-        </LinearLayout>
+        </FrameLayout>
 
         <!-- Tarjeta del Calendario Mensual -->
         <LinearLayout

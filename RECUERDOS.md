@@ -31,6 +31,12 @@
 
 ---
 
+## v0.3.12 (build 22) — 2026-12-02
+- **Tarjeta Hero compacta estilo MeteoAstur Lode (`activity_main.xml`, `MainActivity.java`):**
+  - Compactación ergonómica (~35 % menos de altura): `paddingVertical 9dp`, turno `19sp`, racha `11sp` y círculo `38dp`, liberando espacio vertical para el calendario.
+  - **Efecto Marea Shimmer** (reflejo diagonal cristalino suave cada ~4,5 s) + **punto luminoso *live*** junto a `HOY · ...` + **respiración sutil** en el círculo del turno (`M`/`T`/`N`/`D`).
+  - Integración de ausencias en la tarjeta de hoy: si hoy tiene ausencia marcada (`V`, `AP`, `BL`, `B`, `L`), la refleja en el título y en el círculo con su color propio.
+
 ## v0.3.11 (build 21) — 2026-12-02
 - **Paleta refinada para Vacaciones (`V`) y Licencias (`L`) (`MainActivity.java`):**
   - **`V` (Vacaciones):** Amarillo dorado (`#F59E0B`) con texto oscuro (`#0F172A`) para máximo contraste y lectura nítida.

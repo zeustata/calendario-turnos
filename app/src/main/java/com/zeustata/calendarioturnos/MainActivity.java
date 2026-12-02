@@ -91,7 +91,9 @@ public class MainActivity extends AppCompatActivity {
     private TextView btnAbsL;
     private TextView btnAbsClear;
     private TextView tvAbsenceModeHint;
-    private LinearLayout cardHeroToday;
+    private View cardHeroToday;
+    private View heroLiveDot;
+    private View heroShimmerView;
     private TextView tvHeroKicker;
     private TextView tvHeroShift;
     private TextView tvHeroBadge;
@@ -157,6 +159,8 @@ public class MainActivity extends AppCompatActivity {
         btnAbsClear = findViewById(R.id.btn_abs_clear);
         tvAbsenceModeHint = findViewById(R.id.tv_absence_mode_hint);
         cardHeroToday = findViewById(R.id.card_hero_today);
+        heroLiveDot = findViewById(R.id.hero_live_dot);
+        heroShimmerView = findViewById(R.id.hero_shimmer_view);
         tvHeroKicker = findViewById(R.id.tv_hero_kicker);
         tvHeroShift = findViewById(R.id.tv_hero_shift);
         tvHeroBadge = findViewById(R.id.tv_hero_badge);
@@ -226,6 +230,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         renderAll();
+        startHeroLivingEffects();
         AppUpdateManager.checkForUpdates(this, false, info -> showUpdateBadge(tvVersion));
     }
 
@@ -534,8 +539,15 @@ public class MainActivity extends AppCompatActivity {
         String kicker = "HOY · " + today.format(fmt).toUpperCase(new Locale("es", "ES"));
         if (holiday != null) kicker += " · ★ " + holiday.toUpperCase(new Locale("es", "ES"));
         tvHeroKicker.setText(kicker);
-        tvHeroShift.setText(info.shift.label);
-        tvHeroBadge.setText(info.shift.code);
+
+        String todayAbsence = dayAbsences.get(today.toString());
+        if (todayAbsence != null) {
+            tvHeroShift.setText(info.shift.label + " · " + getAbsenceLabel(todayAbsence));
+            tvHeroBadge.setText(todayAbsence);
+        } else {
+            tvHeroShift.setText(info.shift.label);
+            tvHeroBadge.setText(info.shift.code);
+        }
 
         int heroBgRes;
         int accentColor;
@@ -560,22 +572,91 @@ public class MainActivity extends AppCompatActivity {
         cardHeroToday.setBackgroundResource(heroBgRes);
 
         boolean isLightHero = (info.shift == ShiftType.L);
-        tvHeroKicker.setTextColor(Color.parseColor(isLightHero ? "#475569" : "#94A3B8"));
+        tvHeroKicker.setTextColor(Color.parseColor(isLightHero ? "#475569" : "#CBD5E1"));
         tvHeroShift.setTextColor(Color.parseColor(isLightHero ? "#0F172A" : "#F8FAFC"));
-        tvHeroStreak.setTextColor(Color.parseColor(isLightHero ? "#1E293B" : "#F8FAFC"));
+        tvHeroStreak.setTextColor(Color.parseColor(isLightHero ? "#1E293B" : "#E2E8F0"));
+
+        if (heroLiveDot != null) {
+            GradientDrawable dotBg = new GradientDrawable();
+            dotBg.setShape(GradientDrawable.OVAL);
+            dotBg.setColor(isLightHero ? Color.parseColor("#16A34A") : Color.parseColor("#4ADE80"));
+            heroLiveDot.setBackground(dotBg);
+        }
 
         GradientDrawable badgeBg = new GradientDrawable();
         badgeBg.setShape(GradientDrawable.OVAL);
-        badgeBg.setColor(isLightHero
-                ? Color.parseColor("#1A0F172A")
-                : Color.argb(60, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor)));
-        badgeBg.setStroke((int) (2 * getResources().getDisplayMetrics().density), accentColor);
-        tvHeroBadge.setBackground(badgeBg);
-        tvHeroBadge.setTextColor(accentColor);
+        if (todayAbsence != null) {
+            int absColor = getAbsenceColor(todayAbsence);
+            badgeBg.setColor(absColor);
+            badgeBg.setStroke((int) (1.8f * getResources().getDisplayMetrics().density), Color.parseColor("#FFFFFF"));
+            tvHeroBadge.setBackground(badgeBg);
+            tvHeroBadge.setTextColor(getAbsenceTextColor(todayAbsence));
+        } else {
+            badgeBg.setColor(isLightHero
+                    ? Color.parseColor("#1A0F172A")
+                    : Color.argb(60, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor)));
+            badgeBg.setStroke((int) (2 * getResources().getDisplayMetrics().density), accentColor);
+            tvHeroBadge.setBackground(badgeBg);
+            tvHeroBadge.setTextColor(accentColor);
+        }
 
         String plural = info.daysUntilChange == 1 ? "día" : "días";
         tvHeroStreak.setText("Día " + info.dayInStreak + "/" + info.totalStreakDays
                 + " · " + info.nextShift.label + " en " + info.daysUntilChange + " " + plural);
+    }
+
+    private void startHeroLivingEffects() {
+        if (heroLiveDot != null) {
+            ObjectAnimator dotPulse = ObjectAnimator.ofPropertyValuesHolder(
+                    heroLiveDot,
+                    PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.25f),
+                    PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.25f),
+                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.25f)
+            );
+            dotPulse.setDuration(950);
+            dotPulse.setRepeatMode(ValueAnimator.REVERSE);
+            dotPulse.setRepeatCount(ValueAnimator.INFINITE);
+            dotPulse.start();
+        }
+
+        if (tvHeroBadge != null) {
+            ObjectAnimator badgeBreath = ObjectAnimator.ofPropertyValuesHolder(
+                    tvHeroBadge,
+                    PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.06f),
+                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.06f)
+            );
+            badgeBreath.setDuration(1650);
+            badgeBreath.setRepeatMode(ValueAnimator.REVERSE);
+            badgeBreath.setRepeatCount(ValueAnimator.INFINITE);
+            badgeBreath.start();
+        }
+
+        if (heroShimmerView != null && cardHeroToday != null) {
+            GradientDrawable shimmerGrad = new GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{Color.TRANSPARENT, Color.parseColor("#CCFFFFFF"), Color.TRANSPARENT}
+            );
+            heroShimmerView.setBackground(shimmerGrad);
+            cardHeroToday.post(() -> {
+                float w = cardHeroToday.getWidth();
+                if (w <= 0) w = 900f;
+                final float endX = w + 180f;
+                ValueAnimator shimmer = ValueAnimator.ofFloat(0f, 1f);
+                shimmer.setDuration(4600);
+                shimmer.setRepeatCount(ValueAnimator.INFINITE);
+                shimmer.addUpdateListener(anim -> {
+                    float f = (float) anim.getAnimatedValue();
+                    if (f < 0.28f) {
+                        float t = f / 0.28f;
+                        heroShimmerView.setTranslationX(-140f + t * (endX + 140f));
+                        heroShimmerView.setAlpha(0.22f);
+                    } else {
+                        heroShimmerView.setAlpha(0f);
+                    }
+                });
+                shimmer.start();
+            });
+        }
     }
 
     private void renderCalendarGrid() {
