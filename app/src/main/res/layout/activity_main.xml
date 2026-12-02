@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/root_scroll"
+    android:id="@+id/root_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_screen"
-    android:clipToPadding="false"
-    android:fillViewport="true">
+    android:background="@drawable/bg_screen">
+
+    <com.zeustata.calendarioturnos.ui.AmbientParticlesView
+        android:id="@+id/ambient_particles"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ScrollView
+        android:id="@+id/root_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent"
+        android:clipToPadding="false"
+        android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -26,12 +37,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:text="Calendario de Turnos"
+                android:text="CalendarioDeTurno Gijón"
                 android:textColor="@color/text_primary"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 app:autoSizeMaxTextSize="20sp"
-                app:autoSizeMinTextSize="16sp"
+                app:autoSizeMinTextSize="14sp"
                 app:autoSizeTextType="uniform" />
 
             <TextView
@@ -530,4 +541,5 @@
         </LinearLayout>
 
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</FrameLayout>

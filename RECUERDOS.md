@@ -31,6 +31,12 @@
 
 ---
 
+## v0.3.17 (build 27) — 2026-12-02
+- **Botón `Hoy` sin scroll, título `CalendarioDeTurno Gijón` y partículas flotantes atmosféricas (`AmbientParticlesView.java`, `activity_main.xml`, `MainActivity.java`):**
+  - Eliminado el desplazamiento automático hacia abajo al pulsar **`Hoy`** (se mantiene arriba del todo con el punto verde y el destello en la celda de hoy).
+  - Título actualizado a **`CalendarioDeTurno Gijón`**: `CalendarioDeTurno` en degradado Policía Local (azul `#38BDF8` → blanco → dorado `#FACC15`) y **`Gijón`** en colores de la bandera de Gijón (rojo `#FF1744` y blanco `#FFFFFF`).
+  - Añadida capa ligera **`AmbientParticlesView`** detrás del contenido con motas de luz flotantes tintadas según el turno activo (`M`, `T`, `N`, `D`), pausada automáticamente en `onPause()`.
+
 ## v0.3.16 (build 26) — 2026-12-02
 - **Tarjeta Hero reactiva al día seleccionado y fondo de Descanso más claro (`MainActivity.java`):**
   - Al pulsar cualquier día del calendario, la tarjeta Hero y el fondo atmosférico se actualizan en vivo con ese día (fecha, turno, ausencia y racha) cambiando el punto indicador de **verde** (Hoy) a **rojo (`#FF1744`)** (otro día); pulsar **`Hoy`** devuelve al día actual con punto verde.

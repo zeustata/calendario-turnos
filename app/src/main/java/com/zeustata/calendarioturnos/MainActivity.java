@@ -47,6 +47,7 @@ import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.DayStreakInfo;
 import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftGroup;
 import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftStats;
 import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftType;
+import com.zeustata.calendarioturnos.ui.AmbientParticlesView;
 import com.zeustata.calendarioturnos.ui.GyroGlassController;
 
 import java.time.DayOfWeek;
@@ -117,6 +118,8 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout llKpiRow2;
     private TextView tvPayTotal;
     private TextView tvPayBreakdown;
+    private View rootContainer;
+    private AmbientParticlesView ambientParticles;
     private ScrollView rootScroll;
     private View todayCellView;
     private final Map<String, String> dayAbsences = new HashMap<>();
@@ -135,6 +138,8 @@ public class MainActivity extends AppCompatActivity {
             insetsController.setAppearanceLightNavigationBars(false);
         }
 
+        rootContainer = findViewById(R.id.root_container);
+        ambientParticles = findViewById(R.id.ambient_particles);
         rootScroll = findViewById(R.id.root_scroll);
         ViewCompat.setOnApplyWindowInsetsListener(rootScroll, (v, windowInsets) -> {
             Insets insets = windowInsets.getInsets(
@@ -226,10 +231,6 @@ public class MainActivity extends AppCompatActivity {
             currentMonth = YearMonth.from(now);
             selectedDate = now;
             renderAll();
-            View calCard = findViewById(R.id.card_calendar);
-            if (rootScroll != null && calCard != null) {
-                rootScroll.smoothScrollTo(0, Math.max(0, calCard.getTop() - 24));
-            }
             if (todayCellView != null) {
                 ObjectAnimator pop = ObjectAnimator.ofPropertyValuesHolder(
                         todayCellView,
@@ -264,12 +265,18 @@ public class MainActivity extends AppCompatActivity {
         if (gyroGlassController != null) {
             gyroGlassController.onResume();
         }
+        if (ambientParticles != null) {
+            ambientParticles.start();
+        }
     }
 
     @Override
     protected void onPause() {
         if (gyroGlassController != null) {
             gyroGlassController.onPause();
+        }
+        if (ambientParticles != null) {
+            ambientParticles.stop();
         }
         super.onPause();
     }
@@ -318,9 +325,11 @@ public class MainActivity extends AppCompatActivity {
                     new int[]{
                             Color.parseColor("#38BDF8"),
                             Color.parseColor("#F8FAFC"),
-                            Color.parseColor("#FACC15")
+                            Color.parseColor("#FACC15"),
+                            Color.parseColor("#FF1744"),
+                            Color.parseColor("#FFFFFF")
                     },
-                    new float[]{0f, 0.55f, 1f},
+                    new float[]{0f, 0.38f, 0.72f, 0.80f, 1f},
                     Shader.TileMode.CLAMP
             );
             tv.getPaint().setShader(shader);
@@ -746,37 +755,45 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void applyDynamicScreenBackground(ShiftType todayShift) {
-        if (rootScroll == null || todayShift == null) return;
+        if (rootContainer == null || todayShift == null) return;
         int topColor;
         int midColor;
         int bottomColor;
+        int particleColor;
         switch (todayShift) {
             case M:
                 topColor = Color.parseColor("#082F49");
                 midColor = Color.parseColor("#0B1D33");
                 bottomColor = Color.parseColor("#070D19");
+                particleColor = Color.parseColor("#7DD3FC");
                 break;
             case T:
                 topColor = Color.parseColor("#064E3B");
                 midColor = Color.parseColor("#0B2420");
                 bottomColor = Color.parseColor("#070D19");
+                particleColor = Color.parseColor("#6EE7B7");
                 break;
             case N:
                 topColor = Color.parseColor("#0F172A");
                 midColor = Color.parseColor("#070D1F");
                 bottomColor = Color.parseColor("#020617");
+                particleColor = Color.parseColor("#93C5FD");
                 break;
             default:
                 topColor = Color.parseColor("#64748B");
                 midColor = Color.parseColor("#334155");
                 bottomColor = Color.parseColor("#1E293B");
+                particleColor = Color.parseColor("#F8FAFC");
                 break;
         }
         GradientDrawable screenBg = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{topColor, midColor, bottomColor}
         );
-        rootScroll.setBackground(screenBg);
+        rootContainer.setBackground(screenBg);
+        if (ambientParticles != null) {
+            ambientParticles.setTintColor(particleColor);
+        }
     }
 
     private void renderCalendarGrid() {
