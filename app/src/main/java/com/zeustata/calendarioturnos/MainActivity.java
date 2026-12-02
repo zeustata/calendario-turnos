@@ -738,9 +738,46 @@ public class MainActivity extends AppCompatActivity {
             tvHeroBadge.setTextColor(accentColor);
         }
 
-        String plural = info.daysUntilChange == 1 ? "día" : "días";
-        tvHeroStreak.setText("Día " + info.dayInStreak + "/" + info.totalStreakDays
-                + " · " + info.nextShift.label + " en " + info.daysUntilChange + " " + plural);
+        tvHeroStreak.setText(computeEffectiveStreakText(targetDate));
+    }
+
+    private boolean isEffectiveOffDay(LocalDate date) {
+        ShiftType s = ShiftCalendarEngine.getShift(date, currentGroup);
+        return !s.isWorkDay() || dayAbsences.containsKey(date.toString());
+    }
+
+    private String computeEffectiveStreakText(LocalDate targetDate) {
+        boolean currentlyOff = isEffectiveOffDay(targetDate);
+
+        int daysBack = 0;
+        LocalDate cursor = targetDate.minusDays(1);
+        while (daysBack < 180 && isEffectiveOffDay(cursor) == currentlyOff) {
+            daysBack++;
+            cursor = cursor.minusDays(1);
+        }
+
+        int daysForward = 1;
+        LocalDate nextChangeDate = targetDate.plusDays(1);
+        while (daysForward < 365 && isEffectiveOffDay(nextChangeDate) == currentlyOff) {
+            daysForward++;
+            nextChangeDate = nextChangeDate.plusDays(1);
+        }
+
+        int dayInStreak = daysBack + 1;
+        int totalStreakDays = daysBack + daysForward;
+        String plural = (daysForward == 1) ? "día" : "días";
+
+        String nextLabel;
+        if (currentlyOff) {
+            ShiftType nextWorkShift = ShiftCalendarEngine.getShift(nextChangeDate, currentGroup);
+            nextLabel = nextWorkShift.label;
+        } else {
+            String nextAbs = dayAbsences.get(nextChangeDate.toString());
+            nextLabel = (nextAbs != null) ? getAbsenceLabel(nextAbs) : "Descanso";
+        }
+
+        return "Día " + dayInStreak + "/" + totalStreakDays
+                + " · " + nextLabel + " en " + daysForward + " " + plural;
     }
 
     private void startHeroLivingEffects() {
@@ -912,8 +949,7 @@ public class MainActivity extends AppCompatActivity {
                     bg.setColor(getShiftBgColor(shift, isHoliday));
 
                     if (isToday) {
-                        bg.setStroke((int) (3 * density),
-                                shift == ShiftType.L ? Color.parseColor("#F43F5E") : Color.parseColor("#FFFFFF"));
+                        bg.setStroke((int) (3 * density), Color.parseColor("#F43F5E"));
                     } else if (isSelected) {
                         bg.setStroke((int) (2 * density), Color.parseColor("#38BDF8"));
                     } else if (isPointActive) {

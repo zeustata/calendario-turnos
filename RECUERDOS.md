@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.20 (build 30) — 2026-12-02
+- **Borde coral vivo en `HOY` y ausencias integradas en la ecuación de racha/cuenta atrás (`MainActivity.java`):**
+  - Borde de la celda **`HOY`** unificado a **coral/fucsia vivo (`#F43F5E`, `3dp`)** sobre todos los turnos para que jamás se confunda con las celdas blancas de Descanso (`D`) adyacentes.
+  - Nueva ecuación real de racha (`computeEffectiveStreakText`): cualquier ausencia (`V`, `AP`, `BL`, `B`, `L`) cuenta como día libre efectivo, calculando los días reales hasta volver a trabajar (saltando descansos + vacaciones/ausencias encadenadas) o hasta el próximo día libre/ausencia.
+
 ## v0.3.19 (build 29) — 2026-12-02
 - **Aurora Líquida viva y visible + color propio de cada ausencia en fondo y tarjeta Hero (`AmbientParticlesView.java`, `MainActivity.java`):**
   - Incrementada la luminosidad (`alpha 120–145`), amplitud de barrido y fluidez de movimiento de los 3 halos de la **Aurora Líquida** para que el fondo vivo se aprecie al instante.
