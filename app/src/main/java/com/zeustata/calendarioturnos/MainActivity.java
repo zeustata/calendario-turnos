@@ -43,6 +43,7 @@ import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.DayStreakInfo;
 import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftGroup;
 import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftStats;
 import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftType;
+import com.zeustata.calendarioturnos.ui.GyroGlassController;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -93,7 +94,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvAbsenceModeHint;
     private View cardHeroToday;
     private View heroLiveDot;
-    private View heroShimmerView;
+    private GyroGlassController gyroGlassController;
     private TextView tvHeroKicker;
     private TextView tvHeroShift;
     private TextView tvHeroBadge;
@@ -160,7 +161,6 @@ public class MainActivity extends AppCompatActivity {
         tvAbsenceModeHint = findViewById(R.id.tv_absence_mode_hint);
         cardHeroToday = findViewById(R.id.card_hero_today);
         heroLiveDot = findViewById(R.id.hero_live_dot);
-        heroShimmerView = findViewById(R.id.hero_shimmer_view);
         tvHeroKicker = findViewById(R.id.tv_hero_kicker);
         tvHeroShift = findViewById(R.id.tv_hero_shift);
         tvHeroBadge = findViewById(R.id.tv_hero_badge);
@@ -231,7 +231,33 @@ public class MainActivity extends AppCompatActivity {
 
         renderAll();
         startHeroLivingEffects();
+        setupGyroGlass();
         AppUpdateManager.checkForUpdates(this, false, info -> showUpdateBadge(tvVersion));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (gyroGlassController != null) {
+            gyroGlassController.onResume();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (gyroGlassController != null) {
+            gyroGlassController.onPause();
+        }
+        super.onPause();
+    }
+
+    private void setupGyroGlass() {
+        gyroGlassController = new GyroGlassController(this);
+        gyroGlassController.attach(cardHeroToday, 18f, 1.0f);
+        gyroGlassController.attach(btnGroupSelector, 999f, 0.85f);
+        gyroGlassController.attach(findViewById(R.id.btn_today), 999f, 0.85f);
+        gyroGlassController.attach(btnEditAbsences, 999f, 0.85f);
+        gyroGlassController.attach(tvDayDetail, 12f, 0.9f);
     }
 
     private void showUpdateBadge(TextView tvVersion) {
@@ -629,33 +655,6 @@ public class MainActivity extends AppCompatActivity {
             badgeBreath.setRepeatMode(ValueAnimator.REVERSE);
             badgeBreath.setRepeatCount(ValueAnimator.INFINITE);
             badgeBreath.start();
-        }
-
-        if (heroShimmerView != null && cardHeroToday != null) {
-            GradientDrawable shimmerGrad = new GradientDrawable(
-                    GradientDrawable.Orientation.LEFT_RIGHT,
-                    new int[]{Color.TRANSPARENT, Color.parseColor("#CCFFFFFF"), Color.TRANSPARENT}
-            );
-            heroShimmerView.setBackground(shimmerGrad);
-            cardHeroToday.post(() -> {
-                float w = cardHeroToday.getWidth();
-                if (w <= 0) w = 900f;
-                final float endX = w + 180f;
-                ValueAnimator shimmer = ValueAnimator.ofFloat(0f, 1f);
-                shimmer.setDuration(4600);
-                shimmer.setRepeatCount(ValueAnimator.INFINITE);
-                shimmer.addUpdateListener(anim -> {
-                    float f = (float) anim.getAnimatedValue();
-                    if (f < 0.28f) {
-                        float t = f / 0.28f;
-                        heroShimmerView.setTranslationX(-140f + t * (endX + 140f));
-                        heroShimmerView.setAlpha(0.22f);
-                    } else {
-                        heroShimmerView.setAlpha(0f);
-                    }
-                });
-                shimmer.start();
-            });
         }
     }
 

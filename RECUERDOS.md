@@ -31,6 +31,12 @@
 
 ---
 
+## v0.3.13 (build 23) — 2026-12-02
+- **Efecto `GyroGlass` nativo reactivo al movimiento del móvil (`GyroGlassController.java`, `MainActivity.java`, `activity_main.xml`):**
+  - Eliminado el barrido automático (`hero_shimmer_view`) de `v0.3.12`.
+  - Implementado **`GyroGlassController`** usando `SensorManager` (`TYPE_GRAVITY` / `TYPE_ACCELEROMETER`, suavizado *lerp* y pausa automática en `onPause()`), que desplaza un reflejo especular y matiz cromático *Liquid Glass* (cielo ↔ lavanda) al inclinar el teléfono, inspirado directamente en `gyroGlass.js` de **MeteoAstur Lode**.
+  - Aplicado al unísono sobre la tarjeta Hero de hoy (`card_hero_today`), los botones superiores (`Turnos`, `Hoy`, `Editar Ausencias`) y la tarjeta de detalle del día seleccionado (`tv_day_detail`).
+
 ## v0.3.12 (build 22) — 2026-12-02
 - **Tarjeta Hero compacta estilo MeteoAstur Lode (`activity_main.xml`, `MainActivity.java`):**
   - Compactación ergonómica (~35 % menos de altura): `paddingVertical 9dp`, turno `19sp`, racha `11sp` y círculo `38dp`, liberando espacio vertical para el calendario.

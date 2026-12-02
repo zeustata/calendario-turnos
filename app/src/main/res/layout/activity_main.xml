@@ -217,15 +217,6 @@
             android:clipToOutline="true"
             android:clipToPadding="true">
 
-            <!-- Reflejo Marea Shimmer (marca de la casa MeteoAstur Lode) -->
-            <View
-                android:id="@+id/hero_shimmer_view"
-                android:layout_width="76dp"
-                android:layout_height="match_parent"
-                android:alpha="0.22"
-                android:rotation="20"
-                android:translationX="-120dp" />
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
