@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.21 (build 31) — 2026-12-02
+- **Escudo policial junto al título y nuevo icono policial de la app (`ic_police_badge.xml`, `ic_launcher_fg.xml`, `activity_main.xml`):**
+  - Añadido escudo policial vectorial propio (`22dp`, azul policial + borde dorado + estrella dorada) a la derecha de `CalendarioDeTurno Gijón`.
+  - Rediseñado el icono del lanzador (`ic_launcher_fg.xml`) con escudo policial estilizado de borde dorado, detalle ajedrezado azul cielo y mini-calendario con estrella dorada sobre fondo marino profundo.
+
 ## v0.3.20 (build 30) — 2026-12-02
 - **Borde coral vivo en `HOY` y ausencias integradas en la ecuación de racha/cuenta atrás (`MainActivity.java`):**
   - Borde de la celda **`HOY`** unificado a **coral/fucsia vivo (`#F43F5E`, `3dp`)** sobre todos los turnos para que jamás se confunda con las celdas blancas de Descanso (`D`) adyacentes.
