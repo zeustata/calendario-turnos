@@ -31,6 +31,13 @@
 
 ---
 
+## v0.3.15 (build 25) — 2026-12-02
+- **Táctil corregido, botón `Turno ▾`, título Policía Local de Gijón y fondo dinámico (`activity_main.xml`, `MainActivity.java`):**
+  - **Háptica corregida en todos los botones:** Uso de `VIRTUAL_KEY` / `KEYBOARD_TAP` / `CONFIRM` con `FLAG_IGNORE_VIEW_SETTING` para garantizar respuesta táctil nítida también en `Turno` y `Hoy`.
+  - **Botón `Turno ▾` limpio:** El botón superior muestra únicamente `Turno ▾` y el grupo activo (`3T · AN`, etc.) aparece discretamente en la línea de versión (`v0.3.15 · Gijón · 3T AN`).
+  - **Título identidad Policía Local de Gijón:** Degradado elegante azul policial (`#38BDF8`) → blanco cristal (`#F8FAFC`) → dorado insignia (`#FACC15`) sobre `Calendario de Turnos`.
+  - **Fondo atmosférico dinámico según turno de hoy:** El fondo de la pantalla se adapta suavemente al turno actual (`M` azul cielo profundo, `T` esmeralda profundo, `N` azul marino nocturno, `D` pizarra perla luminoso) preservando el contraste de las tarjetas.
+
 ## v0.3.14 (build 24) — 2026-12-02
 - **Respuesta háptica nativa (`HapticFeedbackConstants`) en toda la interfaz (`MainActivity.java`):**
   - *Tick* sutil (`CLOCK_TICK`) al pulsar botones superiores, flechas de mes, pestañas `Mes / Año`, selector de grupo, clases de ausencia y días en vista normal.

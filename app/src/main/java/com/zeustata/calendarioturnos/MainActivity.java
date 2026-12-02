@@ -7,7 +7,9 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
@@ -82,8 +84,10 @@ public class MainActivity extends AppCompatActivity {
     private LocalDate selectedDate;
     private boolean showYearStats = false;
     private boolean isEditingAbsences = false;
+    private boolean hasPendingUpdate = false;
     private String selectedAbsenceCode = ABS_V;
 
+    private TextView tvVersion;
     private TextView btnGroupSelector;
     private TextView btnEditAbsences;
     private LinearLayout llAbsenceEditor;
@@ -147,9 +151,14 @@ public class MainActivity extends AppCompatActivity {
         currentMonth = YearMonth.from(today);
         selectedDate = today;
 
-        TextView tvVersion = findViewById(R.id.tv_version);
-        tvVersion.setText("v" + BuildConfig.VERSION_NAME + " · Gijón");
-        tvVersion.setOnClickListener(v -> AppUpdateManager.checkForUpdates(this, true, info -> showUpdateBadge(tvVersion)));
+        TextView tvAppTitle = findViewById(R.id.tv_app_title);
+        applyPoliceTitleGradient(tvAppTitle);
+
+        tvVersion = findViewById(R.id.tv_version);
+        tvVersion.setOnClickListener(v -> {
+            hapticTick(v);
+            AppUpdateManager.checkForUpdates(this, true, info -> showUpdateBadge(tvVersion));
+        });
 
         btnGroupSelector = findViewById(R.id.btn_group_selector);
         btnEditAbsences = findViewById(R.id.btn_edit_absences);
@@ -276,13 +285,17 @@ public class MainActivity extends AppCompatActivity {
 
     private void hapticTick(View v) {
         if (v != null) {
-            v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            v.performHapticFeedback(
+                    HapticFeedbackConstants.VIRTUAL_KEY,
+                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         }
     }
 
     private void hapticTap(View v) {
         if (v != null) {
-            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            v.performHapticFeedback(
+                    HapticFeedbackConstants.KEYBOARD_TAP,
+                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         }
     }
 
@@ -291,18 +304,50 @@ public class MainActivity extends AppCompatActivity {
             int code = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
                     ? HapticFeedbackConstants.CONFIRM
                     : HapticFeedbackConstants.KEYBOARD_TAP;
-            v.performHapticFeedback(code);
+            v.performHapticFeedback(code, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         }
     }
 
-    private void showUpdateBadge(TextView tvVersion) {
-        if (tvVersion == null) return;
-        String base = "v" + BuildConfig.VERSION_NAME + " · Gijón  ";
-        String badge = "● Actualización disponible";
-        SpannableString ss = new SpannableString(base + badge);
-        ss.setSpan(new ForegroundColorSpan(Color.parseColor("#FF5252")),
-                base.length(), ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        tvVersion.setText(ss);
+    private void applyPoliceTitleGradient(TextView tv) {
+        if (tv == null) return;
+        tv.post(() -> {
+            float w = tv.getPaint().measureText(tv.getText().toString());
+            if (w <= 0) w = 600f;
+            Shader shader = new LinearGradient(
+                    0f, 0f, w, 0f,
+                    new int[]{
+                            Color.parseColor("#38BDF8"),
+                            Color.parseColor("#F8FAFC"),
+                            Color.parseColor("#FACC15")
+                    },
+                    new float[]{0f, 0.55f, 1f},
+                    Shader.TileMode.CLAMP
+            );
+            tv.getPaint().setShader(shader);
+            tv.invalidate();
+        });
+    }
+
+    private void showUpdateBadge(TextView tv) {
+        hasPendingUpdate = true;
+        updateVersionLine();
+    }
+
+    private void updateVersionLine() {
+        if (tvVersion == null || currentGroup == null) return;
+        String shortGroup = currentGroup.displayName
+                .replace("2 Turnos · ", "2T ")
+                .replace("3 Turnos · ", "3T ");
+        String base = "v" + BuildConfig.VERSION_NAME + " · Gijón · " + shortGroup;
+        if (hasPendingUpdate) {
+            String full = base + "  ● Actualización disponible";
+            SpannableString ss = new SpannableString(full);
+            ss.setSpan(new ForegroundColorSpan(Color.parseColor("#FF5252")),
+                    base.length() + 2, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            tvVersion.setText(ss);
+        } else {
+            tvVersion.setText(base);
+        }
     }
 
     private void loadAbsences(SharedPreferences prefs) {
@@ -581,10 +626,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void renderAll() {
-        String shortGroup = currentGroup.displayName
-                .replace("2 Turnos · ", "2T · ")
-                .replace("3 Turnos · ", "3T · ");
-        btnGroupSelector.setText(shortGroup + " ▾");
+        btnGroupSelector.setText("Turno ▾");
+        updateVersionLine();
         tvMonthTitle.setText(MONTH_NAMES[currentMonth.getMonthValue() - 1] + " " + currentMonth.getYear());
 
         renderHeroToday();
@@ -633,6 +676,7 @@ public class MainActivity extends AppCompatActivity {
                 break;
         }
         cardHeroToday.setBackgroundResource(heroBgRes);
+        applyDynamicScreenBackground(info.shift);
 
         boolean isLightHero = (info.shift == ShiftType.L);
         tvHeroKicker.setTextColor(Color.parseColor(isLightHero ? "#475569" : "#CBD5E1"));
@@ -693,6 +737,40 @@ public class MainActivity extends AppCompatActivity {
             badgeBreath.setRepeatCount(ValueAnimator.INFINITE);
             badgeBreath.start();
         }
+    }
+
+    private void applyDynamicScreenBackground(ShiftType todayShift) {
+        if (rootScroll == null || todayShift == null) return;
+        int topColor;
+        int midColor;
+        int bottomColor;
+        switch (todayShift) {
+            case M:
+                topColor = Color.parseColor("#082F49");
+                midColor = Color.parseColor("#0B1D33");
+                bottomColor = Color.parseColor("#070D19");
+                break;
+            case T:
+                topColor = Color.parseColor("#064E3B");
+                midColor = Color.parseColor("#0B2420");
+                bottomColor = Color.parseColor("#070D19");
+                break;
+            case N:
+                topColor = Color.parseColor("#0F172A");
+                midColor = Color.parseColor("#070D1F");
+                bottomColor = Color.parseColor("#020617");
+                break;
+            default:
+                topColor = Color.parseColor("#334155");
+                midColor = Color.parseColor("#1E293B");
+                bottomColor = Color.parseColor("#0F172A");
+                break;
+        }
+        GradientDrawable screenBg = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{topColor, midColor, bottomColor}
+        );
+        rootScroll.setBackground(screenBg);
     }
 
     private void renderCalendarGrid() {
