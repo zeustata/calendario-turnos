@@ -1110,7 +1110,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private int getShiftBgColor(ShiftType shift, boolean isHoliday) {
-        if (isHoliday && shift.isWorkDay()) return Color.parseColor("#3DFACC15");
         switch (shift) {
             case M: return Color.parseColor("#B30EA5E9");
             case T: return Color.parseColor("#B316A34A");

@@ -31,6 +31,10 @@
 
 ---
 
+## v0.3.25 (build 35) — 2026-12-02
+- **Festivos respetan el color de fondo del turno trabajado (`MainActivity.java`):**
+  - Eliminada la sobrescritura ámbar (`#3DFACC15`) en `getShiftBgColor()` para que los festivos trabajados (`M`, `T`, `N`) conserven íntegro el color de fondo de su turno y no desorienten visualmente, manteniéndose destacados con el número + estrella dorada (`★` en `#FDE047` con sombra) y el borde dorado (`#FACC15`).
+
 ## v0.3.24 (build 34) — 2026-12-02
 - **Icono oficial definitivo de Gijón y su Policía Local con el Elogio del Horizonte (`ic_launcher_gijon.png`, `ic_gijon_badge.png`, `activity_main.xml`):**
   - Escudo policial *Liquid Glass* azul marino con borde metálico dorado, franja ajedrezada azul cielo/blanca, detalle rojo y blanco de Gijón y el **Elogio del Horizonte** sobre el Cantábrico, aplicado tanto en el icono del lanzador (`512×512` con zona segura adaptativa) como en el emblema junto al título `CalendarioDeTurno Gijón`.
