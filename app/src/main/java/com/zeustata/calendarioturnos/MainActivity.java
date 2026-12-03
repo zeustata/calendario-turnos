@@ -1143,15 +1143,10 @@ public class MainActivity extends AppCompatActivity {
 
         llKpiRow1.removeAllViews();
         llKpiRow2.removeAllViews();
+        llKpiRow2.setVisibility(View.GONE);
 
-        llKpiRow1.addView(buildKpiTile(String.valueOf(s.mornings), "Mañanas", "#7DD3FC", "#590EA5E9"));
-        llKpiRow1.addView(buildKpiTile(String.valueOf(s.afternoons), "Tardes", "#4ADE80", "#5916A34A"));
-        if (currentGroup.isThreeShifts) {
-            llKpiRow1.addView(buildKpiTile(String.valueOf(s.nights), "Noches", "#60A5FA", "#591E3A8A"));
-        }
-
-        llKpiRow2.addView(buildKpiTile(String.valueOf(s.offDays), "Descanso", "#0F172A", "#E2E8F0", "#334155"));
-        llKpiRow2.addView(buildTriColorHolidayTile(s.workedSaturdays, s.workedSundays, s.workedHolidays));
+        llKpiRow1.addView(buildMultiColorShiftsTile(s.mornings, s.afternoons, s.nights, s.offDays, currentGroup.isThreeShifts));
+        llKpiRow1.addView(buildTriColorHolidayTile(s.workedSaturdays, s.workedSundays, s.workedHolidays));
 
         PaySummary pay = PayAndPointsEngine.computeMonthPay(
                 currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet());
@@ -1169,6 +1164,65 @@ public class MainActivity extends AppCompatActivity {
                     .append(PayAndPointsEngine.formatEuros(pay.pointsAmount));
         }
         tvPayBreakdown.setText(pb.toString());
+    }
+
+    private View buildMultiColorShiftsTile(int mornings, int afternoons, int nights, int offDays, boolean isThreeShifts) {
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMargins((int) (3 * d), 0, (int) (3 * d), 0);
+        tile.setLayoutParams(lp);
+        tile.setPadding((int) (5 * d), (int) (6 * d), (int) (5 * d), (int) (6 * d));
+
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(11 * d);
+        bg.setColor(Color.parseColor("#261E293B"));
+        bg.setStroke((int) (1 * d), Color.parseColor("#4D94A3B8"));
+        tile.setBackground(bg);
+
+        SpannableStringBuilder valSb = new SpannableStringBuilder();
+        appendColored(valSb, String.valueOf(mornings), "#38BDF8");
+        appendColored(valSb, " · ", "#94A3B8");
+        appendColored(valSb, String.valueOf(afternoons), "#4ADE80");
+        if (isThreeShifts) {
+            appendColored(valSb, " · ", "#94A3B8");
+            appendColored(valSb, String.valueOf(nights), "#60A5FA");
+        }
+        appendColored(valSb, " · ", "#94A3B8");
+        appendColored(valSb, String.valueOf(offDays), "#F8FAFC");
+
+        TextView tvVal = new TextView(this);
+        tvVal.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvVal.setGravity(Gravity.CENTER);
+        tvVal.setText(valSb);
+        tvVal.setTextSize(15f);
+        tvVal.setTypeface(null, Typeface.BOLD);
+
+        SpannableStringBuilder lblSb = new SpannableStringBuilder();
+        appendColored(lblSb, "M", "#38BDF8");
+        appendColored(lblSb, " · ", "#94A3B8");
+        appendColored(lblSb, "T", "#4ADE80");
+        if (isThreeShifts) {
+            appendColored(lblSb, " · ", "#94A3B8");
+            appendColored(lblSb, "N", "#60A5FA");
+        }
+        appendColored(lblSb, " · ", "#94A3B8");
+        appendColored(lblSb, "D", "#F8FAFC");
+
+        TextView tvLbl = new TextView(this);
+        tvLbl.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvLbl.setGravity(Gravity.CENTER);
+        tvLbl.setText(lblSb);
+        tvLbl.setTextSize(10f);
+        tvLbl.setTypeface(null, Typeface.BOLD);
+
+        tile.addView(tvVal);
+        tile.addView(tvLbl);
+        return tile;
     }
 
     private View buildTriColorHolidayTile(int saturdays, int sundays, int holidays) {
