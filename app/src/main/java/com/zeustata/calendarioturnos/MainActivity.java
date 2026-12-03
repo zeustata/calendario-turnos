@@ -69,6 +69,11 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_ABSENCES = "day_absences_map";
+    private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
+    private static final String SHIFT_M = "SHIFT_M";
+    private static final String SHIFT_T = "SHIFT_T";
+    private static final String SHIFT_N = "SHIFT_N";
+    private static final String SHIFT_D = "SHIFT_D";
     private static final String ABS_V = "V";
     private static final String ABS_AP = "AP";
     private static final String ABS_BL = "BL";
@@ -124,6 +129,8 @@ public class MainActivity extends AppCompatActivity {
     private ScrollView rootScroll;
     private View todayCellView;
     private final Map<String, String> dayAbsences = new HashMap<>();
+    private final Map<String, ShiftType> dayShiftOverrides = new HashMap<>();
+    private TextView btnShiftM, btnShiftT, btnShiftN, btnShiftD;
     private final List<ObjectAnimator> activePulseAnimators = new ArrayList<>();
 
     @Override
@@ -153,6 +160,7 @@ public class MainActivity extends AppCompatActivity {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         currentGroup = ShiftGroup.fromId(prefs.getString(KEY_GROUP, ShiftGroup.AN_3TURNOS.id));
         loadAbsences(prefs);
+        loadShiftOverrides(prefs);
         LocalDate today = LocalDate.now();
         currentMonth = YearMonth.from(today);
         selectedDate = today;
@@ -175,6 +183,10 @@ public class MainActivity extends AppCompatActivity {
         btnAbsB = findViewById(R.id.btn_abs_b);
         btnAbsL = findViewById(R.id.btn_abs_l);
         btnAbsClear = findViewById(R.id.btn_abs_clear);
+        btnShiftM = findViewById(R.id.btn_shift_m);
+        btnShiftT = findViewById(R.id.btn_shift_t);
+        btnShiftN = findViewById(R.id.btn_shift_n);
+        btnShiftD = findViewById(R.id.btn_shift_d);
         tvAbsenceModeHint = findViewById(R.id.tv_absence_mode_hint);
         cardHeroToday = findViewById(R.id.card_hero_today);
         heroLiveDot = findViewById(R.id.hero_live_dot);
@@ -389,6 +401,192 @@ public class MainActivity extends AppCompatActivity {
                 .apply();
     }
 
+    private void loadShiftOverrides(SharedPreferences prefs) {
+        dayShiftOverrides.clear();
+        Set<String> saved = prefs.getStringSet(KEY_SHIFT_OVERRIDES, null);
+        if (saved != null) {
+            for (String entry : saved) {
+                int idx = entry.indexOf('|');
+                if (idx > 0 && idx < entry.length() - 1) {
+                    try {
+                        dayShiftOverrides.put(entry.substring(0, idx), ShiftType.valueOf(entry.substring(idx + 1)));
+                    } catch (Exception ignored) {}
+                }
+            }
+        }
+    }
+
+    private void saveShiftOverrides() {
+        Set<String> serialized = new HashSet<>();
+        for (Map.Entry<String, ShiftType> e : dayShiftOverrides.entrySet()) {
+            serialized.add(e.getKey() + "|" + e.getValue().name());
+        }
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putStringSet(KEY_SHIFT_OVERRIDES, serialized)
+                .apply();
+    }
+
+    private ShiftType getEffectiveShift(LocalDate date) {
+        return ShiftCalendarEngine.getEffectiveShift(date, currentGroup, dayShiftOverrides);
+    }
+
+    private void applyDayEditTool(LocalDate date, String toolCode) {
+        String key = date.toString();
+        if (ABS_CLEAR.equals(toolCode)) {
+            dayAbsences.remove(key);
+            dayShiftOverrides.remove(key);
+        } else if (toolCode.startsWith("SHIFT_")) {
+            ShiftType targetShift = ShiftType.L;
+            if (SHIFT_M.equals(toolCode)) targetShift = ShiftType.M;
+            else if (SHIFT_T.equals(toolCode)) targetShift = ShiftType.T;
+            else if (SHIFT_N.equals(toolCode)) targetShift = ShiftType.N;
+            dayAbsences.remove(key);
+            ShiftType base = ShiftCalendarEngine.getShift(date, currentGroup);
+            if (targetShift == base) {
+                dayShiftOverrides.remove(key);
+            } else {
+                dayShiftOverrides.put(key, targetShift);
+            }
+        } else {
+            dayShiftOverrides.remove(key);
+            if (toolCode.equals(dayAbsences.get(key))) {
+                dayAbsences.remove(key);
+            } else {
+                dayAbsences.put(key, toolCode);
+            }
+        }
+        saveAbsences();
+        saveShiftOverrides();
+        renderStats();
+    }
+
+    private void showDayEditBottomSheet(LocalDate date) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundResource(R.drawable.bg_bottom_sheet);
+        root.setPadding((int) (18 * d), (int) (16 * d), (int) (18 * d), (int) (22 * d));
+
+        String[] days = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"};
+        String dayName = days[date.getDayOfWeek().getValue() - 1];
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText("Editar · " + dayName + " " + date.getDayOfMonth() + " " + MONTH_NAMES[date.getMonthValue() - 1]);
+        tvTitle.setTextColor(Color.parseColor("#F8FAFC"));
+        tvTitle.setTextSize(16f);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        root.addView(tvTitle);
+
+        TextView tvSub1 = new TextView(this);
+        tvSub1.setText("CAMBIAR TURNO (COMPROMISO / COMPAÑERO)");
+        tvSub1.setTextColor(Color.parseColor("#94A3B8"));
+        tvSub1.setTextSize(10f);
+        tvSub1.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams slp1 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp1.topMargin = (int) (14 * d);
+        slp1.bottomMargin = (int) (6 * d);
+        tvSub1.setLayoutParams(slp1);
+        root.addView(tvSub1);
+
+        LinearLayout rowShifts = new LinearLayout(this);
+        rowShifts.setOrientation(LinearLayout.HORIZONTAL);
+        String[] shiftCodes = {SHIFT_M, SHIFT_T, SHIFT_N, SHIFT_D};
+        String[] shiftLabels = {"Mañana", "Tarde", "Noche", "Descanso"};
+        for (int i = 0; i < shiftCodes.length; i++) {
+            final String code = shiftCodes[i];
+            TextView chip = new TextView(this);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < shiftCodes.length - 1) clp.setMarginEnd((int) (5 * d));
+            chip.setLayoutParams(clp);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(0, (int) (9 * d), 0, (int) (9 * d));
+            chip.setText(shiftLabels[i]);
+            chip.setTextSize(11.5f);
+            chip.setTypeface(null, Typeface.BOLD);
+            styleAbsenceChip(chip, code, true);
+            chip.setOnClickListener(v -> {
+                hapticConfirm(v);
+                applyDayEditTool(date, code);
+                renderHeroToday();
+                renderCalendarGrid();
+                renderDayDetail(date);
+                dialog.dismiss();
+            });
+            rowShifts.addView(chip);
+        }
+        root.addView(rowShifts);
+
+        TextView tvSub2 = new TextView(this);
+        tvSub2.setText("MARCAR AUSENCIA");
+        tvSub2.setTextColor(Color.parseColor("#94A3B8"));
+        tvSub2.setTextSize(10f);
+        tvSub2.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams slp2 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp2.topMargin = (int) (14 * d);
+        slp2.bottomMargin = (int) (6 * d);
+        tvSub2.setLayoutParams(slp2);
+        root.addView(tvSub2);
+
+        LinearLayout rowAbs = new LinearLayout(this);
+        rowAbs.setOrientation(LinearLayout.HORIZONTAL);
+        String[] absCodes = {ABS_V, ABS_AP, ABS_BL, ABS_B, ABS_L};
+        for (int i = 0; i < absCodes.length; i++) {
+            final String code = absCodes[i];
+            TextView chip = new TextView(this);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < absCodes.length - 1) clp.setMarginEnd((int) (5 * d));
+            chip.setLayoutParams(clp);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(0, (int) (9 * d), 0, (int) (9 * d));
+            chip.setText(code);
+            chip.setTextSize(12f);
+            chip.setTypeface(null, Typeface.BOLD);
+            styleAbsenceChip(chip, code, true);
+            chip.setOnClickListener(v -> {
+                hapticConfirm(v);
+                applyDayEditTool(date, code);
+                renderHeroToday();
+                renderCalendarGrid();
+                renderDayDetail(date);
+                dialog.dismiss();
+            });
+            rowAbs.addView(chip);
+        }
+        root.addView(rowAbs);
+
+        TextView btnRestore = new TextView(this);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = (int) (14 * d);
+        btnRestore.setLayoutParams(rlp);
+        btnRestore.setGravity(Gravity.CENTER);
+        btnRestore.setPadding(0, (int) (10 * d), 0, (int) (10 * d));
+        btnRestore.setText("↺ Restaurar cuadrante original");
+        btnRestore.setTextColor(Color.parseColor("#E2E8F0"));
+        btnRestore.setTextSize(12.5f);
+        btnRestore.setTypeface(null, Typeface.BOLD);
+        GradientDrawable rbg = new GradientDrawable();
+        rbg.setCornerRadius(10 * d);
+        rbg.setColor(Color.parseColor("#2694A3B8"));
+        rbg.setStroke((int) (1 * d), Color.parseColor("#4D94A3B8"));
+        btnRestore.setBackground(rbg);
+        btnRestore.setOnClickListener(v -> {
+            hapticTick(v);
+            applyDayEditTool(date, ABS_CLEAR);
+            renderHeroToday();
+            renderCalendarGrid();
+            renderDayDetail(date);
+            dialog.dismiss();
+        });
+        root.addView(btnRestore);
+
+        dialog.setContentView(root);
+        dialog.show();
+    }
+
     private void setupAbsenceEditor() {
         btnEditAbsences.setOnClickListener(v -> {
             if (!isEditingAbsences) {
@@ -403,12 +601,17 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 hapticConfirm(v);
                 saveAbsences();
+                saveShiftOverrides();
                 isEditingAbsences = false;
                 updateAbsenceEditorUI();
                 renderAll();
             }
         });
 
+        btnShiftM.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(SHIFT_M); });
+        btnShiftT.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(SHIFT_T); });
+        btnShiftN.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(SHIFT_N); });
+        btnShiftD.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(SHIFT_D); });
         btnAbsV.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(ABS_V); });
         btnAbsAp.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(ABS_AP); });
         btnAbsBl.setOnClickListener(v -> { hapticTick(v); selectAbsenceTool(ABS_BL); });
@@ -426,7 +629,7 @@ public class MainActivity extends AppCompatActivity {
     private void updateAbsenceEditorUI() {
         float d = getResources().getDisplayMetrics().density;
         if (isEditingAbsences) {
-            btnEditAbsences.setText("✓ Guardar Ausencias");
+            btnEditAbsences.setText("✓ Guardar Turno");
             GradientDrawable saveBg = new GradientDrawable();
             saveBg.setCornerRadius(999 * d);
             saveBg.setColor(Color.parseColor("#16A34A"));
@@ -435,12 +638,16 @@ public class MainActivity extends AppCompatActivity {
             btnEditAbsences.setTextColor(Color.parseColor("#FFFFFF"));
             llAbsenceEditor.setVisibility(View.VISIBLE);
         } else {
-            btnEditAbsences.setText("Editar Ausencias");
+            btnEditAbsences.setText("Editar Turno");
             btnEditAbsences.setBackgroundResource(R.drawable.bg_pill);
             btnEditAbsences.setTextColor(Color.parseColor("#F8FAFC"));
             llAbsenceEditor.setVisibility(View.GONE);
         }
 
+        styleAbsenceChip(btnShiftM, SHIFT_M, selectedAbsenceCode.equals(SHIFT_M));
+        styleAbsenceChip(btnShiftT, SHIFT_T, selectedAbsenceCode.equals(SHIFT_T));
+        styleAbsenceChip(btnShiftN, SHIFT_N, selectedAbsenceCode.equals(SHIFT_N));
+        styleAbsenceChip(btnShiftD, SHIFT_D, selectedAbsenceCode.equals(SHIFT_D));
         styleAbsenceChip(btnAbsV, ABS_V, selectedAbsenceCode.equals(ABS_V));
         styleAbsenceChip(btnAbsAp, ABS_AP, selectedAbsenceCode.equals(ABS_AP));
         styleAbsenceChip(btnAbsBl, ABS_BL, selectedAbsenceCode.equals(ABS_BL));
@@ -449,9 +656,11 @@ public class MainActivity extends AppCompatActivity {
         styleAbsenceChip(btnAbsClear, ABS_CLEAR, selectedAbsenceCode.equals(ABS_CLEAR));
 
         if (ABS_CLEAR.equals(selectedAbsenceCode)) {
-            tvAbsenceModeHint.setText("Toca un día del calendario para quitar su ausencia");
+            tvAbsenceModeHint.setText("Toca un día para restaurar su cuadrante original");
+        } else if (selectedAbsenceCode.startsWith("SHIFT_")) {
+            tvAbsenceModeHint.setText("Toca un día para cambiarlo a " + getAbsenceLabel(selectedAbsenceCode));
         } else {
-            tvAbsenceModeHint.setText("Toca un día del calendario para marcar "
+            tvAbsenceModeHint.setText("Toca un día para marcar "
                     + selectedAbsenceCode + " (" + getAbsenceLabel(selectedAbsenceCode) + ")");
         }
     }
@@ -474,6 +683,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String getAbsenceLabel(String code) {
+        if (SHIFT_M.equals(code)) return "Mañana";
+        if (SHIFT_T.equals(code)) return "Tarde";
+        if (SHIFT_N.equals(code)) return "Noche";
+        if (SHIFT_D.equals(code)) return "Descanso";
         if (ABS_V.equals(code)) return "Vacaciones";
         if (ABS_AP.equals(code)) return "Asunto Propio";
         if (ABS_BL.equals(code)) return "Baja Laboral";
@@ -483,6 +696,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private int getAbsenceColor(String code) {
+        if (SHIFT_M.equals(code)) return Color.parseColor("#0EA5E9");
+        if (SHIFT_T.equals(code)) return Color.parseColor("#16A34A");
+        if (SHIFT_N.equals(code)) return Color.parseColor("#1E3A8A");
+        if (SHIFT_D.equals(code)) return Color.parseColor("#CBD5E1");
         if (ABS_V.equals(code)) return Color.parseColor("#F59E0B");
         if (ABS_AP.equals(code)) return Color.parseColor("#EA580C");
         if (ABS_BL.equals(code)) return Color.parseColor("#DC2626");
@@ -492,7 +709,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private int getAbsenceTextColor(String code) {
-        if (ABS_V.equals(code)) return Color.parseColor("#0F172A");
+        if (ABS_V.equals(code) || SHIFT_D.equals(code)) return Color.parseColor("#0F172A");
         return Color.parseColor("#FFFFFF");
     }
 
@@ -735,7 +952,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean isEffectiveOffDay(LocalDate date) {
-        ShiftType s = ShiftCalendarEngine.getShift(date, currentGroup);
+        ShiftType s = getEffectiveShift(date);
         return !s.isWorkDay() || dayAbsences.containsKey(date.toString());
     }
 
@@ -762,7 +979,7 @@ public class MainActivity extends AppCompatActivity {
 
         String nextLabel;
         if (currentlyOff) {
-            ShiftType nextWorkShift = ShiftCalendarEngine.getShift(nextChangeDate, currentGroup);
+            ShiftType nextWorkShift = getEffectiveShift(nextChangeDate);
             nextLabel = nextWorkShift.label;
         } else {
             String nextAbs = dayAbsences.get(nextChangeDate.toString());
@@ -925,7 +1142,7 @@ public class MainActivity extends AppCompatActivity {
 
                 if (dayNum >= 1 && dayNum <= daysInMonth) {
                     LocalDate date = currentMonth.atDay(dayNum);
-                    ShiftType shift = ShiftCalendarEngine.getShift(date, currentGroup);
+                    ShiftType shift = getEffectiveShift(date);
                     boolean isHoliday = GijonHolidaysEngine.isHoliday(date);
                     boolean isSaturday = date.getDayOfWeek() == DayOfWeek.SATURDAY;
                     boolean isSunday = date.getDayOfWeek() == DayOfWeek.SUNDAY;
@@ -1072,22 +1289,19 @@ public class MainActivity extends AppCompatActivity {
                         selectedDate = date;
                         if (isEditingAbsences) {
                             hapticTap(v);
-                            String key = date.toString();
-                            if (ABS_CLEAR.equals(selectedAbsenceCode)) {
-                                dayAbsences.remove(key);
-                            } else if (selectedAbsenceCode.equals(dayAbsences.get(key))) {
-                                dayAbsences.remove(key);
-                            } else {
-                                dayAbsences.put(key, selectedAbsenceCode);
-                            }
-                            saveAbsences();
-                            renderStats();
+                            applyDayEditTool(date, selectedAbsenceCode);
                         } else {
                             hapticTick(v);
                         }
                         renderHeroToday();
                         renderCalendarGrid();
                         renderDayDetail(date);
+                    });
+                    cell.setOnLongClickListener(v -> {
+                        hapticConfirm(v);
+                        selectedDate = date;
+                        showDayEditBottomSheet(date);
+                        return true;
                     });
                 }
                 row.addView(cell);
@@ -1116,7 +1330,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void renderDayDetail(LocalDate date) {
         if (date == null) return;
-        ShiftType shift = ShiftCalendarEngine.getShift(date, currentGroup);
+        ShiftType shift = getEffectiveShift(date);
         String holidayName = GijonHolidaysEngine.getHolidayName(date);
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("EEEE, d MMM yyyy", new Locale("es", "ES"));
         String dateStr = date.format(fmt);
@@ -1150,10 +1364,10 @@ public class MainActivity extends AppCompatActivity {
     private void renderStats() {
         tvStatsTitle.setText("Resumen de " + MONTH_NAMES[currentMonth.getMonthValue() - 1]);
         ShiftStats s = ShiftCalendarEngine.computeMonthStats(
-                currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup);
+                currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayShiftOverrides);
 
         PaySummary pay = PayAndPointsEngine.computeMonthPay(
-                currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet());
+                currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet(), dayShiftOverrides);
 
         llKpiRow1.removeAllViews();
         llKpiRow2.removeAllViews();

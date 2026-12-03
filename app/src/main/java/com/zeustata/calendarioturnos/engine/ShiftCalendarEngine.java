@@ -3,6 +3,7 @@ package com.zeustata.calendarioturnos.engine;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Map;
 
 /**
  * Motor de cálculo de turnos policiales (2 turnos ciclo 24 días y 3 turnos ciclo 36 días).
@@ -135,12 +136,24 @@ public final class ShiftCalendarEngine {
         }
     }
 
+    public static ShiftType getEffectiveShift(LocalDate date, ShiftGroup group, Map<String, ShiftType> overrides) {
+        if (overrides != null && date != null) {
+            ShiftType ov = overrides.get(date.toString());
+            if (ov != null) return ov;
+        }
+        return getShift(date, group);
+    }
+
     public static ShiftStats computeMonthStats(int year, int month, ShiftGroup group) {
+        return computeMonthStats(year, month, group, null);
+    }
+
+    public static ShiftStats computeMonthStats(int year, int month, ShiftGroup group, Map<String, ShiftType> overrides) {
         ShiftStats stats = new ShiftStats();
         LocalDate start = LocalDate.of(year, month, 1);
         int days = start.lengthOfMonth();
         for (int d = 1; d <= days; d++) {
-            accumulate(stats, LocalDate.of(year, month, d), group);
+            accumulate(stats, LocalDate.of(year, month, d), group, overrides);
         }
         return stats;
     }
@@ -150,14 +163,14 @@ public final class ShiftCalendarEngine {
         LocalDate d = LocalDate.of(year, 1, 1);
         LocalDate end = LocalDate.of(year, 12, 31);
         while (!d.isAfter(end)) {
-            accumulate(stats, d, group);
+            accumulate(stats, d, group, null);
             d = d.plusDays(1);
         }
         return stats;
     }
 
-    private static void accumulate(ShiftStats stats, LocalDate date, ShiftGroup group) {
-        ShiftType shift = getShift(date, group);
+    private static void accumulate(ShiftStats stats, LocalDate date, ShiftGroup group, Map<String, ShiftType> overrides) {
+        ShiftType shift = getEffectiveShift(date, group, overrides);
         switch (shift) {
             case M: stats.mornings++; break;
             case T: stats.afternoons++; break;

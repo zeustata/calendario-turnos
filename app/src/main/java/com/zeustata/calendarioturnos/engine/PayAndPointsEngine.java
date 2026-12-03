@@ -8,6 +8,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -109,14 +110,24 @@ public final class PayAndPointsEngine {
     }
 
     public static PaySummary computeMonthPay(int year, int month, ShiftGroup group, Set<String> uncheckedDates) {
-        ShiftStats stats = ShiftCalendarEngine.computeMonthStats(year, month, group);
+        return computeMonthPay(year, month, group, uncheckedDates, null);
+    }
+
+    public static PaySummary computeMonthPay(
+            int year,
+            int month,
+            ShiftGroup group,
+            Set<String> uncheckedDates,
+            Map<String, ShiftType> overrides
+    ) {
+        ShiftStats stats = ShiftCalendarEngine.computeMonthStats(year, month, group, overrides);
         YearMonth ym = YearMonth.of(year, month);
-        return buildSummary(getRatesForMonth(year, month), ym.atDay(1), ym.atEndOfMonth(), group, stats, uncheckedDates);
+        return buildSummary(getRatesForMonth(year, month), ym.atDay(1), ym.atEndOfMonth(), group, stats, uncheckedDates, overrides);
     }
 
     public static PaySummary computeYearPay(int year, ShiftGroup group, Set<String> uncheckedDates) {
         ShiftStats stats = ShiftCalendarEngine.computeYearStats(year, group);
-        return buildSummary(getRatesForYear(year), LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31), group, stats, uncheckedDates);
+        return buildSummary(getRatesForYear(year), LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31), group, stats, uncheckedDates, null);
     }
 
     private static PaySummary buildSummary(
@@ -125,7 +136,8 @@ public final class PayAndPointsEngine {
             LocalDate end,
             ShiftGroup group,
             ShiftStats stats,
-            Set<String> uncheckedDates
+            Set<String> uncheckedDates,
+            Map<String, ShiftType> overrides
     ) {
         PaySummary p = new PaySummary();
         p.holidaysAmount = (stats.workedHolidaysOrSundays * rates.holidayRate)
@@ -134,7 +146,7 @@ public final class PayAndPointsEngine {
                 + (stats.nights * rates.nightRate);
 
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
-            ShiftType shift = ShiftCalendarEngine.getShift(d, group);
+            ShiftType shift = ShiftCalendarEngine.getEffectiveShift(d, group, overrides);
             if (!shift.isWorkDay()) continue;
             double pts = getPointsForDate(d);
             if (pts > 0) {

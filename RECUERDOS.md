@@ -34,6 +34,12 @@
 
 ---
 
+## v0.4.0 (build 47) — 2026-12-03
+- **Editor de Turno + Cambios puntuales entre compañeros + Pulsación larga en cualquier día (`activity_main.xml`, `MainActivity.java`, `ShiftCalendarEngine.java`, `PayAndPointsEngine.java`):**
+  - Renombrado el botón superior a **`Editar Turno`** (y `✓ Guardar Turno`), incorporando la fila de cambio de turno (**`Mañana`**, **`Tarde`**, **`Noche`**, **`Descanso`**) encima de las ausencias (`V`, `AP`, `BL`, `B`, `L`, `Quitar`).
+  - **Pulsación larga (`dejar calcado`) en cualquier día del calendario:** abre un `BottomSheetDialog` cristal directo para ese día concreto con cambio de turno, ausencias y botón **«Restaurar cuadrante original»** en 1 toque.
+  - Persistencia en `SharedPreferences` (`day_shift_overrides`) integrada en el calendario, tarjeta Hero, racha, Resumen mensual y cálculo en vivo de Pluses Brutos Estimados.
+
 ## v0.3.36 (build 46) — 2026-12-03
 - **Columna fija de `Puntos` en la tarjeta del Resumen (`MainActivity.java`):**
   - Añadida la 4.ª columna **`Puntos`** (`PayAndPointsEngine.formatPoints(pay.activePoints)`) siempre visible junto a `Sábados`, `Domingos` y `Festivos`, con ajuste tipográfico (`17sp` / `9.5sp`) para 360px y recálculo instantáneo al marcar o desmarcar ausencias.
