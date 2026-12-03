@@ -199,10 +199,10 @@ public class MainActivity extends AppCompatActivity {
             float d = getResources().getDisplayMetrics().density;
             GradientDrawable payBg = new GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
-                    new int[]{Color.parseColor("#3310B981"), Color.parseColor("#26064E3B")}
+                    new int[]{Color.parseColor("#301E293B"), Color.parseColor("#200F172A")}
             );
             payBg.setCornerRadius(14 * d);
-            payBg.setStroke((int) (1 * d), Color.parseColor("#6634D399"));
+            payBg.setStroke((int) (1 * d), Color.parseColor("#4D94A3B8"));
             llPaySummary.setBackground(payBg);
             llPaySummary.setOnClickListener(v -> {
                 hapticTick(v);

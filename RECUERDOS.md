@@ -31,6 +31,10 @@
 
 ---
 
+## v0.3.34 (build 44) — 2026-12-03
+- **Armonía visual en el bloque económico (`activity_main.xml`, `MainActivity.java`):**
+  - Unificado el fondo de `Pluses Brutos Estimados` al mismo cristal neutro *Liquid Glass* (`#301E293B` → `#200F172A`, borde `#4D94A3B8`) de las tarjetas superiores para adaptarse de forma natural al color dinámico de cualquier turno o ausencia, con textos en `#CBD5E1` / `#E2E8F0` y el total destacado en `#4ADE80`.
+
 ## v0.3.33 (build 43) — 2026-12-03
 - **Rediseño premium del Resumen y bloque económico (`activity_main.xml`, `MainActivity.java`):**
   - Pastillas KPI convertidas en columnas equitativas a ancho completo con números grandes (`19sp`), separadores verticales tenues y degradado cristal (`Mañanas | Tardes | [Noches |] Descanso` y `Sábados | Domingos | Festivos`).
