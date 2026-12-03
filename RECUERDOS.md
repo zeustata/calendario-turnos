@@ -35,6 +35,11 @@
 
 ---
 
+## v0.4.1 (build 48) — 2026-12-03
+- **Barra desplegable «Productividades aplicadas» (`activity_main.xml`, `bg_pay_dropdown.xml`, `MainActivity.java`, `bottom_sheet_rates.xml`):**
+  - Renombrado «Tarifas aplicadas» / «Tarifas brutas» a **«Productividades aplicadas»** y **«Productividades brutas»** en toda la interfaz económica.
+  - Sustituida la pastilla pequeña de la esquina inferior por una barra desplegable táctil a ancho completo (`bg_pay_dropdown.xml`, cristal esmeralda `#224ADE80` con borde `#804ADE80`) con **`Productividades aplicadas`** a la izquierda y **`Ver ▾`** en verde esmeralda a la derecha para que se identifique al instante como menú desplegable.
+
 ## v0.4.0 (build 47) — 2026-12-03
 - **Editor de Turno + Cambios puntuales entre compañeros + Pulsación larga en cualquier día (`activity_main.xml`, `MainActivity.java`, `ShiftCalendarEngine.java`, `PayAndPointsEngine.java`):**
   - Renombrado el botón superior a **`Editar Turno`** (y `✓ Guardar Turno`), incorporando la fila de cambio de turno (**`Mañana`**, **`Tarde`**, **`Noche`**, **`Descanso`**) encima de las ausencias (`V`, `AP`, `BL`, `B`, `L`, `Quitar`).

@@ -779,7 +779,7 @@ public class MainActivity extends AppCompatActivity {
         TextView tvNote = sheet.findViewById(R.id.tv_rates_note);
 
         boolean isDecTrial = (currentMonth.getYear() == 2026 && currentMonth.getMonthValue() == 12);
-        tvTitle.setText(isDecTrial ? "Tarifas brutas · Prueba Dic. 2026" : "Tarifas brutas · " + r.year);
+        tvTitle.setText(isDecTrial ? "Productividades brutas · Prueba Dic. 2026" : "Productividades brutas · " + r.year);
         String satLabel = r.saturdayRate >= r.holidayRate ? "festivo completo" : "medio festivo";
         String body = "• Festivo / Domingo: " + PayAndPointsEngine.formatEuros(r.holidayRate) + "\n"
                 + "• Sábado (" + satLabel + "): " + PayAndPointsEngine.formatEuros(r.saturdayRate) + "\n"
