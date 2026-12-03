@@ -35,6 +35,10 @@
 
 ---
 
+## v0.4.2 (build 49) — 2026-12-03
+- **Armonía dinámica en barra «Productividades aplicadas» (`bg_pay_dropdown.xml`, `activity_main.xml`):**
+  - Sustituido el tinte verde fijo por cristal neutro *Liquid Glass* (`#20FFFFFF` con borde `#66E2E8F0`) y textos en blanco puro (`#F8FAFC` / `#FFFFFF`) para integrarse sin choques de color con cualquier fondo dinámico de turno o ausencia.
+
 ## v0.4.1 (build 48) — 2026-12-03
 - **Barra desplegable «Productividades aplicadas» (`activity_main.xml`, `bg_pay_dropdown.xml`, `MainActivity.java`, `bottom_sheet_rates.xml`):**
   - Renombrado «Tarifas aplicadas» / «Tarifas brutas» a **«Productividades aplicadas»** y **«Productividades brutas»** en toda la interfaz económica.
