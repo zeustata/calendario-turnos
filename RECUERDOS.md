@@ -34,6 +34,10 @@
 
 ---
 
+## v0.3.36 (build 46) — 2026-12-03
+- **Columna fija de `Puntos` en la tarjeta del Resumen (`MainActivity.java`):**
+  - Añadida la 4.ª columna **`Puntos`** (`PayAndPointsEngine.formatPoints(pay.activePoints)`) siempre visible junto a `Sábados`, `Domingos` y `Festivos`, con ajuste tipográfico (`17sp` / `9.5sp`) para 360px y recálculo instantáneo al marcar o desmarcar ausencias.
+
 ## v0.3.35 (build 45) — 2026-12-03
 - **Coherencia estética y laboral en festivos trasladados de domingo a lunes (`GijonHolidaysEngine.java`):**
   - Cuando un festivo fijo cae en domingo (como el 6 de diciembre de 2026) y se traslada al lunes siguiente, el domingo se muestra y cuenta como **Domingo** (rojo) y el lunes como **Festivo (traslado)** (dorado `★`), cuadrando la columna de domingos, el Resumen (`2 · 3 · 2`) y el importe exacto de pluses sin duplicar.

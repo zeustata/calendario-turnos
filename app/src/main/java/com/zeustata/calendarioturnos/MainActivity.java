@@ -1152,15 +1152,15 @@ public class MainActivity extends AppCompatActivity {
         ShiftStats s = ShiftCalendarEngine.computeMonthStats(
                 currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup);
 
+        PaySummary pay = PayAndPointsEngine.computeMonthPay(
+                currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet());
+
         llKpiRow1.removeAllViews();
         llKpiRow2.removeAllViews();
         llKpiRow2.setVisibility(View.VISIBLE);
 
         llKpiRow1.addView(buildMultiColorShiftsTile(s.mornings, s.afternoons, s.nights, s.offDays, currentGroup.isThreeShifts));
-        llKpiRow2.addView(buildTriColorHolidayTile(s.workedSaturdays, s.workedSundays, s.workedHolidays));
-
-        PaySummary pay = PayAndPointsEngine.computeMonthPay(
-                currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet());
+        llKpiRow2.addView(buildTriColorHolidayTile(s.workedSaturdays, s.workedSundays, s.workedHolidays, pay.activePoints));
 
         tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(pay.totalGross));
 
@@ -1252,11 +1252,16 @@ public class MainActivity extends AppCompatActivity {
         );
     }
 
-    private View buildTriColorHolidayTile(int saturdays, int sundays, int holidays) {
+    private View buildTriColorHolidayTile(int saturdays, int sundays, int holidays, double activePoints) {
         return buildSegmentedKpiRow(
-                new String[]{String.valueOf(saturdays), String.valueOf(sundays), String.valueOf(holidays)},
-                new String[]{"Sábados", "Domingos", "Festivos"},
-                new String[]{"#FF9100", "#FF1744", "#FDE047"}
+                new String[]{
+                        String.valueOf(saturdays),
+                        String.valueOf(sundays),
+                        String.valueOf(holidays),
+                        PayAndPointsEngine.formatPoints(activePoints)
+                },
+                new String[]{"Sábados", "Domingos", "Festivos", "Puntos"},
+                new String[]{"#FF9100", "#FF1744", "#FDE047", "#FBBF24"}
         );
     }
 
@@ -1293,18 +1298,19 @@ public class MainActivity extends AppCompatActivity {
 
             TextView tvVal = new TextView(this);
             tvVal.setText(values[i]);
-            tvVal.setTextSize(19f);
+            tvVal.setTextSize(values.length >= 4 ? 17f : 19f);
             tvVal.setTypeface(null, Typeface.BOLD);
             tvVal.setTextColor(Color.parseColor(colors[i]));
             tvVal.setGravity(Gravity.CENTER);
 
             TextView tvLbl = new TextView(this);
             tvLbl.setText(labels[i]);
-            tvLbl.setTextSize(10.5f);
+            tvLbl.setTextSize(values.length >= 4 ? 9.5f : 10.5f);
             tvLbl.setTypeface(null, Typeface.BOLD);
             tvLbl.setTextColor(Color.parseColor(colors[i]));
             tvLbl.setAlpha(0.88f);
             tvLbl.setGravity(Gravity.CENTER);
+            tvLbl.setMaxLines(1);
 
             col.addView(tvVal);
             col.addView(tvLbl);
