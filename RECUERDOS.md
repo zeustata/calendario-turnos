@@ -1,7 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
-## 🔔 Norma Obligatoria de Despliegue (Auto-Actualización en App)
-- Cada vez que Lendo ordene subir una nueva versión de **CalendarioDeTurno Gijón** a GitHub (`zeustata/calendario-turnos`), además de `git push origin main` es **OBLIGATORIO publicar la GitHub Release** con el tag `vX.Y.Z` y el APK compilado adjunto (`CalendarioDeTurno_Gijon_vX.Y.Z.apk`), ya que `AppUpdateManager` consulta `releases/latest` para avisar y actualizar automáticamente al abrir la app.
+## 🔔 Norma Obligatoria de Despliegue (GitHub + Release + Buzón de Telegram)
+- Cada vez que Lendo ordene subir una nueva versión de **CalendarioDeTurno Gijón** a GitHub (`zeustata/calendario-turnos`), además de `git push origin main` es **OBLIGATORIO**:
+  1. **Publicar la GitHub Release** con el tag `vX.Y.Z` y el APK compilado adjunto (`CalendarioDeTurno_Gijon_vX.Y.Z.apk`), ya que `AppUpdateManager` consulta `releases/latest` para avisar y actualizar automáticamente al abrir la app.
+  2. **Enviar el APK al buzón de Telegram de Lendo** usando la configuración de `C:\Users\NUC\Downloads\IA\Buzon_Telegram\notificar_lendo.py` (`sendDocument`, sin imprimir nunca el token).
 - **Revisión anual (cada otoño/enero):** al actualizar las tarifas brutas y los días con puntos del nuevo año, revisar también los **14 festivos oficiales del BOPA / Ayuntamiento de Gijón** por si algún festivo que caiga en domingo se sustituye por otra fecha distinta al lunes siguiente.
 
 ## 💰 Hoja de Ruta 2027 — Módulo Económico de Pluses y Productividad por Puntos (Especificación de Lendo, 2026-11-30)
