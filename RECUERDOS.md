@@ -35,6 +35,10 @@
 
 ---
 
+## v0.4.3 (build 50) — 2026-12-03
+- **Fix recorte del círculo de respiración en la tarjeta Hero (`activity_main.xml`):**
+  - Añadidos `clipChildren="false"` y `clipToPadding="false"` al `LinearLayout` interior de `card_hero_today` y `layout_marginEnd="2dp"` a `tv_hero_badge` para que el círculo de turno (`M`, `T`, `N`, `D`...) no se recorte por el borde derecho al agrandarse con la animación de respiración.
+
 ## v0.4.2 (build 49) — 2026-12-03
 - **Armonía dinámica en barra «Productividades aplicadas» (`bg_pay_dropdown.xml`, `activity_main.xml`):**
   - Sustituido el tinte verde fijo por cristal neutro *Liquid Glass* (`#20FFFFFF` con borde `#66E2E8F0`) y textos en blanco puro (`#F8FAFC` / `#FFFFFF`) para integrarse sin choques de color con cualquier fondo dinámico de turno o ausencia.
