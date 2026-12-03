@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.33 (build 43) — 2026-12-03
+- **Rediseño premium del Resumen y bloque económico (`activity_main.xml`, `MainActivity.java`):**
+  - Pastillas KPI convertidas en columnas equitativas a ancho completo con números grandes (`19sp`), separadores verticales tenues y degradado cristal (`Mañanas | Tardes | [Noches |] Descanso` y `Sábados | Domingos | Festivos`).
+  - Bloque económico estilo tarjeta bancaria *Liquid Glass*: degradado esmeralda profundo, total protagonista (`22sp`), mini-barra proporcional de reparto de colores (`5dp`), desglose alineado en 2 columnas con importes en negrita a la derecha y pastilla `Tarifas aplicadas ⓘ`.
+
 ## v0.3.32 (build 42) — 2026-12-03
 - **Dos pastillas a ancho completo en el Resumen (`MainActivity.java`):**
   - Fila 1 (100 % ancho): **`Mañanas · Tardes · [Noches ·] Descanso`** con cifras y palabras completas en sus colores del calendario.

@@ -116,6 +116,9 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout llKpiRow2;
     private TextView tvPayTotal;
     private TextView tvPayBreakdown;
+    private LinearLayout llPayBar;
+    private LinearLayout llPayRows;
+    private View llPaySummary;
     private View rootContainer;
     private AmbientParticlesView ambientParticles;
     private ScrollView rootScroll;
@@ -188,16 +191,23 @@ public class MainActivity extends AppCompatActivity {
         llKpiRow2 = findViewById(R.id.ll_kpi_row2);
         tvPayTotal = findViewById(R.id.tv_pay_total);
         tvPayBreakdown = findViewById(R.id.tv_pay_breakdown);
+        llPayBar = findViewById(R.id.ll_pay_bar);
+        llPayRows = findViewById(R.id.ll_pay_rows);
 
-        View llPaySummary = findViewById(R.id.ll_pay_summary);
+        llPaySummary = findViewById(R.id.ll_pay_summary);
         if (llPaySummary != null) {
             float d = getResources().getDisplayMetrics().density;
-            GradientDrawable payBg = new GradientDrawable();
+            GradientDrawable payBg = new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{Color.parseColor("#3310B981"), Color.parseColor("#26064E3B")}
+            );
             payBg.setCornerRadius(14 * d);
-            payBg.setColor(Color.parseColor("#2410B981"));
-            payBg.setStroke((int) (1 * d), Color.parseColor("#6610B981"));
+            payBg.setStroke((int) (1 * d), Color.parseColor("#6634D399"));
             llPaySummary.setBackground(payBg);
-            llPaySummary.setOnClickListener(v -> showRatesBottomSheet());
+            llPaySummary.setOnClickListener(v -> {
+                hapticTick(v);
+                showRatesBottomSheet();
+            });
         }
 
         buildWeekdayHeader();
@@ -269,6 +279,7 @@ public class MainActivity extends AppCompatActivity {
         gyroGlassController.attach(findViewById(R.id.btn_today), 999f, 0.85f);
         gyroGlassController.attach(btnEditAbsences, 999f, 0.85f);
         gyroGlassController.attach(tvDayDetail, 12f, 0.9f);
+        gyroGlassController.attach(llPaySummary, 14f, 0.85f);
     }
 
     private void hapticTick(View v) {
@@ -1152,128 +1163,154 @@ public class MainActivity extends AppCompatActivity {
                 currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet());
 
         tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(pay.totalGross));
-        StringBuilder pb = new StringBuilder();
-        pb.append("• Festivos/Dom y Sábados: ").append(PayAndPointsEngine.formatEuros(pay.holidaysAmount));
-        pb.append("\n• Tardes y Noches: ").append(PayAndPointsEngine.formatEuros(pay.shiftsAmount));
-        if (pay.totalPossiblePoints > 0) {
-            pb.append("\n• Puntos (")
-                    .append(PayAndPointsEngine.formatPoints(pay.activePoints))
-                    .append("/")
-                    .append(PayAndPointsEngine.formatPoints(pay.totalPossiblePoints))
-                    .append(" · prueba dic.): ")
-                    .append(PayAndPointsEngine.formatEuros(pay.pointsAmount));
+
+        if (llPayBar != null) {
+            llPayBar.removeAllViews();
+            double total = Math.max(0.01, pay.totalGross);
+            addPayBarSegment(llPayBar, (float) (pay.holidaysAmount / total), "#FB923C");
+            addPayBarSegment(llPayBar, (float) (pay.shiftsAmount / total), "#4ADE80");
+            addPayBarSegment(llPayBar, (float) (pay.pointsAmount / total), "#FDE047");
         }
-        tvPayBreakdown.setText(pb.toString());
+
+        if (llPayRows != null) {
+            llPayRows.removeAllViews();
+            addPayRow(llPayRows, "#FB923C", "Festivos, Dom. y Sáb.", PayAndPointsEngine.formatEuros(pay.holidaysAmount), "#F1F5F9");
+            addPayRow(llPayRows, "#4ADE80", "Tardes y Noches", PayAndPointsEngine.formatEuros(pay.shiftsAmount), "#F1F5F9");
+            if (pay.totalPossiblePoints > 0) {
+                String ptsLabel = "Puntos (" + PayAndPointsEngine.formatPoints(pay.activePoints)
+                        + "/" + PayAndPointsEngine.formatPoints(pay.totalPossiblePoints) + " · dic.)";
+                addPayRow(llPayRows, "#FDE047", ptsLabel, PayAndPointsEngine.formatEuros(pay.pointsAmount), "#FDE047");
+            }
+        }
+    }
+
+    private void addPayBarSegment(LinearLayout bar, float weight, String hex) {
+        if (weight <= 0.005f) return;
+        float d = getResources().getDisplayMetrics().density;
+        View seg = new View(this);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, weight);
+        lp.setMargins((int) (1 * d), 0, (int) (1 * d), 0);
+        seg.setLayoutParams(lp);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(3 * d);
+        bg.setColor(Color.parseColor(hex));
+        seg.setBackground(bg);
+        bar.addView(seg);
+    }
+
+    private void addPayRow(LinearLayout container, String dotHex, String label, String amount, String amountHex) {
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = (int) (4 * d);
+        row.setLayoutParams(rlp);
+
+        View dot = new View(this);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) (7 * d), (int) (7 * d));
+        dlp.setMarginEnd((int) (7 * d));
+        dot.setLayoutParams(dlp);
+        GradientDrawable dotBg = new GradientDrawable();
+        dotBg.setShape(GradientDrawable.OVAL);
+        dotBg.setColor(Color.parseColor(dotHex));
+        dot.setBackground(dotBg);
+
+        TextView tvLbl = new TextView(this);
+        tvLbl.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        tvLbl.setText(label);
+        tvLbl.setTextColor(Color.parseColor("#CBD5E1"));
+        tvLbl.setTextSize(11.5f);
+
+        TextView tvAmt = new TextView(this);
+        tvAmt.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvAmt.setText(amount);
+        tvAmt.setTextColor(Color.parseColor(amountHex));
+        tvAmt.setTextSize(12.5f);
+        tvAmt.setTypeface(null, Typeface.BOLD);
+
+        row.addView(dot);
+        row.addView(tvLbl);
+        row.addView(tvAmt);
+        container.addView(row);
     }
 
     private View buildMultiColorShiftsTile(int mornings, int afternoons, int nights, int offDays, boolean isThreeShifts) {
-        float d = getResources().getDisplayMetrics().density;
-        LinearLayout tile = new LinearLayout(this);
-        tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMargins((int) (3 * d), 0, (int) (3 * d), 0);
-        tile.setLayoutParams(lp);
-        tile.setPadding((int) (5 * d), (int) (6 * d), (int) (5 * d), (int) (6 * d));
-
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(11 * d);
-        bg.setColor(Color.parseColor("#261E293B"));
-        bg.setStroke((int) (1 * d), Color.parseColor("#4D94A3B8"));
-        tile.setBackground(bg);
-
-        SpannableStringBuilder valSb = new SpannableStringBuilder();
-        appendColored(valSb, String.valueOf(mornings), "#38BDF8");
-        appendColored(valSb, " · ", "#94A3B8");
-        appendColored(valSb, String.valueOf(afternoons), "#4ADE80");
         if (isThreeShifts) {
-            appendColored(valSb, " · ", "#94A3B8");
-            appendColored(valSb, String.valueOf(nights), "#60A5FA");
+            return buildSegmentedKpiRow(
+                    new String[]{String.valueOf(mornings), String.valueOf(afternoons), String.valueOf(nights), String.valueOf(offDays)},
+                    new String[]{"Mañanas", "Tardes", "Noches", "Descanso"},
+                    new String[]{"#38BDF8", "#4ADE80", "#60A5FA", "#F8FAFC"}
+            );
         }
-        appendColored(valSb, " · ", "#94A3B8");
-        appendColored(valSb, String.valueOf(offDays), "#F8FAFC");
-
-        TextView tvVal = new TextView(this);
-        tvVal.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        tvVal.setGravity(Gravity.CENTER);
-        tvVal.setText(valSb);
-        tvVal.setTextSize(15f);
-        tvVal.setTypeface(null, Typeface.BOLD);
-
-        SpannableStringBuilder lblSb = new SpannableStringBuilder();
-        appendColored(lblSb, "Mañanas", "#38BDF8");
-        appendColored(lblSb, " · ", "#94A3B8");
-        appendColored(lblSb, "Tardes", "#4ADE80");
-        if (isThreeShifts) {
-            appendColored(lblSb, " · ", "#94A3B8");
-            appendColored(lblSb, "Noches", "#60A5FA");
-        }
-        appendColored(lblSb, " · ", "#94A3B8");
-        appendColored(lblSb, "Descanso", "#F8FAFC");
-
-        TextView tvLbl = new TextView(this);
-        tvLbl.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        tvLbl.setGravity(Gravity.CENTER);
-        tvLbl.setText(lblSb);
-        tvLbl.setTextSize(10f);
-        tvLbl.setTypeface(null, Typeface.BOLD);
-
-        tile.addView(tvVal);
-        tile.addView(tvLbl);
-        return tile;
+        return buildSegmentedKpiRow(
+                new String[]{String.valueOf(mornings), String.valueOf(afternoons), String.valueOf(offDays)},
+                new String[]{"Mañanas", "Tardes", "Descanso"},
+                new String[]{"#38BDF8", "#4ADE80", "#F8FAFC"}
+        );
     }
 
     private View buildTriColorHolidayTile(int saturdays, int sundays, int holidays) {
+        return buildSegmentedKpiRow(
+                new String[]{String.valueOf(saturdays), String.valueOf(sundays), String.valueOf(holidays)},
+                new String[]{"Sábados", "Domingos", "Festivos"},
+                new String[]{"#FF9100", "#FF1744", "#FDE047"}
+        );
+    }
+
+    private View buildSegmentedKpiRow(String[] values, String[] labels, String[] colors) {
         float d = getResources().getDisplayMetrics().density;
-        LinearLayout tile = new LinearLayout(this);
-        tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMargins((int) (3 * d), 0, (int) (3 * d), 0);
-        tile.setLayoutParams(lp);
-        tile.setPadding((int) (5 * d), (int) (6 * d), (int) (5 * d), (int) (6 * d));
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        row.setLayoutParams(lp);
+        row.setPadding((int) (4 * d), (int) (8 * d), (int) (4 * d), (int) (8 * d));
 
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(11 * d);
-        bg.setColor(Color.parseColor("#261E293B"));
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.parseColor("#301E293B"), Color.parseColor("#200F172A")}
+        );
+        bg.setCornerRadius(12 * d);
         bg.setStroke((int) (1 * d), Color.parseColor("#4D94A3B8"));
-        tile.setBackground(bg);
+        row.setBackground(bg);
 
-        SpannableStringBuilder valSb = new SpannableStringBuilder();
-        appendColored(valSb, String.valueOf(saturdays), "#FF9100");
-        appendColored(valSb, " · ", "#94A3B8");
-        appendColored(valSb, String.valueOf(sundays), "#FF1744");
-        appendColored(valSb, " · ", "#94A3B8");
-        appendColored(valSb, String.valueOf(holidays), "#FDE047");
+        for (int i = 0; i < values.length; i++) {
+            if (i > 0) {
+                View div = new View(this);
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) (1 * d), (int) (26 * d));
+                div.setLayoutParams(dlp);
+                div.setBackgroundColor(Color.parseColor("#2E94A3B8"));
+                row.addView(div);
+            }
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.CENTER);
+            col.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView tvVal = new TextView(this);
-        tvVal.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        tvVal.setGravity(Gravity.CENTER);
-        tvVal.setText(valSb);
-        tvVal.setTextSize(16f);
-        tvVal.setTypeface(null, Typeface.BOLD);
+            TextView tvVal = new TextView(this);
+            tvVal.setText(values[i]);
+            tvVal.setTextSize(19f);
+            tvVal.setTypeface(null, Typeface.BOLD);
+            tvVal.setTextColor(Color.parseColor(colors[i]));
+            tvVal.setGravity(Gravity.CENTER);
 
-        SpannableStringBuilder lblSb = new SpannableStringBuilder();
-        appendColored(lblSb, "Sábados", "#FF9100");
-        appendColored(lblSb, " · ", "#94A3B8");
-        appendColored(lblSb, "Domingos", "#FF1744");
-        appendColored(lblSb, " · ", "#94A3B8");
-        appendColored(lblSb, "Festivos", "#FDE047");
+            TextView tvLbl = new TextView(this);
+            tvLbl.setText(labels[i]);
+            tvLbl.setTextSize(10.5f);
+            tvLbl.setTypeface(null, Typeface.BOLD);
+            tvLbl.setTextColor(Color.parseColor(colors[i]));
+            tvLbl.setAlpha(0.88f);
+            tvLbl.setGravity(Gravity.CENTER);
 
-        TextView tvLbl = new TextView(this);
-        tvLbl.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        tvLbl.setGravity(Gravity.CENTER);
-        tvLbl.setText(lblSb);
-        tvLbl.setTextSize(10f);
-        tvLbl.setTypeface(null, Typeface.BOLD);
-
-        tile.addView(tvVal);
-        tile.addView(tvLbl);
-        return tile;
+            col.addView(tvVal);
+            col.addView(tvLbl);
+            row.addView(col);
+        }
+        return row;
     }
 
     private static void appendColored(SpannableStringBuilder sb, String text, String hex) {
