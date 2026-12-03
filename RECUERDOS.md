@@ -1,5 +1,8 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## 🔔 Norma Obligatoria de Despliegue (Auto-Actualización en App)
+- Cada vez que Lendo ordene subir una nueva versión de **CalendarioDeTurno Gijón** a GitHub (`zeustata/calendario-turnos`), además de `git push origin main` es **OBLIGATORIO publicar la GitHub Release** con el tag `vX.Y.Z` y el APK compilado adjunto (`CalendarioDeTurno_Gijon_vX.Y.Z.apk`), ya que `AppUpdateManager` consulta `releases/latest` para avisar y actualizar automáticamente al abrir la app.
+
 ## 💰 Hoja de Ruta 2027 — Módulo Económico de Pluses y Productividad por Puntos (Especificación de Lendo, 2026-11-30)
 *Objetivo principal de la app: que los compañeros puedan ver de un vistazo qué festivos, sábados y domingos trabajan y el **importe bruto estimado** de todos sus pluses mensuales (y anuales), con soporte para el nuevo régimen retributivo que entra en vigor el **1 de enero de 2027**.*
 
