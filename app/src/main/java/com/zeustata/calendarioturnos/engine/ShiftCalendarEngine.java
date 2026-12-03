@@ -67,6 +67,8 @@ public final class ShiftCalendarEngine {
         public int nights;
         public int offDays;
         public int workedSaturdays;
+        public int workedSundays;
+        public int workedHolidays;
         public int workedHolidaysOrSundays;
 
         public int getTotalWorked() {
@@ -165,7 +167,11 @@ public final class ShiftCalendarEngine {
         if (shift.isWorkDay()) {
             boolean isHoliday = GijonHolidaysEngine.isHoliday(date);
             DayOfWeek dow = date.getDayOfWeek();
-            if (isHoliday || dow == DayOfWeek.SUNDAY) {
+            if (isHoliday) {
+                stats.workedHolidays++;
+                stats.workedHolidaysOrSundays++;
+            } else if (dow == DayOfWeek.SUNDAY) {
+                stats.workedSundays++;
                 stats.workedHolidaysOrSundays++;
             } else if (dow == DayOfWeek.SATURDAY) {
                 stats.workedSaturdays++;

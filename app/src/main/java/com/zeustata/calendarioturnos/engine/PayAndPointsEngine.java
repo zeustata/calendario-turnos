@@ -55,6 +55,17 @@ public final class PayAndPointsEngine {
         return new YearRates(year, 48.74, 24.37, 15.84, 31.68, RATE_PER_POINT, false);
     }
 
+    /**
+     * Tarifas aplicadas al mes concreto: en la prueba de Diciembre 2026 (y desde 2027)
+     * el sábado ya se muestra y calcula como festivo completo provisional.
+     */
+    public static YearRates getRatesForMonth(int year, int month) {
+        if (year >= 2027 || (year == 2026 && month == 12)) {
+            return new YearRates(year, 48.74, 48.74, 15.84, 31.68, RATE_PER_POINT, true);
+        }
+        return getRatesForYear(year);
+    }
+
     public static class PaySummary {
         public double holidaysAmount;
         public double shiftsAmount;
@@ -100,23 +111,22 @@ public final class PayAndPointsEngine {
     public static PaySummary computeMonthPay(int year, int month, ShiftGroup group, Set<String> uncheckedDates) {
         ShiftStats stats = ShiftCalendarEngine.computeMonthStats(year, month, group);
         YearMonth ym = YearMonth.of(year, month);
-        return buildSummary(year, ym.atDay(1), ym.atEndOfMonth(), group, stats, uncheckedDates);
+        return buildSummary(getRatesForMonth(year, month), ym.atDay(1), ym.atEndOfMonth(), group, stats, uncheckedDates);
     }
 
     public static PaySummary computeYearPay(int year, ShiftGroup group, Set<String> uncheckedDates) {
         ShiftStats stats = ShiftCalendarEngine.computeYearStats(year, group);
-        return buildSummary(year, LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31), group, stats, uncheckedDates);
+        return buildSummary(getRatesForYear(year), LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31), group, stats, uncheckedDates);
     }
 
     private static PaySummary buildSummary(
-            int year,
+            YearRates rates,
             LocalDate start,
             LocalDate end,
             ShiftGroup group,
             ShiftStats stats,
             Set<String> uncheckedDates
     ) {
-        YearRates rates = getRatesForYear(year);
         PaySummary p = new PaySummary();
         p.holidaysAmount = (stats.workedHolidaysOrSundays * rates.holidayRate)
                 + (stats.workedSaturdays * rates.saturdayRate);

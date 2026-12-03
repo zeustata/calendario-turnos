@@ -15,6 +15,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.view.GestureDetector;
@@ -107,11 +108,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvHeroBadge;
     private TextView tvHeroStreak;
     private TextView tvMonthTitle;
-    private TextView tvPointsHint;
     private TextView tvDayDetail;
     private TextView tvStatsTitle;
-    private TextView btnTabMonth;
-    private TextView btnTabYear;
     private LinearLayout llWeekdays;
     private LinearLayout llCalendarGrid;
     private LinearLayout llKpiRow1;
@@ -182,14 +180,8 @@ public class MainActivity extends AppCompatActivity {
         tvHeroBadge = findViewById(R.id.tv_hero_badge);
         tvHeroStreak = findViewById(R.id.tv_hero_streak);
         tvMonthTitle = findViewById(R.id.tv_month_title);
-        tvPointsHint = findViewById(R.id.tv_points_hint);
-        if (tvPointsHint != null) {
-            tvPointsHint.setText("✦ Días dorados con puntos · Pulsa «Editar Ausencias» para marcar ausencia");
-        }
         tvDayDetail = findViewById(R.id.tv_day_detail);
         tvStatsTitle = findViewById(R.id.tv_stats_title);
-        btnTabMonth = findViewById(R.id.btn_tab_month);
-        btnTabYear = findViewById(R.id.btn_tab_year);
         llWeekdays = findViewById(R.id.ll_weekdays);
         llCalendarGrid = findViewById(R.id.ll_calendar_grid);
         llKpiRow1 = findViewById(R.id.ll_kpi_row1);
@@ -240,17 +232,6 @@ public class MainActivity extends AppCompatActivity {
                 pop.setDuration(420);
                 pop.start();
             }
-        });
-
-        btnTabMonth.setOnClickListener(v -> {
-            hapticTick(v);
-            showYearStats = false;
-            renderStats();
-        });
-        btnTabYear.setOnClickListener(v -> {
-            hapticTick(v);
-            showYearStats = true;
-            renderStats();
         });
 
         renderAll();
@@ -563,14 +544,15 @@ public class MainActivity extends AppCompatActivity {
     private void showRatesBottomSheet() {
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         View sheet = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_rates, null);
-        YearRates r = PayAndPointsEngine.getRatesForYear(currentMonth.getYear());
+        YearRates r = PayAndPointsEngine.getRatesForMonth(currentMonth.getYear(), currentMonth.getMonthValue());
 
         TextView tvTitle = sheet.findViewById(R.id.tv_rates_title);
         TextView tvBody = sheet.findViewById(R.id.tv_rates_body);
         TextView tvNote = sheet.findViewById(R.id.tv_rates_note);
 
-        tvTitle.setText("Tarifas brutas · " + r.year);
-        String satLabel = r.year >= 2027 ? "festivo completo" : "medio festivo";
+        boolean isDecTrial = (currentMonth.getYear() == 2026 && currentMonth.getMonthValue() == 12);
+        tvTitle.setText(isDecTrial ? "Tarifas brutas · Prueba Dic. 2026" : "Tarifas brutas · " + r.year);
+        String satLabel = r.saturdayRate >= r.holidayRate ? "festivo completo" : "medio festivo";
         String body = "• Festivo / Domingo: " + PayAndPointsEngine.formatEuros(r.holidayRate) + "\n"
                 + "• Sábado (" + satLabel + "): " + PayAndPointsEngine.formatEuros(r.saturdayRate) + "\n"
                 + "• Plus de Tarde: " + PayAndPointsEngine.formatEuros(r.afternoonRate) + "\n"
@@ -1101,9 +1083,6 @@ public class MainActivity extends AppCompatActivity {
             }
             llCalendarGrid.addView(row);
         }
-        if (tvPointsHint != null) {
-            tvPointsHint.setVisibility(monthHasPoints ? View.VISIBLE : View.GONE);
-        }
     }
 
     private int getShiftBgColor(ShiftType shift, boolean isHoliday) {
@@ -1158,20 +1137,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void renderStats() {
-        btnTabMonth.setBackgroundResource(showYearStats ? 0 : R.drawable.bg_pill);
-        btnTabMonth.setTextColor(Color.parseColor(showYearStats ? "#94A3B8" : "#38BDF8"));
-        btnTabYear.setBackgroundResource(showYearStats ? R.drawable.bg_pill : 0);
-        btnTabYear.setTextColor(Color.parseColor(showYearStats ? "#38BDF8" : "#94A3B8"));
-
-        ShiftStats s;
-        if (showYearStats) {
-            tvStatsTitle.setText("Resumen anual " + currentMonth.getYear());
-            s = ShiftCalendarEngine.computeYearStats(currentMonth.getYear(), currentGroup);
-        } else {
-            tvStatsTitle.setText("Resumen de " + MONTH_NAMES[currentMonth.getMonthValue() - 1]);
-            s = ShiftCalendarEngine.computeMonthStats(
-                    currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup);
-        }
+        tvStatsTitle.setText("Resumen de " + MONTH_NAMES[currentMonth.getMonthValue() - 1]);
+        ShiftStats s = ShiftCalendarEngine.computeMonthStats(
+                currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup);
 
         llKpiRow1.removeAllViews();
         llKpiRow2.removeAllViews();
@@ -1183,12 +1151,10 @@ public class MainActivity extends AppCompatActivity {
         }
 
         llKpiRow2.addView(buildKpiTile(String.valueOf(s.offDays), "Descanso", "#0F172A", "#E2E8F0", "#334155"));
-        llKpiRow2.addView(buildKpiTile(String.valueOf(s.workedSaturdays), "Sábados", "#E2E8F0", "#1A94A3B8"));
-        llKpiRow2.addView(buildKpiTile(String.valueOf(s.workedHolidaysOrSundays), "Fest./Dom.", "#FCA5A5", "#26EF4444"));
+        llKpiRow2.addView(buildTriColorHolidayTile(s.workedSaturdays, s.workedSundays, s.workedHolidays));
 
-        PaySummary pay = showYearStats
-                ? PayAndPointsEngine.computeYearPay(currentMonth.getYear(), currentGroup, dayAbsences.keySet())
-                : PayAndPointsEngine.computeMonthPay(currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet());
+        PaySummary pay = PayAndPointsEngine.computeMonthPay(
+                currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet());
 
         tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(pay.totalGross));
         StringBuilder pb = new StringBuilder();
@@ -1203,6 +1169,63 @@ public class MainActivity extends AppCompatActivity {
                     .append(PayAndPointsEngine.formatEuros(pay.pointsAmount));
         }
         tvPayBreakdown.setText(pb.toString());
+    }
+
+    private View buildTriColorHolidayTile(int saturdays, int sundays, int holidays) {
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMargins((int) (3 * d), 0, (int) (3 * d), 0);
+        tile.setLayoutParams(lp);
+        tile.setPadding((int) (5 * d), (int) (6 * d), (int) (5 * d), (int) (6 * d));
+
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(11 * d);
+        bg.setColor(Color.parseColor("#261E293B"));
+        bg.setStroke((int) (1 * d), Color.parseColor("#4D94A3B8"));
+        tile.setBackground(bg);
+
+        SpannableStringBuilder valSb = new SpannableStringBuilder();
+        appendColored(valSb, String.valueOf(saturdays), "#FF9100");
+        appendColored(valSb, " · ", "#94A3B8");
+        appendColored(valSb, String.valueOf(sundays), "#FF1744");
+        appendColored(valSb, " · ", "#94A3B8");
+        appendColored(valSb, String.valueOf(holidays), "#FDE047");
+
+        TextView tvVal = new TextView(this);
+        tvVal.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvVal.setGravity(Gravity.CENTER);
+        tvVal.setText(valSb);
+        tvVal.setTextSize(16f);
+        tvVal.setTypeface(null, Typeface.BOLD);
+
+        SpannableStringBuilder lblSb = new SpannableStringBuilder();
+        appendColored(lblSb, "Sáb", "#FF9100");
+        appendColored(lblSb, " · ", "#94A3B8");
+        appendColored(lblSb, "Dom", "#FF1744");
+        appendColored(lblSb, " · ", "#94A3B8");
+        appendColored(lblSb, "Fest", "#FDE047");
+
+        TextView tvLbl = new TextView(this);
+        tvLbl.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvLbl.setGravity(Gravity.CENTER);
+        tvLbl.setText(lblSb);
+        tvLbl.setTextSize(10f);
+        tvLbl.setTypeface(null, Typeface.BOLD);
+
+        tile.addView(tvVal);
+        tile.addView(tvLbl);
+        return tile;
+    }
+
+    private static void appendColored(SpannableStringBuilder sb, String text, String hex) {
+        int start = sb.length();
+        sb.append(text);
+        sb.setSpan(new ForegroundColorSpan(Color.parseColor(hex)), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     private View buildKpiTile(String value, String label, String textHex, String bgHex) {

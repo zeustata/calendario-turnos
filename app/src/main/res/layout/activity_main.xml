@@ -411,22 +411,6 @@
                 app:autoSizeMinTextSize="8sp"
                 app:autoSizeTextType="uniform" />
 
-            <!-- Pista interactiva de puntos (solo visible en meses con días puntuables) -->
-            <TextView
-                android:id="@+id/tv_points_hint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="👆 Toca un día dorado para marcar o desmarcar ausencia"
-                android:textColor="#FDE047"
-                android:textSize="10sp"
-                android:visibility="gone"
-                app:autoSizeMaxTextSize="10sp"
-                app:autoSizeMinTextSize="8sp"
-                app:autoSizeTextType="uniform" />
-
             <!-- Detalle del día pulsado -->
             <TextView
                 android:id="@+id/tv_day_detail"
@@ -448,52 +432,19 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/tv_stats_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tv_stats_title"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:layout_weight="1"
-                    android:maxLines="1"
-                    android:text="Resumen de Noviembre"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    app:autoSizeMaxTextSize="14sp"
-                    app:autoSizeMinTextSize="11sp"
-                    app:autoSizeTextType="uniform" />
-
-                <TextView
-                    android:id="@+id/btn_tab_month"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_pill"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="5dp"
-                    android:text="Mes"
-                    android:textColor="@color/accent_sky"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/btn_tab_year"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="5dp"
-                    android:text="Año"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                android:maxLines="1"
+                android:text="Resumen de Noviembre"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:autoSizeMaxTextSize="14sp"
+                app:autoSizeMinTextSize="11sp"
+                app:autoSizeTextType="uniform" />
 
             <!-- Fila 1 KPIs: Mañanas, Tardes, Noches -->
             <LinearLayout

@@ -31,6 +31,16 @@
 
 ---
 
+## v0.3.30 (build 40) — 2026-12-03
+- **Resumen unificado, tarjeta tricolor `Sáb · Dom · Fest` y sábado como festivo completo en la prueba de Diciembre (`activity_main.xml`, `MainActivity.java`, `ShiftCalendarEngine.java`, `PayAndPointsEngine.java`):**
+  - Eliminadas las pastillas `Mes` y `Año` en el encabezado del resumen (siempre sincronizado con el mes visible).
+  - Fusionadas las tarjetas de `Sábados` y `Fest./Dom.` en una única tarjeta tricolor `Sáb · Dom · Fest` con los 3 colores del calendario (`#FF9100` Sábado, `#FF1744` Domingo, `#FDE047` Festivo).
+  - En la prueba de **Diciembre 2026** (y a partir de 2027), el sábado se calcula y muestra como **festivo completo** (`48,74 €` provisional a la espera de las cuantías oficiales de 2027), reflejado también en el panel de **Tarifas aplicadas ⓘ**.
+
+## v0.3.29 (build 39) — 2026-12-03
+- **Limpieza bajo el calendario (`activity_main.xml`, `MainActivity.java`):**
+  - Eliminada la línea amarilla `tv_points_hint` (`✦ Días dorados con puntos...`) que se recortaba en pantallas móviles, dando más aire vertical y dejando visible la tarjeta de detalle del día seleccionado.
+
 ## v0.3.28 (build 38) — 2026-12-02
 - **Unificación de color en botón `Hoy` (`activity_main.xml`):**
   - Cambiado `btn_today` de `@color/accent_sky` a `@color/text_primary` (blanco), quedando totalmente armonizado con `Turno ▾` y `Editar Ausencias` y con máximo contraste sobre cualquier fondo dinámico.
