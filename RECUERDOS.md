@@ -31,6 +31,11 @@
 
 ---
 
+## v0.3.32 (build 42) — 2026-12-03
+- **Dos pastillas a ancho completo en el Resumen (`MainActivity.java`):**
+  - Fila 1 (100 % ancho): **`Mañanas · Tardes · [Noches ·] Descanso`** con cifras y palabras completas en sus colores del calendario.
+  - Fila 2 (100 % ancho, debajo): **`Sábados · Domingos · Festivos`** con cifras y palabras completas en naranja, rojo y dorado.
+
 ## v0.3.31 (build 41) — 2026-12-03
 - **Resumen ultra-compacto en 1 sola fila de 2 tarjetas (`MainActivity.java`):**
   - Fusionadas `Mañanas`, `Tardes`, *(Noches en 3T)* y `Descanso` en una única tarjeta multicolor (`M · T · [N ·] D`) al 50 % junto a la tarjeta tricolor `Sáb · Dom · Fest`, eliminando la segunda fila KPI para que el bloque económico de Pluses Brutos suba y sea visible al instante.

@@ -1143,10 +1143,10 @@ public class MainActivity extends AppCompatActivity {
 
         llKpiRow1.removeAllViews();
         llKpiRow2.removeAllViews();
-        llKpiRow2.setVisibility(View.GONE);
+        llKpiRow2.setVisibility(View.VISIBLE);
 
         llKpiRow1.addView(buildMultiColorShiftsTile(s.mornings, s.afternoons, s.nights, s.offDays, currentGroup.isThreeShifts));
-        llKpiRow1.addView(buildTriColorHolidayTile(s.workedSaturdays, s.workedSundays, s.workedHolidays));
+        llKpiRow2.addView(buildTriColorHolidayTile(s.workedSaturdays, s.workedSundays, s.workedHolidays));
 
         PaySummary pay = PayAndPointsEngine.computeMonthPay(
                 currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet());
@@ -1202,15 +1202,15 @@ public class MainActivity extends AppCompatActivity {
         tvVal.setTypeface(null, Typeface.BOLD);
 
         SpannableStringBuilder lblSb = new SpannableStringBuilder();
-        appendColored(lblSb, "M", "#38BDF8");
+        appendColored(lblSb, "Mañanas", "#38BDF8");
         appendColored(lblSb, " · ", "#94A3B8");
-        appendColored(lblSb, "T", "#4ADE80");
+        appendColored(lblSb, "Tardes", "#4ADE80");
         if (isThreeShifts) {
             appendColored(lblSb, " · ", "#94A3B8");
-            appendColored(lblSb, "N", "#60A5FA");
+            appendColored(lblSb, "Noches", "#60A5FA");
         }
         appendColored(lblSb, " · ", "#94A3B8");
-        appendColored(lblSb, "D", "#F8FAFC");
+        appendColored(lblSb, "Descanso", "#F8FAFC");
 
         TextView tvLbl = new TextView(this);
         tvLbl.setLayoutParams(new LinearLayout.LayoutParams(
@@ -1257,11 +1257,11 @@ public class MainActivity extends AppCompatActivity {
         tvVal.setTypeface(null, Typeface.BOLD);
 
         SpannableStringBuilder lblSb = new SpannableStringBuilder();
-        appendColored(lblSb, "Sáb", "#FF9100");
+        appendColored(lblSb, "Sábados", "#FF9100");
         appendColored(lblSb, " · ", "#94A3B8");
-        appendColored(lblSb, "Dom", "#FF1744");
+        appendColored(lblSb, "Domingos", "#FF1744");
         appendColored(lblSb, " · ", "#94A3B8");
-        appendColored(lblSb, "Fest", "#FDE047");
+        appendColored(lblSb, "Festivos", "#FDE047");
 
         TextView tvLbl = new TextView(this);
         tvLbl.setLayoutParams(new LinearLayout.LayoutParams(
