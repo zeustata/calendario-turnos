@@ -53,6 +53,11 @@ public final class GijonHolidaysEngine {
         if (date == null) return null;
         String key = date.getDayOfMonth() + "-" + date.getMonthValue();
         if (FIXED_HOLIDAYS.containsKey(key)) {
+            // Si un festivo fijo cae en domingo, el festivo oficial se traslada al lunes siguiente;
+            // el domingo cuenta y se muestra como Domingo (evitando contar 2 domingos cuando son 3).
+            if (date.getDayOfWeek() == DayOfWeek.SUNDAY) {
+                return null;
+            }
             return FIXED_HOLIDAYS.get(key);
         }
 

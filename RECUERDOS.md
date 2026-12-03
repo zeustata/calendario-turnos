@@ -34,6 +34,10 @@
 
 ---
 
+## v0.3.35 (build 45) — 2026-12-03
+- **Coherencia estética y laboral en festivos trasladados de domingo a lunes (`GijonHolidaysEngine.java`):**
+  - Cuando un festivo fijo cae en domingo (como el 6 de diciembre de 2026) y se traslada al lunes siguiente, el domingo se muestra y cuenta como **Domingo** (rojo) y el lunes como **Festivo (traslado)** (dorado `★`), cuadrando la columna de domingos, el Resumen (`2 · 3 · 2`) y el importe exacto de pluses sin duplicar.
+
 ## v0.3.34 (build 44) — 2026-12-03
 - **Armonía visual en el bloque económico (`activity_main.xml`, `MainActivity.java`):**
   - Unificado el fondo de `Pluses Brutos Estimados` al mismo cristal neutro *Liquid Glass* (`#301E293B` → `#200F172A`, borde `#4D94A3B8`) de las tarjetas superiores para adaptarse de forma natural al color dinámico de cualquier turno o ausencia, con textos en `#CBD5E1` / `#E2E8F0` y el total destacado en `#4ADE80`.
