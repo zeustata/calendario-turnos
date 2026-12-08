@@ -37,6 +37,12 @@
 
 ---
 
+## v0.4.4 (build 51) — 2026-12-08
+- **Aislamiento total de ausencias y cambios de turno por grupo (`MainActivity.java`):**
+  - Las claves de persistencia pasan a ser independientes por grupo (`day_absences_map_<grupo>` y `day_shift_overrides_<grupo>`), de modo que editar un `AP`, `V`, `BL`, `B`, `L` o un cambio puntual de turno (`M`, `T`, `N`, `D`) en `AN` no afecta al consultar ningún otro turno (`BN`, `CN`, `A`, `B`, `C`, etc.).
+  - Al cambiar de turno en el selector de grupos se recargan automáticamente únicamente las anotaciones de ese grupo.
+  - Migración única y automática de los datos globales anteriores (`<= v0.4.3`) al turno activo para no perder ninguna anotación previa y limpiar las claves globales antiguas.
+
 ## v0.4.3 (build 50) — 2026-12-03
 - **Fix recorte del círculo de respiración en la tarjeta Hero (`activity_main.xml`):**
   - Añadidos `clipChildren="false"` y `clipToPadding="false"` al `LinearLayout` interior de `card_hero_today` y `layout_marginEnd="2dp"` a `tv_hero_badge` para que el círculo de turno (`M`, `T`, `N`, `D`...) no se recorte por el borde derecho al agrandarse con la animación de respiración.

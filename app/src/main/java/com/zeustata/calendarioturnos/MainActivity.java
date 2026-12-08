@@ -363,9 +363,18 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private String getAbsencesPrefKey() {
+        return KEY_ABSENCES + "_" + currentGroup.id;
+    }
+
+    private String getShiftOverridesPrefKey() {
+        return KEY_SHIFT_OVERRIDES + "_" + currentGroup.id;
+    }
+
     private void loadAbsences(SharedPreferences prefs) {
         dayAbsences.clear();
-        Set<String> saved = prefs.getStringSet(KEY_ABSENCES, null);
+        String scopedKey = getAbsencesPrefKey();
+        Set<String> saved = prefs.getStringSet(scopedKey, null);
         if (saved != null) {
             for (String entry : saved) {
                 int sep = entry.indexOf('|');
@@ -373,6 +382,23 @@ public class MainActivity extends AppCompatActivity {
                     dayAbsences.put(entry.substring(0, sep), entry.substring(sep + 1));
                 }
             }
+        }
+        // Migración única desde la clave global antigua (<= v0.4.3) al turno activo
+        if (prefs.contains(KEY_ABSENCES)) {
+            Set<String> legacyGlobal = prefs.getStringSet(KEY_ABSENCES, null);
+            if (legacyGlobal != null && !legacyGlobal.isEmpty()) {
+                for (String entry : legacyGlobal) {
+                    int sep = entry.indexOf('|');
+                    if (sep > 0 && sep < entry.length() - 1) {
+                        String dateKey = entry.substring(0, sep);
+                        if (!dayAbsences.containsKey(dateKey)) {
+                            dayAbsences.put(dateKey, entry.substring(sep + 1));
+                        }
+                    }
+                }
+                saveAbsences();
+            }
+            prefs.edit().remove(KEY_ABSENCES).apply();
         }
         Set<String> legacy = prefs.getStringSet(KEY_UNCHECKED_POINTS, null);
         if (legacy != null && !legacy.isEmpty()) {
@@ -397,13 +423,14 @@ public class MainActivity extends AppCompatActivity {
         }
         getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit()
-                .putStringSet(KEY_ABSENCES, serialized)
+                .putStringSet(getAbsencesPrefKey(), serialized)
                 .apply();
     }
 
     private void loadShiftOverrides(SharedPreferences prefs) {
         dayShiftOverrides.clear();
-        Set<String> saved = prefs.getStringSet(KEY_SHIFT_OVERRIDES, null);
+        String scopedKey = getShiftOverridesPrefKey();
+        Set<String> saved = prefs.getStringSet(scopedKey, null);
         if (saved != null) {
             for (String entry : saved) {
                 int idx = entry.indexOf('|');
@@ -414,6 +441,25 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         }
+        // Migración única desde la clave global antigua (<= v0.4.3) al turno activo
+        if (prefs.contains(KEY_SHIFT_OVERRIDES)) {
+            Set<String> legacyGlobal = prefs.getStringSet(KEY_SHIFT_OVERRIDES, null);
+            if (legacyGlobal != null && !legacyGlobal.isEmpty()) {
+                for (String entry : legacyGlobal) {
+                    int idx = entry.indexOf('|');
+                    if (idx > 0 && idx < entry.length() - 1) {
+                        try {
+                            String dateKey = entry.substring(0, idx);
+                            if (!dayShiftOverrides.containsKey(dateKey)) {
+                                dayShiftOverrides.put(dateKey, ShiftType.valueOf(entry.substring(idx + 1)));
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                }
+                saveShiftOverrides();
+            }
+            prefs.edit().remove(KEY_SHIFT_OVERRIDES).apply();
+        }
     }
 
     private void saveShiftOverrides() {
@@ -423,7 +469,7 @@ public class MainActivity extends AppCompatActivity {
         }
         getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit()
-                .putStringSet(KEY_SHIFT_OVERRIDES, serialized)
+                .putStringSet(getShiftOverridesPrefKey(), serialized)
                 .apply();
     }
 
@@ -822,10 +868,12 @@ public class MainActivity extends AppCompatActivity {
                     isSelected ? Color.parseColor("#7DD3FC") : Color.parseColor("#4D94A3B8")));
             chip.setOnClickListener(v -> {
                 currentGroup = group;
-                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                        .edit()
+                SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                prefs.edit()
                         .putString(KEY_GROUP, currentGroup.id)
                         .apply();
+                loadAbsences(prefs);
+                loadShiftOverrides(prefs);
                 renderAll();
                 dialog.dismiss();
             });
