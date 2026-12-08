@@ -37,6 +37,11 @@
 
 ---
 
+## v0.4.6 (build 53) — 2026-12-08
+- **Nuevo icono luminoso de la app (`ic_launcher_gijon.png`, `bg_launcher_sky.xml`, `ic_launcher.xml`, `ic_launcher_round.xml`):**
+  - Rediseñado el icono del escudo de Policía Local de Gijón (borde dorado, damero azul/blanco, Elogio del Horizonte, olas del Cantábrico y franja roja/blanca) con interior en azul real vivo y fondo degradado azul cielo/turquesa luminoso con halo de luz para destacar al máximo en el escritorio del móvil.
+  - Sustituido el fondo adaptativo oscuro (`@color/bg_deep`) por el degradado cielo `@drawable/bg_launcher_sky`.
+
 ## v0.4.5 (build 52) — 2026-12-08
 - **Noches en grupos de 2 turnos y soporte de cambios en cálculo anual (`MainActivity.java`, `ShiftCalendarEngine.java`, `PayAndPointsEngine.java`):**
   - En `buildMultiColorShiftsTile()`, la columna **`Noches`** aparece automáticamente también en grupos de 2 turnos en cuanto haya al menos 1 noche añadida (`isThreeShifts || nights > 0`).
