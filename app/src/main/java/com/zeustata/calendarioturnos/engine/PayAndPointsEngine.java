@@ -126,8 +126,17 @@ public final class PayAndPointsEngine {
     }
 
     public static PaySummary computeYearPay(int year, ShiftGroup group, Set<String> uncheckedDates) {
-        ShiftStats stats = ShiftCalendarEngine.computeYearStats(year, group);
-        return buildSummary(getRatesForYear(year), LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31), group, stats, uncheckedDates, null);
+        return computeYearPay(year, group, uncheckedDates, null);
+    }
+
+    public static PaySummary computeYearPay(
+            int year,
+            ShiftGroup group,
+            Set<String> uncheckedDates,
+            Map<String, ShiftType> overrides
+    ) {
+        ShiftStats stats = ShiftCalendarEngine.computeYearStats(year, group, overrides);
+        return buildSummary(getRatesForYear(year), LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31), group, stats, uncheckedDates, overrides);
     }
 
     private static PaySummary buildSummary(

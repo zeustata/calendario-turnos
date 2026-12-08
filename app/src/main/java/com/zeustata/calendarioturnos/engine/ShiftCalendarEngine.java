@@ -159,11 +159,15 @@ public final class ShiftCalendarEngine {
     }
 
     public static ShiftStats computeYearStats(int year, ShiftGroup group) {
+        return computeYearStats(year, group, null);
+    }
+
+    public static ShiftStats computeYearStats(int year, ShiftGroup group, Map<String, ShiftType> overrides) {
         ShiftStats stats = new ShiftStats();
         LocalDate d = LocalDate.of(year, 1, 1);
         LocalDate end = LocalDate.of(year, 12, 31);
         while (!d.isAfter(end)) {
-            accumulate(stats, d, group, null);
+            accumulate(stats, d, group, overrides);
             d = d.plusDays(1);
         }
         return stats;

@@ -1500,7 +1500,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private View buildMultiColorShiftsTile(int mornings, int afternoons, int nights, int offDays, boolean isThreeShifts) {
-        if (isThreeShifts) {
+        if (isThreeShifts || nights > 0) {
             return buildSegmentedKpiRow(
                     new String[]{String.valueOf(mornings), String.valueOf(afternoons), String.valueOf(nights), String.valueOf(offDays)},
                     new String[]{"Mañanas", "Tardes", "Noches", "Descanso"},

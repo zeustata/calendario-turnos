@@ -37,6 +37,11 @@
 
 ---
 
+## v0.4.5 (build 52) — 2026-12-08
+- **Noches en grupos de 2 turnos y soporte de cambios en cálculo anual (`MainActivity.java`, `ShiftCalendarEngine.java`, `PayAndPointsEngine.java`):**
+  - En `buildMultiColorShiftsTile()`, la columna **`Noches`** aparece automáticamente también en grupos de 2 turnos en cuanto haya al menos 1 noche añadida (`isThreeShifts || nights > 0`).
+  - Añadidas sobrecargas con `overrides` en `ShiftCalendarEngine.computeYearStats()` y `PayAndPointsEngine.computeYearPay()` para incluir los cambios puntuales de turno en el cómputo anual.
+
 ## v0.4.4 (build 51) — 2026-12-08
 - **Aislamiento total de ausencias y cambios de turno por grupo (`MainActivity.java`):**
   - Las claves de persistencia pasan a ser independientes por grupo (`day_absences_map_<grupo>` y `day_shift_overrides_<grupo>`), de modo que editar un `AP`, `V`, `BL`, `B`, `L` o un cambio puntual de turno (`M`, `T`, `N`, `D`) en `AN` no afecta al consultar ningún otro turno (`BN`, `CN`, `A`, `B`, `C`, etc.).
