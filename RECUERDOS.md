@@ -37,6 +37,12 @@
 
 ---
 
+## v0.4.8 (build 55) — 2026-12-08
+- **Preparación de Refuerzos (Próximamente) + nuevo color de Baja Laboral (`activity_main.xml`, `bg_refuerzo_soon.xml`, `MainActivity.java`):**
+  - Cambiado el color de **Baja Laboral (`BL`)** de rojo (`#DC2626`) a **Turquesa Sanitario (`#0D9488`)** para reservar el rojo exclusivamente a los Refuerzos.
+  - Añadido debajo de *Marcar Ausencia* el bloque **`Refuerzos · Próximamente`** en rejilla 2×2 con 4 botones rojos atenuados y desactivados (*Normales*, *Festivos*, *Esp. Trascendencia* y *Prolongación*).
+  - Añadido el apartado **`Refuerzos (Próximamente)`** con los 4 conceptos en el desplegable de **Productividades aplicadas** (`showRatesBottomSheet()`), listo para enchufar importes oficiales de 2027.
+
 ## v0.4.7 (build 54) — 2026-12-08
 - **Armonía visual en insignia de cabecera (`activity_main.xml`):**
   - Sincronizada la insignia circular junto al título `CalendarioDeTurno` para usar el nuevo icono luminoso `@drawable/ic_launcher_gijon` con fondo `#0EA5E9` en lugar del antiguo `@drawable/ic_gijon_badge`.

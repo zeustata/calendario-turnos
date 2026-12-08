@@ -748,7 +748,7 @@ public class MainActivity extends AppCompatActivity {
         if (SHIFT_D.equals(code)) return Color.parseColor("#CBD5E1");
         if (ABS_V.equals(code)) return Color.parseColor("#F59E0B");
         if (ABS_AP.equals(code)) return Color.parseColor("#EA580C");
-        if (ABS_BL.equals(code)) return Color.parseColor("#DC2626");
+        if (ABS_BL.equals(code)) return Color.parseColor("#0D9488");
         if (ABS_B.equals(code)) return Color.parseColor("#DB2777");
         if (ABS_L.equals(code)) return Color.parseColor("#9333EA");
         return Color.parseColor("#64748B");
@@ -831,7 +831,12 @@ public class MainActivity extends AppCompatActivity {
                 + "• Sábado (" + satLabel + "): " + PayAndPointsEngine.formatEuros(r.saturdayRate) + "\n"
                 + "• Plus de Tarde: " + PayAndPointsEngine.formatEuros(r.afternoonRate) + "\n"
                 + "• Plus de Noche: " + PayAndPointsEngine.formatEuros(r.nightRate) + "\n"
-                + "• Productividad puntos: " + PayAndPointsEngine.formatEuros(r.pointRate) + " / punto";
+                + "• Productividad puntos: " + PayAndPointsEngine.formatEuros(r.pointRate) + " / punto\n\n"
+                + "Refuerzos (Próximamente):\n"
+                + "• Normales: Próximamente\n"
+                + "• Festivos: Próximamente\n"
+                + "• Especial trascendencia: Próximamente\n"
+                + "• Prolongación: Próximamente";
         tvBody.setText(body);
 
         if (r.provisional) {
