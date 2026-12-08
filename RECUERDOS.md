@@ -37,6 +37,10 @@
 
 ---
 
+## v0.4.9 (build 56) — 2026-12-08
+- **Refuerzos · Próximamente también en edición por pulsación larga (`MainActivity.java` → `showDayEditBottomSheet`):**
+  - Añadido el bloque **`REFUERZOS · PRÓXIMAMENTE`** en rojo atenuado (desactivado, rejilla 2×2 con *Normales*, *Festivos*, *Esp. Trascendencia* y *Prolongación*) entre *Marcar Ausencia* y *Restaurar cuadrante original* para mantener armonía total entre ambos editores.
+
 ## v0.4.8 (build 55) — 2026-12-08
 - **Preparación de Refuerzos (Próximamente) + nuevo color de Baja Laboral (`activity_main.xml`, `bg_refuerzo_soon.xml`, `MainActivity.java`):**
   - Cambiado el color de **Baja Laboral (`BL`)** de rojo (`#DC2626`) a **Turquesa Sanitario (`#0D9488`)** para reservar el rojo exclusivamente a los Refuerzos.

@@ -603,6 +603,49 @@ public class MainActivity extends AppCompatActivity {
         }
         root.addView(rowAbs);
 
+        TextView tvSub3 = new TextView(this);
+        tvSub3.setText("REFUERZOS · PRÓXIMAMENTE");
+        tvSub3.setTextColor(Color.parseColor("#FCA5A5"));
+        tvSub3.setTextSize(10.5f);
+        tvSub3.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams slp3 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp3.topMargin = (int) (12 * d);
+        slp3.bottomMargin = (int) (6 * d);
+        tvSub3.setLayoutParams(slp3);
+        root.addView(tvSub3);
+
+        String[][] refRows = {
+                {"Normales", "Festivos"},
+                {"Esp. Trascendencia", "Prolongación"}
+        };
+        for (int rIdx = 0; rIdx < refRows.length; rIdx++) {
+            LinearLayout rowRef = new LinearLayout(this);
+            rowRef.setOrientation(LinearLayout.HORIZONTAL);
+            rowRef.setAlpha(0.58f);
+            LinearLayout.LayoutParams rRowLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (rIdx > 0) rRowLp.topMargin = (int) (6 * d);
+            rowRef.setLayoutParams(rRowLp);
+            for (int cIdx = 0; cIdx < refRows[rIdx].length; cIdx++) {
+                TextView chip = new TextView(this);
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                if (cIdx == 0) clp.setMarginEnd((int) (6 * d));
+                chip.setLayoutParams(clp);
+                chip.setGravity(Gravity.CENTER);
+                chip.setPadding(0, (int) (8 * d), 0, (int) (8 * d));
+                chip.setText(refRows[rIdx][cIdx]);
+                chip.setTextColor(Color.parseColor("#FECACA"));
+                chip.setTextSize(11.5f);
+                chip.setTypeface(null, Typeface.BOLD);
+                chip.setMaxLines(1);
+                chip.setBackgroundResource(R.drawable.bg_refuerzo_soon);
+                chip.setEnabled(false);
+                rowRef.addView(chip);
+            }
+            root.addView(rowRef);
+        }
+
         TextView btnRestore = new TextView(this);
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
