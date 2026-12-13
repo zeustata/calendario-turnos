@@ -334,3 +334,21 @@
 ## Hito v0.4.10 (build 57 · 2026-12-13) — Eliminación de Puntos Ficticios de Diciembre 2026
 - **Motor de puntos (`PayAndPointsEngine.java`):** eliminados los puntos ficticios de prueba de diciembre de 2026 (`getPointsForDate` devuelve `0.0` hasta incorporar el calendario oficial de puntos con resolución legible).
 - **Entrega OTA + Telegram:** compilado `CalendarioDeTurno_Gijon_v0.4.10.apk`, publicado en GitHub Release `v0.4.10` y enviado al buzón de Telegram.
+
+
+## 📌 Pendiente de Confirmación para 2027 — Tarifas Nuevas y Regla de Medios Festivos en 3 Turnos (2026-12-13)
+- **Nuevas tarifas brutas comunicadas (pendiente de activar tras confirmar dudas):**
+  - Festivo completo: **`51,19 €`** *(antes 48,74 €)*
+  - Medio festivo: **`25,59 €`** *(antes 24,37 €)*
+  - Plus de Tarde: **`16,63 €`** *(antes 15,84 €)*
+  - Plus de Noche: **`33,27 €`** *(antes 31,68 €)*
+- **Regla de Festivo vs Medio Festivo (horarios de entrada: 07:00, 15:00 y 23:00):**
+  - **2 turnos (Mañana / Tarde):** Sábados, Domingos y Festivos → siempre **Festivo completo (`51,19 €`)** (sin medios festivos).
+  - **3 turnos (con Noche a las 23:00):**
+    - Mañana / Tarde en Sábado, Domingo o Festivo → **Festivo completo (`51,19 €`)**.
+    - Noche de Sábado (entra sábado 23h → domingo 00h–07h) → **Festivo completo (`51,19 €`)** + Plus Noche (`33,27 €`).
+    - Noche de Domingo (entra domingo 23h → lunes laborable 00h–07h) → **Medio festivo (`25,59 €`)** + Plus Noche (`33,27 €`).
+    - Noche de Festivo (entra festivo 23h → día siguiente laborable 00h–07h) → **Medio festivo (`25,59 €`)** + Plus Noche (`33,27 €`).
+- **Pendiente de confirmar por Lendo con compañeros:**
+  1. Cómo computan **Noche de Viernes** (entra viernes 23h → sábado 00h–07h) y **vísperas de festivo de noche** (festivo completo, medio festivo o normal).
+  2. Cuadro oficial definitivo de **puntos** (con resolución legible) para 2027.
