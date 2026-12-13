@@ -133,10 +133,6 @@ public final class PayAndPointsEngine {
             Map<String, ShiftType> overrides
     ) {
         PaySummary p = new PaySummary();
-        if (rates.year < 2027) {
-            p.holidaysAmount = (stats.workedHolidaysOrSundays * rates.holidayRate)
-                    + (stats.workedSaturdays * rates.saturdayRate);
-        }
         p.shiftsAmount = (stats.afternoons * rates.afternoonRate)
                 + (stats.nights * rates.nightRate);
 
@@ -155,6 +151,23 @@ public final class PayAndPointsEngine {
                     }
                 } else if (isFestiveDay2027(d)) {
                     p.holidaysAmount += rates.holidayRate;
+                }
+            } else {
+                LocalDate next = d.plusDays(1);
+                boolean curSunOrHol = d.getDayOfWeek() == DayOfWeek.SUNDAY || GijonHolidaysEngine.isHoliday(d);
+                boolean nextSunOrHol = next.getDayOfWeek() == DayOfWeek.SUNDAY || GijonHolidaysEngine.isHoliday(next);
+                if (shift == ShiftType.N) {
+                    if (nextSunOrHol) {
+                        p.holidaysAmount += rates.holidayRate;
+                    } else if (next.getDayOfWeek() == DayOfWeek.SATURDAY || curSunOrHol) {
+                        p.holidaysAmount += rates.halfHolidayRate;
+                    }
+                } else {
+                    if (curSunOrHol) {
+                        p.holidaysAmount += rates.holidayRate;
+                    } else if (d.getDayOfWeek() == DayOfWeek.SATURDAY) {
+                        p.holidaysAmount += rates.saturdayRate;
+                    }
                 }
             }
 

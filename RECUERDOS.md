@@ -355,3 +355,12 @@
   - La tarjeta superior (`Sábados | Domingos | Festivos`) cuenta días naturales trabajados; por tanto, si el mando revisa cuentas a mano en 3 turnos, el importe exacto de referencia es el de `Pluses Brutos Estimados`.
   - **Mejora visual opcional (en espera de feedback del mando):** mostrar `· ½ Festivo (25,59 €)` en el detalle del día seleccionado y una línea propia `Medios festivos (N)` en el desglose económico cuando haya al menos 1 medio festivo en el mes.
 - **Pendiente:** incorporar el cuadro oficial definitivo de **puntos** de 2027 (con resolución legible) y los importes oficiales de **Refuerzos** cuando se confirmen.
+
+
+## Hito v0.4.11 (build 58 · 2026-12-13) — Tarifas Oficiales 2027 y Regla Exacta de Noches / Medios Festivos (2026 y 2027+)
+- **Motor económico (`PayAndPointsEngine.java`):**
+  - Tarifas 2027 confirmadas: Festivo completo `51,19 €`, Medio festivo `25,59 €`, Tarde `16,63 €`, Noche `33,27 €`.
+  - Regla exacta de noches (23:00–07:00) aplicada tanto a **2026** como a **2027+**:
+    - En **2027+**: viernes noche, sábado noche y víspera de festivo noche = festivo completo (`51,19 €`); domingo noche y festivo noche (si el día siguiente es laborable) = medio festivo (`25,59 €`).
+    - En **2026**: viernes noche = medio festivo (`24,37 €`), sábado noche / víspera festivo = festivo completo (`48,74 €`), domingo/festivo noche = medio festivo (`24,37 €`).
+- **Entrega OTA + Telegram:** compilado `CalendarioDeTurno_Gijon_v0.4.11.apk`, publicado en GitHub Release `v0.4.11` y enviado al buzón de Telegram.
