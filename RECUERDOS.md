@@ -328,3 +328,8 @@
   - `GijonHolidaysEngine.java`: festivos fijos nacionales, Asturias y Gijón + traslados de domingo a lunes + Pascua (Jueves Santo, Viernes Santo, Martes de Carnaval / Antroxu).
   - `ShiftCalendarEngine.java`: 10 grupos completos (`2 Turnos AN/BN/AP/BP` ciclo 24 días y `3 Turnos AN/BN/CN/AP/BP/CP` ciclo 36 días) con contadores mensuales y anuales (Mañanas, Tardes, Noches, Sábados trabajados, Festivos/Domingos trabajados).
 - **Interfaz inicial (`MainActivity`):** Acabado oscuro *Liquid Glass*, selector de grupo guardado en `SharedPreferences`, navegación mensual + botón «Hoy», cuadrícula mensual con colores diferenciados por turno y festivos marcados, y tarjetas de resumen mensual y anual.
+
+
+## Hito v0.4.10 (build 57 · 2026-12-13) — Eliminación de Puntos Ficticios de Diciembre 2026
+- **Motor de puntos (`PayAndPointsEngine.java`):** eliminados los puntos ficticios de prueba de diciembre de 2026 (`getPointsForDate` devuelve `0.0` hasta incorporar el calendario oficial de puntos con resolución legible).
+- **Entrega OTA + Telegram:** compilado `CalendarioDeTurno_Gijon_v0.4.10.apk`, publicado en GitHub Release `v0.4.10` y enviado al buzón de Telegram.

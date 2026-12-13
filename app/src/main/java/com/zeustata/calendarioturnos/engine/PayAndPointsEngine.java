@@ -77,24 +77,9 @@ public final class PayAndPointsEngine {
     }
 
     /**
-     * Puntos ficticios para Diciembre 2026:
-     * - 24, 25 y 31 dic: 2 puntos (30 €)
-     * - Domingos y festivos de dic: 1.5 puntos (22,50 €)
-     * - Sábados de dic: 1 punto (15 €)
+     * Puntos por fecha (pendiente de cargar el calendario oficial de puntos).
      */
     public static double getPointsForDate(LocalDate date) {
-        if (date.getYear() == 2026 && date.getMonthValue() == 12) {
-            int day = date.getDayOfMonth();
-            if (day == 24 || day == 25 || day == 31) {
-                return 2.0;
-            }
-            if (date.getDayOfWeek() == DayOfWeek.SUNDAY || GijonHolidaysEngine.isHoliday(date)) {
-                return 1.5;
-            }
-            if (date.getDayOfWeek() == DayOfWeek.SATURDAY) {
-                return 1.0;
-            }
-        }
         return 0.0;
     }
 
