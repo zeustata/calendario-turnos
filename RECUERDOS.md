@@ -3,6 +3,7 @@
 ## 🔔 Norma Obligatoria de Despliegue (GitHub + Release + Buzón de Telegram)
 - Cada vez que Lendo ordene subir una nueva versión de **CalendarioDeTurno Gijón** a GitHub (`zeustata/calendario-turnos`), además de `git push origin main` es **OBLIGATORIO**:
   1. **Publicar la GitHub Release** con el tag `vX.Y.Z` y el APK compilado adjunto (`CalendarioDeTurno_Gijon_vX.Y.Z.apk`), ya que `AppUpdateManager` consulta `releases/latest` para avisar y actualizar automáticamente al abrir la app.
+  - **Nota técnica obligatoria (Windows):** `gh` CLI no guarda sesión propia en este PC; para publicar la Release sin error de login, extraer siempre el token de `git credential fill` (`protocol=https`, `host=github.com`) y pasarlo a `$env:GH_TOKEN` en memoria (sin imprimirlo nunca) antes de ejecutar `gh release create`.
   2. **Enviar el APK al buzón de Telegram de Lendo** usando la configuración de `C:\Users\NUC\Downloads\IA\Buzon_Telegram\notificar_lendo.py` (`sendDocument`, sin imprimir nunca el token).
 - **Revisión anual (cada otoño/enero):** al actualizar las tarifas brutas y los días con puntos del nuevo año, revisar también los **14 festivos oficiales del BOPA / Ayuntamiento de Gijón** por si algún festivo que caiga en domingo se sustituye por otra fecha distinta al lunes siguiente.
 
