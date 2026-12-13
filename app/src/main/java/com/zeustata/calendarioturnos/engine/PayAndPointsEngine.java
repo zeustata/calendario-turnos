@@ -73,6 +73,16 @@ public final class PayAndPointsEngine {
         public double totalPossiblePoints;
         public double pointsAmount;
         public double totalGross;
+        public double effectiveSaturdays;
+        public double effectiveSundays;
+        public double effectiveHolidays;
+    }
+
+    public static String formatCount(double val) {
+        if (Math.abs(val - Math.rint(val)) < 0.001) {
+            return String.valueOf((int) Math.rint(val));
+        }
+        return String.format(new Locale("es", "ES"), "%.1f", val);
     }
 
     /**
@@ -142,15 +152,19 @@ public final class PayAndPointsEngine {
 
             if (rates.year >= 2027) {
                 if (shift == ShiftType.N) {
+                    LocalDate next = d.plusDays(1);
                     boolean curFestive = isFestiveDay2027(d);
-                    boolean nextFestive = isFestiveDay2027(d.plusDays(1));
+                    boolean nextFestive = isFestiveDay2027(next);
                     if (nextFestive) {
                         p.holidaysAmount += rates.holidayRate;
+                        addEffectiveBucket(p, next, 1.0);
                     } else if (curFestive) {
                         p.holidaysAmount += rates.halfHolidayRate;
+                        addEffectiveBucket(p, d, 0.5);
                     }
                 } else if (isFestiveDay2027(d)) {
                     p.holidaysAmount += rates.holidayRate;
+                    addEffectiveBucket(p, d, 1.0);
                 }
             } else {
                 LocalDate next = d.plusDays(1);
@@ -159,14 +173,21 @@ public final class PayAndPointsEngine {
                 if (shift == ShiftType.N) {
                     if (nextSunOrHol) {
                         p.holidaysAmount += rates.holidayRate;
-                    } else if (next.getDayOfWeek() == DayOfWeek.SATURDAY || curSunOrHol) {
+                        addEffectiveBucket(p, next, 1.0);
+                    } else if (next.getDayOfWeek() == DayOfWeek.SATURDAY) {
                         p.holidaysAmount += rates.halfHolidayRate;
+                        p.effectiveSaturdays += 1.0;
+                    } else if (curSunOrHol) {
+                        p.holidaysAmount += rates.halfHolidayRate;
+                        addEffectiveBucket(p, d, 0.5);
                     }
                 } else {
                     if (curSunOrHol) {
                         p.holidaysAmount += rates.holidayRate;
+                        addEffectiveBucket(p, d, 1.0);
                     } else if (d.getDayOfWeek() == DayOfWeek.SATURDAY) {
                         p.holidaysAmount += rates.saturdayRate;
+                        p.effectiveSaturdays += 1.0;
                     }
                 }
             }
@@ -182,5 +203,15 @@ public final class PayAndPointsEngine {
         p.pointsAmount = p.activePoints * rates.pointRate;
         p.totalGross = p.holidaysAmount + p.shiftsAmount + p.pointsAmount;
         return p;
+    }
+
+    private static void addEffectiveBucket(PaySummary p, LocalDate targetDate, double weight) {
+        if (GijonHolidaysEngine.isHoliday(targetDate)) {
+            p.effectiveHolidays += weight;
+        } else if (targetDate.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            p.effectiveSundays += weight;
+        } else if (targetDate.getDayOfWeek() == DayOfWeek.SATURDAY) {
+            p.effectiveSaturdays += weight;
+        }
     }
 }

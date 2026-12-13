@@ -1473,7 +1473,7 @@ public class MainActivity extends AppCompatActivity {
         llKpiRow2.setVisibility(View.VISIBLE);
 
         llKpiRow1.addView(buildMultiColorShiftsTile(s.mornings, s.afternoons, s.nights, s.offDays, currentGroup.isThreeShifts));
-        llKpiRow2.addView(buildTriColorHolidayTile(s.workedSaturdays, s.workedSundays, s.workedHolidays, pay.activePoints));
+        llKpiRow2.addView(buildTriColorHolidayTile(pay.effectiveSaturdays, pay.effectiveSundays, pay.effectiveHolidays, pay.activePoints));
 
         tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(pay.totalGross));
 
@@ -1565,12 +1565,12 @@ public class MainActivity extends AppCompatActivity {
         );
     }
 
-    private View buildTriColorHolidayTile(int saturdays, int sundays, int holidays, double activePoints) {
+    private View buildTriColorHolidayTile(double saturdays, double sundays, double holidays, double activePoints) {
         return buildSegmentedKpiRow(
                 new String[]{
-                        String.valueOf(saturdays),
-                        String.valueOf(sundays),
-                        String.valueOf(holidays),
+                        PayAndPointsEngine.formatCount(saturdays),
+                        PayAndPointsEngine.formatCount(sundays),
+                        PayAndPointsEngine.formatCount(holidays),
                         PayAndPointsEngine.formatPoints(activePoints)
                 },
                 new String[]{"Sábados", "Domingos", "Festivos", "Puntos"},

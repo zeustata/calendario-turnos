@@ -364,3 +364,8 @@
     - En **2027+**: viernes noche, sábado noche y víspera de festivo noche = festivo completo (`51,19 €`); domingo noche y festivo noche (si el día siguiente es laborable) = medio festivo (`25,59 €`).
     - En **2026**: viernes noche = medio festivo (`24,37 €`), sábado noche / víspera festivo = festivo completo (`48,74 €`), domingo/festivo noche = medio festivo (`24,37 €`).
 - **Entrega OTA + Telegram:** compilado `CalendarioDeTurno_Gijon_v0.4.11.apk`, publicado en GitHub Release `v0.4.11` y enviado al buzón de Telegram.
+
+
+## Hito v0.4.13 (build 60 · 2026-12-13) — Contadores Decimales de Medios Festivos (ej. 3,5 Domingos) en Tarjeta KPI
+- **Desglose real en `PayAndPointsEngine.java` + `MainActivity.java`:** añadidos `effectiveSaturdays`, `effectiveSundays` y `effectiveHolidays` (y `formatCount`) para que la tarjeta KPI muestre exactamente los medios festivos de 3 turnos (ej. `3,5` domingos en enero, `2,5` en febrero, más viernes noche como sábado).
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.13` y enviado `CalendarioDeTurno_Gijon_v0.4.13.apk` a Telegram.
