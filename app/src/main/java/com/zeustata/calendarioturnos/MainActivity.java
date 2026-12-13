@@ -867,23 +867,26 @@ public class MainActivity extends AppCompatActivity {
         TextView tvBody = sheet.findViewById(R.id.tv_rates_body);
         TextView tvNote = sheet.findViewById(R.id.tv_rates_note);
 
-        boolean isDecTrial = (currentMonth.getYear() == 2026 && currentMonth.getMonthValue() == 12);
-        tvTitle.setText(isDecTrial ? "Productividades brutas · Prueba Dic. 2026" : "Productividades brutas · " + r.year);
+        tvTitle.setText("Productividades brutas · " + r.year);
         String satLabel = r.saturdayRate >= r.holidayRate ? "festivo completo" : "medio festivo";
-        String body = "• Festivo / Domingo: " + PayAndPointsEngine.formatEuros(r.holidayRate) + "\n"
-                + "• Sábado (" + satLabel + "): " + PayAndPointsEngine.formatEuros(r.saturdayRate) + "\n"
-                + "• Plus de Tarde: " + PayAndPointsEngine.formatEuros(r.afternoonRate) + "\n"
-                + "• Plus de Noche: " + PayAndPointsEngine.formatEuros(r.nightRate) + "\n"
-                + "• Productividad puntos: " + PayAndPointsEngine.formatEuros(r.pointRate) + " / punto\n\n"
-                + "Refuerzos (Próximamente):\n"
-                + "• Normales: Próximamente\n"
-                + "• Festivos: Próximamente\n"
-                + "• Especial trascendencia: Próximamente\n"
-                + "• Prolongación: Próximamente";
-        tvBody.setText(body);
+        StringBuilder body = new StringBuilder();
+        body.append("• Festivo / Domingo: ").append(PayAndPointsEngine.formatEuros(r.holidayRate)).append("\n");
+        body.append("• Sábado (").append(satLabel).append("): ").append(PayAndPointsEngine.formatEuros(r.saturdayRate)).append("\n");
+        if (r.year >= 2027) {
+            body.append("• Medio festivo (noches 1 h festiva): ").append(PayAndPointsEngine.formatEuros(r.halfHolidayRate)).append("\n");
+        }
+        body.append("• Plus de Tarde: ").append(PayAndPointsEngine.formatEuros(r.afternoonRate)).append("\n");
+        body.append("• Plus de Noche: ").append(PayAndPointsEngine.formatEuros(r.nightRate)).append("\n");
+        body.append("• Productividad puntos: ").append(PayAndPointsEngine.formatEuros(r.pointRate)).append(" / punto\n\n");
+        body.append("Refuerzos (Próximamente):\n");
+        body.append("• Normales: Próximamente\n");
+        body.append("• Festivos: Próximamente\n");
+        body.append("• Especial trascendencia: Próximamente\n");
+        body.append("• Prolongación: Próximamente");
+        tvBody.setText(body.toString());
 
-        if (r.provisional) {
-            tvNote.setText("Nota: Desde el 01/01/2027 los sábados cuentan como festivo completo. Importes provisionales (base 2026) a la espera de la subida oficial de 2027 y el calendario definitivo de puntos.");
+        if (r.year >= 2027) {
+            tvNote.setText("Nota: Desde el 01/01/2027 sábados, domingos y festivos cuentan como festivo completo. En 3 turnos, las noches con solo 1 hora festiva (23h–00h) computan como medio festivo. Pendiente el calendario oficial de puntos.");
         } else {
             tvNote.setText("Nota: Por sentencia judicial, desmarcar un día con puntos solo resta el importe de puntos; festivos, sábados, domingos, tardes y noches se mantienen íntegros.");
         }

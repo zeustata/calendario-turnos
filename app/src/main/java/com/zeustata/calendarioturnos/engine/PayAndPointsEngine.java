@@ -25,16 +25,18 @@ public final class PayAndPointsEngine {
     public static final class YearRates {
         public final int year;
         public final double holidayRate;
+        public final double halfHolidayRate;
         public final double saturdayRate;
         public final double afternoonRate;
         public final double nightRate;
         public final double pointRate;
         public final boolean provisional;
 
-        public YearRates(int year, double holidayRate, double saturdayRate,
+        public YearRates(int year, double holidayRate, double halfHolidayRate, double saturdayRate,
                          double afternoonRate, double nightRate, double pointRate, boolean provisional) {
             this.year = year;
             this.holidayRate = holidayRate;
+            this.halfHolidayRate = halfHolidayRate;
             this.saturdayRate = saturdayRate;
             this.afternoonRate = afternoonRate;
             this.nightRate = nightRate;
@@ -45,26 +47,23 @@ public final class PayAndPointsEngine {
 
     /**
      * Tabla centralizada de tarifas por año.
-     * Cuando se publiquen las tarifas oficiales de 2027, solo hay que actualizar el bloque >= 2027.
+     * Desde 01/01/2027: nuevas tarifas brutas, sábados como festivo completo y
+     * regla de medio festivo en noches con solo 1 hora festiva (23:00-00:00).
      */
     public static YearRates getRatesForYear(int year) {
         if (year >= 2027) {
-            // Desde 01/01/2027 los sábados pasan a festivo completo.
-            // Importes provisionales (base 2026) a la espera de la subida oficial de 2027.
-            return new YearRates(year, 48.74, 48.74, 15.84, 31.68, RATE_PER_POINT, true);
+            return new YearRates(year, 51.19, 25.59, 51.19, 16.63, 33.27, RATE_PER_POINT, false);
         }
-        return new YearRates(year, 48.74, 24.37, 15.84, 31.68, RATE_PER_POINT, false);
+        return new YearRates(year, 48.74, 24.37, 24.37, 15.84, 31.68, RATE_PER_POINT, false);
     }
 
-    /**
-     * Tarifas aplicadas al mes concreto: en la prueba de Diciembre 2026 (y desde 2027)
-     * el sábado ya se muestra y calcula como festivo completo provisional.
-     */
     public static YearRates getRatesForMonth(int year, int month) {
-        if (year >= 2027 || (year == 2026 && month == 12)) {
-            return new YearRates(year, 48.74, 48.74, 15.84, 31.68, RATE_PER_POINT, true);
-        }
         return getRatesForYear(year);
+    }
+
+    private static boolean isFestiveDay2027(LocalDate date) {
+        DayOfWeek dow = date.getDayOfWeek();
+        return dow == DayOfWeek.SATURDAY || dow == DayOfWeek.SUNDAY || GijonHolidaysEngine.isHoliday(date);
     }
 
     public static class PaySummary {
@@ -134,14 +133,31 @@ public final class PayAndPointsEngine {
             Map<String, ShiftType> overrides
     ) {
         PaySummary p = new PaySummary();
-        p.holidaysAmount = (stats.workedHolidaysOrSundays * rates.holidayRate)
-                + (stats.workedSaturdays * rates.saturdayRate);
+        if (rates.year < 2027) {
+            p.holidaysAmount = (stats.workedHolidaysOrSundays * rates.holidayRate)
+                    + (stats.workedSaturdays * rates.saturdayRate);
+        }
         p.shiftsAmount = (stats.afternoons * rates.afternoonRate)
                 + (stats.nights * rates.nightRate);
 
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
             ShiftType shift = ShiftCalendarEngine.getEffectiveShift(d, group, overrides);
             if (!shift.isWorkDay()) continue;
+
+            if (rates.year >= 2027) {
+                if (shift == ShiftType.N) {
+                    boolean curFestive = isFestiveDay2027(d);
+                    boolean nextFestive = isFestiveDay2027(d.plusDays(1));
+                    if (nextFestive) {
+                        p.holidaysAmount += rates.holidayRate;
+                    } else if (curFestive) {
+                        p.holidaysAmount += rates.halfHolidayRate;
+                    }
+                } else if (isFestiveDay2027(d)) {
+                    p.holidaysAmount += rates.holidayRate;
+                }
+            }
+
             double pts = getPointsForDate(d);
             if (pts > 0) {
                 p.totalPossiblePoints += pts;
