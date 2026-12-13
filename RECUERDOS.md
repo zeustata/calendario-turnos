@@ -349,5 +349,9 @@
   - Si solo el día de entrada (`23:00–00:00`, 1 hora) es Sábado, Domingo o Festivo y el día siguiente es laborable (ej. Noche de Domingo → Lunes laborable, o Noche de Festivo → laborable) → **Medio festivo (`25,59 €`)** + Plus Noche (`33,27 €`).
   - En **2 turnos (Mañana / Tarde)**, Sábados, Domingos y Festivos computan siempre como **Festivo completo (`51,19 €`)**.
 - **Panel de Productividades aplicadas (`MainActivity.java`):** actualizado para mostrar las tarifas reales de 2027, la línea de *Medio festivo (noches 1 h festiva)* y la nota explicativa correspondiente.
-- **Entrega OTA + Telegram:** compilado `CalendarioDeTurno_Gijon_v0.4.11.apk`, publicado en GitHub Release `v0.4.11` y enviado al buzón de Telegram.
-- **Pendiente:** incorporar el cuadro oficial definitivo de **puntos** de 2027 cuando se disponga con resolución legible.
+- **Entrega OTA + Telegram:** compilado `CalendarioDeTurno_Gijon_v0.4.11.apk`, publicado en GitHub Release `v0.4.11` y enviado al buzón de Telegram (versión enviada al mando para revisión).
+- **Nota técnica sobre contadores vs importe en 3 turnos (2027):**
+  - El bloque económico (`Pluses Brutos Estimados`) calcula al céntimo la regla de horas de noches partidas (viernes noche / víspera = `+51,19 €`; domingo noche / festivo → laborable = `+25,59 €`; incluso 31 dic noche → 1 ene = `+51,19 €`).
+  - La tarjeta superior (`Sábados | Domingos | Festivos`) cuenta días naturales trabajados; por tanto, si el mando revisa cuentas a mano en 3 turnos, el importe exacto de referencia es el de `Pluses Brutos Estimados`.
+  - **Mejora visual opcional (en espera de feedback del mando):** mostrar `· ½ Festivo (25,59 €)` en el detalle del día seleccionado y una línea propia `Medios festivos (N)` en el desglose económico cuando haya al menos 1 medio festivo en el mes.
+- **Pendiente:** incorporar el cuadro oficial definitivo de **puntos** de 2027 (con resolución legible) y los importes oficiales de **Refuerzos** cuando se confirmen.
