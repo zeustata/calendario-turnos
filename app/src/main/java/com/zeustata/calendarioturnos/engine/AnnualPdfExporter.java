@@ -2,6 +2,8 @@ package com.zeustata.calendarioturnos.engine;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -15,6 +17,8 @@ import android.net.Uri;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
+
+import com.zeustata.calendarioturnos.R;
 
 import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftGroup;
 import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftStats;
@@ -86,8 +90,8 @@ public final class AnnualPdfExporter {
             c.drawRect(sx, dameroY + 7f, sx + sq, dameroY + 14f, p);
         }
 
-        // Escudo policial vectorial (izquierda)
-        drawPoliceShield(c, hx0 + 54f, hy0 + 62f, 36f);
+        // Escudo oficial Policía Local de Gijón (recortado en medallón circular dorado)
+        drawPoliceShield(ctx, c, hx0 + 58f, hy0 + 60f, 44f);
 
         // Títulos institucionales
         p.setTextAlign(Paint.Align.LEFT);
@@ -241,12 +245,12 @@ public final class AnnualPdfExporter {
                 p.setTextAlign(Paint.Align.CENTER);
                 if (isPatron) {
                     p.setColor(Color.parseColor("#713F12"));
-                } else if (isHol && shift != ShiftType.L) {
-                    p.setColor(Color.parseColor("#FEF08A"));
-                } else if (isSun && shift == ShiftType.L) {
-                    p.setColor(Color.parseColor("#DC2626"));
-                } else if (isSat && shift == ShiftType.L) {
-                    p.setColor(Color.parseColor("#EA580C"));
+                } else if (isHol || isDouble) {
+                    p.setColor(shift == ShiftType.L ? Color.parseColor("#B45309") : Color.parseColor("#FDE047"));
+                } else if (isSun) {
+                    p.setColor(shift == ShiftType.L ? Color.parseColor("#DC2626") : Color.parseColor("#FF5252"));
+                } else if (isSat) {
+                    p.setColor(shift == ShiftType.L ? Color.parseColor("#EA580C") : Color.parseColor("#FF9100"));
                 } else {
                     p.setColor(txtColor);
                 }
@@ -324,40 +328,23 @@ public final class AnnualPdfExporter {
         }
     }
 
-    private static void drawPoliceShield(Canvas c, float cx, float cy, float r) {
-        Path shield = new Path();
-        shield.moveTo(cx, cy - r);
-        shield.lineTo(cx + r * 0.82f, cy - r * 0.68f);
-        shield.lineTo(cx + r * 0.72f, cy + r * 0.22f);
-        shield.quadTo(cx + r * 0.45f, cy + r * 0.78f, cx, cy + r);
-        shield.quadTo(cx - r * 0.45f, cy + r * 0.78f, cx - r * 0.72f, cy + r * 0.22f);
-        shield.lineTo(cx - r * 0.82f, cy - r * 0.68f);
-        shield.close();
+    private static void drawPoliceShield(Context ctx, Canvas c, float cx, float cy, float r) {
+        Bitmap bmp = BitmapFactory.decodeResource(ctx.getResources(), R.drawable.escudo_policia_gijon);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        if (bmp != null) {
+            c.save();
+            Path clip = new Path();
+            clip.addCircle(cx, cy, r, Path.Direction.CW);
+            c.clipPath(clip);
+            c.drawBitmap(bmp, null, new RectF(cx - r, cy - r, cx + r, cy + r), p);
+            c.restore();
+            bmp.recycle();
 
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(Color.parseColor("#0284C7"));
-        c.drawPath(shield, p);
-
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(3.5f);
-        p.setColor(Color.parseColor("#FACC15"));
-        c.drawPath(shield, p);
-
-        // Estrella policial dorada de 8 puntas en el centro
-        Path star = new Path();
-        float ro = r * 0.48f, ri = r * 0.21f;
-        for (int i = 0; i < 16; i++) {
-            double ang = Math.toRadians(i * 22.5 - 90.0);
-            float rad = (i % 2 == 0) ? ro : ri;
-            float sx = cx + (float) (Math.cos(ang) * rad);
-            float sy = cy + (float) (Math.sin(ang) * rad);
-            if (i == 0) star.moveTo(sx, sy);
-            else star.lineTo(sx, sy);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(3f);
+            p.setColor(Color.parseColor("#FACC15"));
+            c.drawCircle(cx, cy, r, p);
         }
-        star.close();
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(Color.parseColor("#FACC15"));
-        c.drawPath(star, p);
     }
 
     private static void drawLegendSwatch(Canvas c, float x, float y, String hex, String text) {

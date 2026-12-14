@@ -439,3 +439,9 @@
   - **Columnas de Sábado y Domingo sombreadas suavemente** dentro de cada mes + sombras sutiles en tarjetas y marco exterior A4.
   - Pie con totales anuales, **festivos clave de Gijón del año** (Antroxu, San Pedro, Día de Asturias, Patrón 29-S y Dobles) y leyenda visual con cuadritos de color.
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.1` y enviado `CalendarioDeTurno_Gijon_v0.5.1.apk` a Telegram.
+
+
+## Hito v0.5.2 (build 71 · 2026-12-14) — Escudo Real Policía Local de Gijón y Colores Exactos en Festivos/Sábados/Domingos del PDF
+- **Escudo oficial (`res/drawable/escudo_policia_gijon.png`, `AnnualPdfExporter.java`):** incrustada la placa oficial real de la Policía Local de Gijón (Don Pelayo y corona) en medallón dorado en la cabecera del PDF.
+- **Colores exactos de números en PDF:** festivos (dorado), domingos (rojo) y sábados (naranja) muestran siempre su color correcto tanto en días trabajados (`M/T/N`) como en descansos (`D`).
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.2` y enviado `CalendarioDeTurno_Gijon_v0.5.2.apk` a Telegram.
