@@ -445,3 +445,8 @@
 - **Escudo oficial (`res/drawable/escudo_policia_gijon.png`, `AnnualPdfExporter.java`):** incrustada la placa oficial real de la Policía Local de Gijón (Don Pelayo y corona) en medallón dorado en la cabecera del PDF.
 - **Colores exactos de números en PDF:** festivos (dorado), domingos (rojo) y sábados (naranja) muestran siempre su color correcto tanto en días trabajados (`M/T/N`) como en descansos (`D`).
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.2` y enviado `CalendarioDeTurno_Gijon_v0.5.2.apk` a Telegram.
+
+
+## Hito v0.5.3 (build 72 · 2026-12-14) — Icono Oficial con Escudo de la Policía Local de Gijón (Uso Interno OTA)
+- **Icono adaptativo (`ic_launcher.xml`, `ic_launcher_round.xml`, `ic_launcher_escudo_fg.png`):** sustituido el icono del lanzador por el escudo oficial de la Policía Local de Gijón (Don Pelayo y corona) sobre azul policial `#1A5296` dentro de la zona segura adaptativa (`352px` en `512px`). *(Uso interno OTA; si algún día se publica en Play Store se sustituirá).*
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.3` y enviado `CalendarioDeTurno_Gijon_v0.5.3.apk` a Telegram.
