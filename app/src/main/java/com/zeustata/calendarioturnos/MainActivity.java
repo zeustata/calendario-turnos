@@ -1545,24 +1545,25 @@ public class MainActivity extends AppCompatActivity {
             addPayBarSegment(llPayBar, (float) (barPointsAmt / total), "#FDE047");
         }
 
-        boolean isPre2027 = currentMonth.getYear() < 2027;
+        boolean isDimmedHistoric = currentMonth.getYear() < 2026
+                || (currentMonth.getYear() == 2026 && currentMonth.getMonthValue() < 12);
         if (llPayRows != null && llPayRows.getParent() instanceof View) {
-            ((View) llPayRows.getParent()).setAlpha(isPre2027 ? 0.45f : 1.0f);
+            ((View) llPayRows.getParent()).setAlpha(isDimmedHistoric ? 0.45f : 1.0f);
         }
 
         if (llPayRows != null) {
             llPayRows.removeAllViews();
             addPayRow(llPayRows, "#FB923C", "Festivos, Dom. y Sáb.", PayAndPointsEngine.formatEuros(pay.holidaysAmount), "#F1F5F9");
             addPayRow(llPayRows, "#4ADE80", "Tardes y Noches", PayAndPointsEngine.formatEuros(pay.shiftsAmount), "#F1F5F9");
-            if (!isPre2027) {
+            if (currentMonth.getYear() >= 2027) {
                 if (pay.isLinearPayoutMonth) {
                     addPayRow(llPayRows, "#38BDF8", "Productividad Lineal", PayAndPointsEngine.formatEuros(pay.linearPayoutAmount), "#38BDF8");
                 }
                 if (pay.isPayoutMonth) {
                     addPayRow(llPayRows, "#FDE047", "Productividad Variable", PayAndPointsEngine.formatEuros(pay.payoutAmount), "#FDE047");
                 }
-            } else {
-                addPayRow(llPayRows, "#94A3B8", "⚠️ Cálculo oficial activo desde 01/01/2027", "", "#94A3B8");
+            } else if (isDimmedHistoric) {
+                addPayRow(llPayRows, "#94A3B8", "ℹ️ Estimación orientativa · Histórico anterior", "", "#94A3B8");
             }
         }
     }

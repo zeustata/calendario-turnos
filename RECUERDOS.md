@@ -414,3 +414,8 @@
 ## Hito v0.4.19 (build 66 · 2026-12-14) — Fix Clic Exacto en Pastilla «Productividades aplicadas · Ver ▾»
 - **Fix XML + Listener (`activity_main.xml`, `MainActivity.java`):** asignado `android:id="@+id/btn_pay_rates_dropdown"` a la pastilla real «Productividades aplicadas · Ver ▾» (en lugar del `tv_pay_breakdown` oculto) para que solo esa pastilla abra el diálogo de tarifas.
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.19` y enviado `CalendarioDeTurno_Gijon_v0.4.19.apk` a Telegram.
+
+
+## Hito v0.4.20 (build 67 · 2026-12-14) — Diciembre 2026 Nítido (Tarifas 2026) y Aviso Histórico Orientativo
+- **Visibilidad de tarjeta económica (`MainActivity.java`):** diciembre 2026 se muestra al 100 % nítido (con sus tarifas de 2026), y el difuminado (`alpha = 0.45f`) pasa a aplicarse únicamente de **noviembre 2026 hacia atrás** con el texto prudente **`ℹ️ Estimación orientativa · Histórico anterior`**.
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.20` y enviado `CalendarioDeTurno_Gijon_v0.4.20.apk` a Telegram.
