@@ -401,3 +401,11 @@
 ## Hito v0.4.17 (build 64 · 2026-12-14) — Zonas Táctiles Independientes («Festivos ⓘ» y «Puntos ⓘ»)
 - **Separación táctil por columna (`MainActivity.java`):** `buildSegmentedKpiRow` admite listeners independientes por columna: pulsar **`Festivos ⓘ`** abre el desglose de festivos día a día y pulsar **`Puntos ⓘ`** abre su propio BottomSheet (`showPointsBreakdownSheet`) ya preparado para el futuro calendario oficial de puntos.
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.17` y enviado `CalendarioDeTurno_Gijon_v0.4.17.apk` a Telegram.
+
+
+## Hito v0.4.18 (build 65 · 2026-12-14) — Productividad Lineal (766,75 €), Variable Trimestral, Difuminado Pre-2027 y Toque Exacto en «Productividades aplicadas»
+- **Productividad Lineal fija trimestral (`PayAndPointsEngine.java`, `MainActivity.java`):** `766,75 €` brutos en **Enero, Abril, Julio y Octubre desde el 01/01/2027** (incluido enero 2027).
+- **Productividad Variable trimestral (maquinaria lista):** en vigor desde el `01/01/2027`, con cobro en **Abril (T1), Julio (T2), Octubre (T3)** desde 2027 y **Enero (T4)** desde 2028 (sin cobro en enero 2027). Etiqueta limpia `Productividad Variable` y desglose trimestral en `Puntos ⓘ`.
+- **Blindaje visual pre-2027:** meses anteriores al `01/01/2027` muestran la tarjeta de pluses difuminada (`alpha = 0.45f`) con el aviso `⚠️ Cálculo oficial activo desde 01/01/2027`.
+- **Toque limpio en `tvPayBreakdown`:** el diálogo de *Productividades aplicadas* se abre ahora únicamente al pulsar en **«Productividades aplicadas · Ver»** y no en toda la tarjeta.
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.18` y enviado `CalendarioDeTurno_Gijon_v0.4.18.apk` a Telegram.

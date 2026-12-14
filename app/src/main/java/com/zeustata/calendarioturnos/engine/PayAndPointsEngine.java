@@ -22,6 +22,7 @@ import java.util.Set;
 public final class PayAndPointsEngine {
 
     public static final double RATE_PER_POINT = 15.00;
+    public static final double LINEAR_PRODUCTIVITY_2027 = 766.75;
 
     private PayAndPointsEngine() {}
 
@@ -80,6 +81,17 @@ public final class PayAndPointsEngine {
         public double effectiveSundays;
         public double effectiveHolidays;
         public final List<String> festiveBreakdown = new ArrayList<>();
+        // Productividad variable trimestral (desde 01/01/2027)
+        public int currentQuarter;             // 1..4
+        public double quarterAccumulatedPoints;
+        public double quarterAccumulatedAmount;
+        public boolean isPayoutMonth;          // Abr/Jul/Oct (>=2027) y Ene (>=2028)
+        public String payoutQuarterLabel;      // ej. "T1 2027 (Ene–Mar)"
+        public double payoutPoints;
+        public double payoutAmount;
+        // Productividad lineal fija trimestral (Ene, Abr, Jul, Oct desde 01/01/2027)
+        public boolean isLinearPayoutMonth;
+        public double linearPayoutAmount;
     }
 
     public static String formatCount(double val) {
@@ -120,7 +132,71 @@ public final class PayAndPointsEngine {
     ) {
         ShiftStats stats = ShiftCalendarEngine.computeMonthStats(year, month, group, overrides);
         YearMonth ym = YearMonth.of(year, month);
-        return buildSummary(getRatesForMonth(year, month), ym.atDay(1), ym.atEndOfMonth(), group, stats, uncheckedDates, overrides);
+        PaySummary p = buildSummary(getRatesForMonth(year, month), ym.atDay(1), ym.atEndOfMonth(), group, stats, uncheckedDates, overrides);
+
+        // Productividad variable trimestral (entra en vigor el 01/01/2027)
+        if (year >= 2027) {
+            int q = ((month - 1) / 3) + 1;
+            p.currentQuarter = q;
+            int qStartMonth = (q - 1) * 3 + 1;
+            int qEndMonth = qStartMonth + 2;
+            p.quarterAccumulatedPoints = sumActivePointsRange(
+                    LocalDate.of(year, qStartMonth, 1),
+                    YearMonth.of(year, qEndMonth).atEndOfMonth(),
+                    group, uncheckedDates, overrides);
+            p.quarterAccumulatedAmount = p.quarterAccumulatedPoints * RATE_PER_POINT;
+
+            // Meses de cobro: Abril (T1), Julio (T2), Octubre (T3) desde 2027; Enero (T4 año anterior) desde 2028
+            if (month == 4 || month == 7 || month == 10) {
+                int prevQ = (month == 4) ? 1 : (month == 7 ? 2 : 3);
+                int sM = (prevQ - 1) * 3 + 1;
+                p.isPayoutMonth = true;
+                p.payoutQuarterLabel = "T" + prevQ + " " + year;
+                p.payoutPoints = sumActivePointsRange(
+                        LocalDate.of(year, sM, 1),
+                        YearMonth.of(year, sM + 2).atEndOfMonth(),
+                        group, uncheckedDates, overrides);
+                p.payoutAmount = p.payoutPoints * RATE_PER_POINT;
+            } else if (month == 1 && year >= 2028) {
+                int prevYear = year - 1;
+                p.isPayoutMonth = true;
+                p.payoutQuarterLabel = "T4 " + prevYear;
+                p.payoutPoints = sumActivePointsRange(
+                        LocalDate.of(prevYear, 10, 1),
+                        LocalDate.of(prevYear, 12, 31),
+                        group, uncheckedDates, overrides);
+                p.payoutAmount = p.payoutPoints * RATE_PER_POINT;
+            }
+            // Productividad Lineal fija trimestral (766,75 €): Ene, Abr, Jul y Oct desde 01/01/2027 (incl. Ene 2027)
+            if (month == 1 || month == 4 || month == 7 || month == 10) {
+                p.isLinearPayoutMonth = true;
+                p.linearPayoutAmount = LINEAR_PRODUCTIVITY_2027;
+            }
+            // En el total mensual cobrado entran la Productividad Lineal y la Variable cuando corresponde cobrarlas
+            p.totalGross = p.holidaysAmount + p.shiftsAmount
+                    + (p.isLinearPayoutMonth ? p.linearPayoutAmount : 0.0)
+                    + (p.isPayoutMonth ? p.payoutAmount : 0.0);
+        }
+        return p;
+    }
+
+    private static double sumActivePointsRange(
+            LocalDate start,
+            LocalDate end,
+            ShiftGroup group,
+            Set<String> uncheckedDates,
+            Map<String, ShiftType> overrides
+    ) {
+        double sum = 0.0;
+        for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
+            ShiftType shift = ShiftCalendarEngine.getEffectiveShift(d, group, overrides);
+            if (!shift.isWorkDay()) continue;
+            double pts = getPointsForDate(d);
+            if (pts > 0 && (uncheckedDates == null || !uncheckedDates.contains(d.toString()))) {
+                sum += pts;
+            }
+        }
+        return sum;
     }
 
     public static PaySummary computeYearPay(int year, ShiftGroup group, Set<String> uncheckedDates) {

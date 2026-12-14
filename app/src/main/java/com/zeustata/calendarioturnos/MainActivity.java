@@ -216,7 +216,11 @@ public class MainActivity extends AppCompatActivity {
             payBg.setCornerRadius(14 * d);
             payBg.setStroke((int) (1 * d), Color.parseColor("#4D94A3B8"));
             llPaySummary.setBackground(payBg);
-            llPaySummary.setOnClickListener(v -> {
+        }
+        if (tvPayBreakdown != null) {
+            tvPayBreakdown.setClickable(true);
+            tvPayBreakdown.setFocusable(true);
+            tvPayBreakdown.setOnClickListener(v -> {
                 hapticTick(v);
                 showRatesBottomSheet();
             });
@@ -1533,17 +1537,33 @@ public class MainActivity extends AppCompatActivity {
             double total = Math.max(0.01, pay.totalGross);
             addPayBarSegment(llPayBar, (float) (pay.holidaysAmount / total), "#FB923C");
             addPayBarSegment(llPayBar, (float) (pay.shiftsAmount / total), "#4ADE80");
-            addPayBarSegment(llPayBar, (float) (pay.pointsAmount / total), "#FDE047");
+            if (currentMonth.getYear() >= 2027 && pay.isLinearPayoutMonth) {
+                addPayBarSegment(llPayBar, (float) (pay.linearPayoutAmount / total), "#38BDF8");
+            }
+            double barPointsAmt = (currentMonth.getYear() >= 2027)
+                    ? (pay.isPayoutMonth ? pay.payoutAmount : 0.0)
+                    : pay.pointsAmount;
+            addPayBarSegment(llPayBar, (float) (barPointsAmt / total), "#FDE047");
+        }
+
+        boolean isPre2027 = currentMonth.getYear() < 2027;
+        if (llPayRows != null && llPayRows.getParent() instanceof View) {
+            ((View) llPayRows.getParent()).setAlpha(isPre2027 ? 0.45f : 1.0f);
         }
 
         if (llPayRows != null) {
             llPayRows.removeAllViews();
             addPayRow(llPayRows, "#FB923C", "Festivos, Dom. y Sáb.", PayAndPointsEngine.formatEuros(pay.holidaysAmount), "#F1F5F9");
             addPayRow(llPayRows, "#4ADE80", "Tardes y Noches", PayAndPointsEngine.formatEuros(pay.shiftsAmount), "#F1F5F9");
-            if (pay.totalPossiblePoints > 0) {
-                String ptsLabel = "Puntos (" + PayAndPointsEngine.formatPoints(pay.activePoints)
-                        + "/" + PayAndPointsEngine.formatPoints(pay.totalPossiblePoints) + " · dic.)";
-                addPayRow(llPayRows, "#FDE047", ptsLabel, PayAndPointsEngine.formatEuros(pay.pointsAmount), "#FDE047");
+            if (!isPre2027) {
+                if (pay.isLinearPayoutMonth) {
+                    addPayRow(llPayRows, "#38BDF8", "Productividad Lineal", PayAndPointsEngine.formatEuros(pay.linearPayoutAmount), "#38BDF8");
+                }
+                if (pay.isPayoutMonth) {
+                    addPayRow(llPayRows, "#FDE047", "Productividad Variable", PayAndPointsEngine.formatEuros(pay.payoutAmount), "#FDE047");
+                }
+            } else {
+                addPayRow(llPayRows, "#94A3B8", "⚠️ Cálculo oficial activo desde 01/01/2027", "", "#94A3B8");
             }
         }
     }
@@ -1670,14 +1690,25 @@ public class MainActivity extends AppCompatActivity {
         tvTitle.setText("Desglose de Puntos · " + monthName);
 
         StringBuilder sb = new StringBuilder();
-        sb.append("• Puntos activos este mes: ").append(PayAndPointsEngine.formatPoints(pay.activePoints)).append("\n");
-        sb.append("• Valor por punto: ").append(PayAndPointsEngine.formatEuros(PayAndPointsEngine.RATE_PER_POINT)).append("\n");
-        sb.append("• Importe bruto puntos: ").append(PayAndPointsEngine.formatEuros(pay.pointsAmount)).append("\n\n");
+        sb.append("• Puntos generados este mes: ").append(PayAndPointsEngine.formatPoints(pay.activePoints))
+                .append("  (").append(PayAndPointsEngine.formatEuros(pay.pointsAmount)).append(")\n");
+        if (currentMonth.getYear() >= 2027) {
+            String[] qMonths = {"", "Ene–Mar · cobro en Abril", "Abr–Jun · cobro en Julio", "Jul–Sep · cobro en Octubre", "Oct–Dic · cobro en Enero"};
+            sb.append("• Acumulado T").append(pay.currentQuarter).append(" (").append(qMonths[pay.currentQuarter]).append("): ")
+                    .append(PayAndPointsEngine.formatPoints(pay.quarterAccumulatedPoints))
+                    .append("  (").append(PayAndPointsEngine.formatEuros(pay.quarterAccumulatedAmount)).append(")\n");
+            if (pay.isPayoutMonth) {
+                sb.append("• Cobro este mes (").append(pay.payoutQuarterLabel).append("): ")
+                        .append(PayAndPointsEngine.formatPoints(pay.payoutPoints))
+                        .append("  (").append(PayAndPointsEngine.formatEuros(pay.payoutAmount)).append(")\n");
+            }
+        }
+        sb.append("• Valor por punto: ").append(PayAndPointsEngine.formatEuros(PayAndPointsEngine.RATE_PER_POINT)).append("\n\n");
         if (pay.totalPossiblePoints <= 0) {
-            sb.append("Calendario oficial de puntos pendiente de carga.\nAquí aparecerá el listado día a día en cuanto se incorpore el cuadro definitivo.");
+            sb.append("Calendario oficial de puntos pendiente de carga.\nLa máquina trimestral ya está lista: en cuanto carguemos los puntos se calculará todo automáticamente.");
         }
         tvBody.setText(sb.toString());
-        tvNote.setText("Recuerda: el 29 de septiembre (Patrón) cuenta como festivo en variable, pero no puntúa en productividad.");
+        tvNote.setText("Productividad trimestral desde 01/01/2027 (cobro en Abr, Jul, Oct y Ene desde 2028). El 29-S (Patrón) no puntúa.");
 
         dialog.setContentView(sheet);
         if (dialog.getWindow() != null) {
