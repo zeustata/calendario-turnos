@@ -450,3 +450,8 @@
 ## Hito v0.5.3 (build 72 · 2026-12-14) — Icono Oficial con Escudo de la Policía Local de Gijón (Uso Interno OTA)
 - **Icono adaptativo (`ic_launcher.xml`, `ic_launcher_round.xml`, `ic_launcher_escudo_fg.png`):** sustituido el icono del lanzador por el escudo oficial de la Policía Local de Gijón (Don Pelayo y corona) sobre azul policial `#1A5296` dentro de la zona segura adaptativa (`352px` en `512px`). *(Uso interno OTA; si algún día se publica en Play Store se sustituirá).*
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.3` y enviado `CalendarioDeTurno_Gijon_v0.5.3.apk` a Telegram.
+
+
+## Hito v0.5.4 (build 73 · 2026-12-14) — Escudo Oficial Unificado en Cabecera de la App
+- **Cabecera (`activity_main.xml`):** actualizado el medallón circular junto a «CalendarioDeTurno Gijón» para mostrar también `@drawable/escudo_policia_gijon` sobre `#1A5296`, unificando el escudo en el icono del escritorio, la cabecera interna y el PDF del Anuario.
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.4` y enviado `CalendarioDeTurno_Gijon_v0.5.4.apk` a Telegram.
