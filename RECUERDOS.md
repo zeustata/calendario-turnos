@@ -369,3 +369,17 @@
 ## Hito v0.4.13 (build 60 · 2026-12-13) — Contadores Decimales de Medios Festivos (ej. 3,5 Domingos) en Tarjeta KPI
 - **Desglose real en `PayAndPointsEngine.java` + `MainActivity.java`:** añadidos `effectiveSaturdays`, `effectiveSundays` y `effectiveHolidays` (y `formatCount`) para que la tarjeta KPI muestre exactamente los medios festivos de 3 turnos (ej. `3,5` domingos en enero, `2,5` en febrero, más viernes noche como sábado).
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.13` y enviado `CalendarioDeTurno_Gijon_v0.4.13.apk` a Telegram.
+
+
+## Hito v0.4.14 (build 61 · 2026-12-14) — Patrón 29-S (Marco Dorado), Dobles Festivos (★★) y Distinción Visual de Noches
+- **Calendario de festivos (`GijonHolidaysEngine.java`):**
+  - Añadidos **29 de septiembre (San Miguel — Patrón Policía Local)**, **24 de diciembre (Nochebuena)** y **31 de diciembre (Nochevieja)** como festivos oficiales.
+  - Añadido `isDoubleHoliday(LocalDate)` para **25 de diciembre (Navidad)** y **1 de enero (Año Nuevo)**.
+- **Motor económico (`PayAndPointsEngine.java`):**
+  - **25 dic y 1 ene (M/T)** y **noches víspera (24 dic y 31 dic)** computan como **doble festivo (`2,0` = `102,38 €` en 2027)**.
+  - **Noches salientes (25 dic noche y 1 ene noche)** computan como mitad de doble festivo = **`1,0` festivo (`51,19 €` en 2027)**.
+- **Distinción visual en cuadrante sin alterar geometría (`MainActivity.java`):**
+  - **29 sep (Patrón):** marco dorado brillante (`2.4dp`, `#FACC15`).
+  - **Dobles festivos (25 dic, 1 ene y noches 24/31 dic):** dos estrellitas **`★★`**.
+  - **Viernes noche / víspera de festivo noche (1,0):** número y borde en **naranja ámbar (`#FF9100`)**.
+  - **Domingo noche / festivo noche (0,5):** indicador **`½`** y borde en **coral suave (`#FB7185`)**.

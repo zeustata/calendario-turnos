@@ -153,15 +153,28 @@ public final class PayAndPointsEngine {
             if (rates.year >= 2027) {
                 if (shift == ShiftType.N) {
                     LocalDate next = d.plusDays(1);
-                    boolean curFestive = isFestiveDay2027(d);
-                    boolean nextFestive = isFestiveDay2027(next);
-                    if (nextFestive) {
+                    if (GijonHolidaysEngine.isDoubleHoliday(next)) {
+                        // Nochebuena (24 dic) y Nochevieja (31 dic): 7 h en doble festivo -> 2,0 festivos
+                        p.holidaysAmount += rates.holidayRate * 2.0;
+                        p.effectiveHolidays += 2.0;
+                    } else if (GijonHolidaysEngine.isDoubleHoliday(d)) {
+                        // Noche saliente de Navidad (25 dic) y Año Nuevo (1 ene): mitad de doble festivo -> 1,0 festivo
                         p.holidaysAmount += rates.holidayRate;
-                        addEffectiveBucket(p, next, 1.0);
-                    } else if (curFestive) {
-                        p.holidaysAmount += rates.halfHolidayRate;
-                        addEffectiveBucket(p, d, 0.5);
+                        p.effectiveHolidays += 1.0;
+                    } else {
+                        boolean curFestive = isFestiveDay2027(d);
+                        boolean nextFestive = isFestiveDay2027(next);
+                        if (nextFestive) {
+                            p.holidaysAmount += rates.holidayRate;
+                            addEffectiveBucket(p, next, 1.0);
+                        } else if (curFestive) {
+                            p.holidaysAmount += rates.halfHolidayRate;
+                            addEffectiveBucket(p, d, 0.5);
+                        }
                     }
+                } else if (GijonHolidaysEngine.isDoubleHoliday(d)) {
+                    p.holidaysAmount += rates.holidayRate * 2.0;
+                    p.effectiveHolidays += 2.0;
                 } else if (isFestiveDay2027(d)) {
                     p.holidaysAmount += rates.holidayRate;
                     addEffectiveBucket(p, d, 1.0);
@@ -171,7 +184,13 @@ public final class PayAndPointsEngine {
                 boolean curSunOrHol = d.getDayOfWeek() == DayOfWeek.SUNDAY || GijonHolidaysEngine.isHoliday(d);
                 boolean nextSunOrHol = next.getDayOfWeek() == DayOfWeek.SUNDAY || GijonHolidaysEngine.isHoliday(next);
                 if (shift == ShiftType.N) {
-                    if (nextSunOrHol) {
+                    if (GijonHolidaysEngine.isDoubleHoliday(next)) {
+                        p.holidaysAmount += rates.holidayRate * 2.0;
+                        p.effectiveHolidays += 2.0;
+                    } else if (GijonHolidaysEngine.isDoubleHoliday(d)) {
+                        p.holidaysAmount += rates.holidayRate;
+                        p.effectiveHolidays += 1.0;
+                    } else if (nextSunOrHol) {
                         p.holidaysAmount += rates.holidayRate;
                         addEffectiveBucket(p, next, 1.0);
                     } else if (next.getDayOfWeek() == DayOfWeek.SATURDAY) {
@@ -182,7 +201,10 @@ public final class PayAndPointsEngine {
                         addEffectiveBucket(p, d, 0.5);
                     }
                 } else {
-                    if (curSunOrHol) {
+                    if (GijonHolidaysEngine.isDoubleHoliday(d)) {
+                        p.holidaysAmount += rates.holidayRate * 2.0;
+                        p.effectiveHolidays += 2.0;
+                    } else if (curSunOrHol) {
                         p.holidaysAmount += rates.holidayRate;
                         addEffectiveBucket(p, d, 1.0);
                     } else if (d.getDayOfWeek() == DayOfWeek.SATURDAY) {

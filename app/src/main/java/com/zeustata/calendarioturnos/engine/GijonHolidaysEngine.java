@@ -48,9 +48,26 @@ public final class GijonHolidaysEngine {
         return LocalDate.of(year, month, day);
     }
 
+    public static boolean isPatronDay(LocalDate date) {
+        return date != null && date.getMonthValue() == 9 && date.getDayOfMonth() == 29;
+    }
+
+    public static boolean isDoubleHoliday(LocalDate date) {
+        if (date == null) return false;
+        int m = date.getMonthValue();
+        int d = date.getDayOfMonth();
+        return (m == 12 && d == 25) || (m == 1 && d == 1);
+    }
+
     /** Devuelve el nombre del festivo si la fecha es festivo en Gijón, o null si no lo es. */
     public static String getHolidayName(LocalDate date) {
         if (date == null) return null;
+        if (isPatronDay(date)) return "San Miguel (Patrón Policía Local)";
+        if (date.getMonthValue() == 12 && date.getDayOfMonth() == 24) return "Nochebuena";
+        if (date.getMonthValue() == 12 && date.getDayOfMonth() == 31) return "Nochevieja";
+        if (isDoubleHoliday(date)) {
+            return date.getMonthValue() == 12 ? "Navidad (Doble festivo)" : "Año Nuevo (Doble festivo)";
+        }
         String key = date.getDayOfMonth() + "-" + date.getMonthValue();
         if (FIXED_HOLIDAYS.containsKey(key)) {
             // Si un festivo fijo cae en domingo, el festivo oficial se traslada al lunes siguiente;
