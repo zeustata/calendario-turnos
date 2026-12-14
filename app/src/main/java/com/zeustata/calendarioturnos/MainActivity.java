@@ -1524,9 +1524,7 @@ public class MainActivity extends AppCompatActivity {
         llKpiRow2.setVisibility(View.VISIBLE);
 
         llKpiRow1.addView(buildMultiColorShiftsTile(s.mornings, s.afternoons, s.nights, s.offDays, currentGroup.isThreeShifts));
-        View kpiFestivesTile = buildTriColorHolidayTile(pay.effectiveSaturdays, pay.effectiveSundays, pay.effectiveHolidays, pay.activePoints, currentMonth.getYear() >= 2027);
-        kpiFestivesTile.setOnClickListener(v -> showFestivesBreakdownSheet(pay));
-        llKpiRow2.addView(kpiFestivesTile);
+        llKpiRow2.addView(buildTriColorHolidayTile(pay, currentMonth.getYear() >= 2027));
 
         tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(pay.totalGross));
 
@@ -1660,31 +1658,68 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    private View buildTriColorHolidayTile(double saturdays, double sundays, double holidays, double activePoints, boolean unified2027) {
+    private void showPointsBreakdownSheet(PaySummary pay) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_rates, null);
+
+        TextView tvTitle = sheet.findViewById(R.id.tv_rates_title);
+        TextView tvBody = sheet.findViewById(R.id.tv_rates_body);
+        TextView tvNote = sheet.findViewById(R.id.tv_rates_note);
+
+        String monthName = MONTH_NAMES[currentMonth.getMonthValue() - 1] + " " + currentMonth.getYear();
+        tvTitle.setText("Desglose de Puntos · " + monthName);
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("• Puntos activos este mes: ").append(PayAndPointsEngine.formatPoints(pay.activePoints)).append("\n");
+        sb.append("• Valor por punto: ").append(PayAndPointsEngine.formatEuros(PayAndPointsEngine.RATE_PER_POINT)).append("\n");
+        sb.append("• Importe bruto puntos: ").append(PayAndPointsEngine.formatEuros(pay.pointsAmount)).append("\n\n");
+        if (pay.totalPossiblePoints <= 0) {
+            sb.append("Calendario oficial de puntos pendiente de carga.\nAquí aparecerá el listado día a día en cuanto se incorpore el cuadro definitivo.");
+        }
+        tvBody.setText(sb.toString());
+        tvNote.setText("Recuerda: el 29 de septiembre (Patrón) cuenta como festivo en variable, pero no puntúa en productividad.");
+
+        dialog.setContentView(sheet);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().findViewById(com.google.android.material.R.id.design_bottom_sheet)
+                    .setBackgroundColor(Color.TRANSPARENT);
+        }
+        dialog.show();
+    }
+
+    private View buildTriColorHolidayTile(PaySummary pay, boolean unified2027) {
+        View.OnClickListener onFestives = v -> showFestivesBreakdownSheet(pay);
+        View.OnClickListener onPoints = v -> showPointsBreakdownSheet(pay);
         if (unified2027) {
-            double totalFestives = saturdays + sundays + holidays;
+            double totalFestives = pay.effectiveSaturdays + pay.effectiveSundays + pay.effectiveHolidays;
             return buildSegmentedKpiRow(
                     new String[]{
                             PayAndPointsEngine.formatCount(totalFestives),
-                            PayAndPointsEngine.formatPoints(activePoints)
+                            PayAndPointsEngine.formatPoints(pay.activePoints)
                     },
-                    new String[]{"Festivos ⓘ", "Puntos"},
-                    new String[]{"#FB923C", "#FBBF24"}
+                    new String[]{"Festivos ⓘ", "Puntos ⓘ"},
+                    new String[]{"#FB923C", "#FBBF24"},
+                    new View.OnClickListener[]{onFestives, onPoints}
             );
         }
         return buildSegmentedKpiRow(
                 new String[]{
-                        PayAndPointsEngine.formatCount(saturdays),
-                        PayAndPointsEngine.formatCount(sundays),
-                        PayAndPointsEngine.formatCount(holidays),
-                        PayAndPointsEngine.formatPoints(activePoints)
+                        PayAndPointsEngine.formatCount(pay.effectiveSaturdays),
+                        PayAndPointsEngine.formatCount(pay.effectiveSundays),
+                        PayAndPointsEngine.formatCount(pay.effectiveHolidays),
+                        PayAndPointsEngine.formatPoints(pay.activePoints)
                 },
-                new String[]{"Sábados", "Domingos", "Festivos", "Puntos"},
-                new String[]{"#FF9100", "#FF1744", "#FDE047", "#FBBF24"}
+                new String[]{"Sábados", "Domingos", "Festivos", "Puntos ⓘ"},
+                new String[]{"#FF9100", "#FF1744", "#FDE047", "#FBBF24"},
+                new View.OnClickListener[]{onFestives, onFestives, onFestives, onPoints}
         );
     }
 
     private View buildSegmentedKpiRow(String[] values, String[] labels, String[] colors) {
+        return buildSegmentedKpiRow(values, labels, colors, null);
+    }
+
+    private View buildSegmentedKpiRow(String[] values, String[] labels, String[] colors, View.OnClickListener[] clicks) {
         float d = getResources().getDisplayMetrics().density;
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -1733,6 +1768,11 @@ public class MainActivity extends AppCompatActivity {
 
             col.addView(tvVal);
             col.addView(tvLbl);
+            if (clicks != null && i < clicks.length && clicks[i] != null) {
+                col.setClickable(true);
+                col.setFocusable(true);
+                col.setOnClickListener(clicks[i]);
+            }
             row.addView(col);
         }
         return row;

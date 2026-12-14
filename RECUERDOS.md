@@ -396,3 +396,8 @@
 ## Hito v0.4.16 (build 63 · 2026-12-14) — Desglose Táctil Día a Día en Tarjeta «Festivos ⓘ | Puntos»
 - **Tarjeta táctil (`MainActivity.java` + `PayAndPointsEngine.java`):** al tocar la tarjeta `Festivos ⓘ | Puntos`, se abre un BottomSheet *Liquid Glass* con el resumen de Sábados efectivos, Domingos efectivos, Festivos/Dobles/Patrón, Puntos y el listado exacto **día a día** de cada jornada que suma (`1,0`, `0,5` o `2,0`, incluyendo viernes noche y vísperas).
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.16` y enviado `CalendarioDeTurno_Gijon_v0.4.16.apk` a Telegram.
+
+
+## Hito v0.4.17 (build 64 · 2026-12-14) — Zonas Táctiles Independientes («Festivos ⓘ» y «Puntos ⓘ»)
+- **Separación táctil por columna (`MainActivity.java`):** `buildSegmentedKpiRow` admite listeners independientes por columna: pulsar **`Festivos ⓘ`** abre el desglose de festivos día a día y pulsar **`Puntos ⓘ`** abre su propio BottomSheet (`showPointsBreakdownSheet`) ya preparado para el futuro calendario oficial de puntos.
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.17` y enviado `CalendarioDeTurno_Gijon_v0.4.17.apk` a Telegram.
