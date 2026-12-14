@@ -1,6 +1,7 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
 ## 🔔 Norma Obligatoria de Despliegue (GitHub + Release + Buzón de Telegram)
+- **Regla específica de este proyecto (`Calendario_Turnos`):** mientras los únicos testers sean Lendo y Adrián, cada vez que Lendo dé el visto bueno («písale») a un cambio, compilar, hacer `git push origin main`, **publicar la GitHub Release OTA (`vX.Y.Z`)** con el APK adjunto y enviarlo a Telegram directamente en el mismo flujo.
 - Cada vez que Lendo ordene subir una nueva versión de **CalendarioDeTurno Gijón** a GitHub (`zeustata/calendario-turnos`), además de `git push origin main` es **OBLIGATORIO**:
   1. **Publicar la GitHub Release** con el tag `vX.Y.Z` y el APK compilado adjunto (`CalendarioDeTurno_Gijon_vX.Y.Z.apk`), ya que `AppUpdateManager` consulta `releases/latest` para avisar y actualizar automáticamente al abrir la app.
   - **Nota técnica obligatoria (Windows):** `gh` CLI no guarda sesión propia en este PC; para publicar la Release sin error de login, extraer siempre el token de `git credential fill` (`protocol=https`, `host=github.com`) y pasarlo a `$env:GH_TOKEN` en memoria (sin imprimirlo nunca) antes de ejecutar `gh release create`.
