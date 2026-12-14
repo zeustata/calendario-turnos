@@ -431,3 +431,11 @@
 - **Visor interactivo del Anuario (`MainActivity.java`):** vista a pantalla completa *Liquid Glass* con los 12 meses coloreados (`M/T/N/D`), festivos, 29-S Patrón dorado, totales anuales y selector **`◀ YYYY ▶`**.
 - **Exportación PDF A4 vectorial (`AnnualPdfExporter.java`):** genera un PDF A4 en 1 sola hoja (cabecera policial azul marino/dorado, rejilla 3×4 meses, leyenda y totales anuales) y abre el selector nativo de compartir/imprimir mediante `FileProvider` (100 % offline, 0 permisos).
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.0` y enviado `CalendarioDeTurno_Gijon_v0.5.0.apk` a Telegram.
+
+
+## Hito v0.5.1 (build 70 · 2026-12-14) — Anuario PDF Institucional Policía Local de Gijón
+- **Diseño oficial de imprenta (`AnnualPdfExporter.java`):**
+  - Cabecera azul marino con **franja de damero policial azul/blanco**, **escudo policial vectorial con estrella de 8 puntas dorada** y **pastilla dorada protagonista** con el Grupo de turno.
+  - **Columnas de Sábado y Domingo sombreadas suavemente** dentro de cada mes + sombras sutiles en tarjetas y marco exterior A4.
+  - Pie con totales anuales, **festivos clave de Gijón del año** (Antroxu, San Pedro, Día de Asturias, Patrón 29-S y Dobles) y leyenda visual con cuadritos de color.
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.1` y enviado `CalendarioDeTurno_Gijon_v0.5.1.apk` a Telegram.
