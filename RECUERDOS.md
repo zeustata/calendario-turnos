@@ -424,3 +424,10 @@
 ## Hito v0.4.21 (build 68 · 2026-12-14) — Verificador Automático de Actualizaciones OTA en `onResume()`
 - **Chequeo al volver del segundo plano (`MainActivity.java`):** añadido `lastResumeUpdateCheckMs` con enfriamiento de 5 minutos en `onResume()` para que, aunque la app lleve horas o días abierta en segundo plano, compruebe automáticamente GitHub Releases y muestre el aviso OTA al volver a abrirla.
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.21` y enviado `CalendarioDeTurno_Gijon_v0.4.21.apk` a Telegram.
+
+
+## Hito v0.5.0 (build 69 · 2026-12-14) — Anuario Completo de 12 Meses y Exportación PDF A4 para Imprimir
+- **Cabecera 50/50 (`activity_main.xml`):** dividido el botón inferior en **`✏️ Editar Turno`** y **`📆 Anuario`** (al 50 % cada uno, cero desborde en 360px).
+- **Visor interactivo del Anuario (`MainActivity.java`):** vista a pantalla completa *Liquid Glass* con los 12 meses coloreados (`M/T/N/D`), festivos, 29-S Patrón dorado, totales anuales y selector **`◀ YYYY ▶`**.
+- **Exportación PDF A4 vectorial (`AnnualPdfExporter.java`):** genera un PDF A4 en 1 sola hoja (cabecera policial azul marino/dorado, rejilla 3×4 meses, leyenda y totales anuales) y abre el selector nativo de compartir/imprimir mediante `FileProvider` (100 % offline, 0 permisos).
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.0` y enviado `CalendarioDeTurno_Gijon_v0.5.0.apk` a Telegram.

@@ -119,21 +119,45 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Botón Editar / Guardar Ausencias -->
-        <TextView
-            android:id="@+id/btn_edit_absences"
+        <!-- Fila 50/50: Editar Turno | Anuario -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_pill"
-            android:gravity="center"
-            android:maxLines="1"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="9dp"
-            android:text="Editar Turno"
-            android:textColor="@color/text_primary"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btn_edit_absences"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="9dp"
+                android:text="✏️ Editar Turno"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_annual_view"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="9dp"
+                android:text="📆 Anuario"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <!-- Barra desplegable de clases de ausencia (solo visible en modo edición) -->
         <LinearLayout

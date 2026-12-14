@@ -38,6 +38,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.zeustata.calendarioturnos.engine.AnnualPdfExporter;
 import com.zeustata.calendarioturnos.engine.AppUpdateManager;
 import com.zeustata.calendarioturnos.engine.GijonHolidaysEngine;
 import com.zeustata.calendarioturnos.engine.PayAndPointsEngine;
@@ -229,6 +230,14 @@ public class MainActivity extends AppCompatActivity {
         styleLegend();
         setupCalendarSwipe();
         setupAbsenceEditor();
+
+        View btnAnnual = findViewById(R.id.btn_annual_view);
+        if (btnAnnual != null) {
+            btnAnnual.setOnClickListener(v -> {
+                hapticTick(v);
+                showAnnualCalendarDialog(currentMonth.getYear());
+            });
+        }
 
         btnGroupSelector.setOnClickListener(v -> {
             hapticTick(v);
@@ -1687,6 +1696,205 @@ public class MainActivity extends AppCompatActivity {
             dialog.getWindow().findViewById(com.google.android.material.R.id.design_bottom_sheet)
                     .setBackgroundColor(Color.TRANSPARENT);
         }
+        dialog.show();
+    }
+
+    private void showAnnualCalendarDialog(int initialYear) {
+        final int[] activeYear = {initialYear};
+        android.app.Dialog dialog = new android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        float d = getResources().getDisplayMetrics().density;
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.parseColor("#0B1120"));
+        root.setPadding((int) (12 * d), (int) (14 * d), (int) (12 * d), (int) (12 * d));
+
+        // Barra superior: ◀ ANUARIO YYYY ▶ + ✕
+        LinearLayout topBar = new LinearLayout(this);
+        topBar.setOrientation(LinearLayout.HORIZONTAL);
+        topBar.setGravity(Gravity.CENTER_VERTICAL);
+        topBar.setPadding(0, 0, 0, (int) (8 * d));
+
+        TextView btnPrevY = new TextView(this);
+        btnPrevY.setText("◀");
+        btnPrevY.setTextColor(Color.parseColor("#38BDF8"));
+        btnPrevY.setTextSize(18f);
+        btnPrevY.setPadding((int) (12 * d), (int) (6 * d), (int) (12 * d), (int) (6 * d));
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        tvTitle.setGravity(Gravity.CENTER);
+        tvTitle.setTextColor(Color.parseColor("#FACC15"));
+        tvTitle.setTextSize(18f);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+
+        TextView btnNextY = new TextView(this);
+        btnNextY.setText("▶");
+        btnNextY.setTextColor(Color.parseColor("#38BDF8"));
+        btnNextY.setTextSize(18f);
+        btnNextY.setPadding((int) (12 * d), (int) (6 * d), (int) (12 * d), (int) (6 * d));
+
+        TextView btnClose = new TextView(this);
+        btnClose.setText("✕");
+        btnClose.setTextColor(Color.parseColor("#94A3B8"));
+        btnClose.setTextSize(18f);
+        btnClose.setTypeface(null, Typeface.BOLD);
+        btnClose.setPadding((int) (12 * d), (int) (6 * d), (int) (8 * d), (int) (6 * d));
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+
+        topBar.addView(btnPrevY);
+        topBar.addView(tvTitle);
+        topBar.addView(btnNextY);
+        topBar.addView(btnClose);
+        root.addView(topBar);
+
+        TextView tvSub = new TextView(this);
+        tvSub.setGravity(Gravity.CENTER);
+        tvSub.setTextColor(Color.parseColor("#CBD5E1"));
+        tvSub.setTextSize(11.5f);
+        tvSub.setPadding(0, 0, 0, (int) (10 * d));
+        root.addView(tvSub);
+
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        LinearLayout monthsContainer = new LinearLayout(this);
+        monthsContainer.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(monthsContainer);
+        root.addView(scroll);
+
+        // Botón Exportar PDF A4 para imprimir / compartir
+        TextView btnExport = new TextView(this);
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        elp.topMargin = (int) (10 * d);
+        btnExport.setLayoutParams(elp);
+        btnExport.setGravity(Gravity.CENTER);
+        btnExport.setPadding((int) (14 * d), (int) (12 * d), (int) (14 * d), (int) (12 * d));
+        btnExport.setText("📄 Exportar Anuario PDF A4 (Imprimir / Compartir)");
+        btnExport.setTextColor(Color.parseColor("#0F172A"));
+        btnExport.setTextSize(13.5f);
+        btnExport.setTypeface(null, Typeface.BOLD);
+        GradientDrawable expBg = new GradientDrawable();
+        expBg.setCornerRadius(12 * d);
+        expBg.setColor(Color.parseColor("#FACC15"));
+        btnExport.setBackground(expBg);
+        btnExport.setOnClickListener(v -> {
+            hapticTick(v);
+            AnnualPdfExporter.exportAndShare(this, activeYear[0], currentGroup, dayShiftOverrides, dayAbsences);
+        });
+        root.addView(btnExport);
+
+        Runnable renderYear = () -> {
+            int y = activeYear[0];
+            tvTitle.setText("ANUARIO " + y);
+            ShiftStats ys = ShiftCalendarEngine.computeYearStats(y, currentGroup, dayShiftOverrides);
+            tvSub.setText(currentGroup.displayName + "  ·  M: " + ys.mornings + " · T: " + ys.afternoons
+                    + (currentGroup.isThreeShifts ? (" · N: " + ys.nights) : "") + " · D: " + ys.offDays);
+
+            monthsContainer.removeAllViews();
+            String[] dows = {"L", "M", "X", "J", "V", "S", "D"};
+            for (int row = 0; row < 6; row++) {
+                LinearLayout pairRow = new LinearLayout(this);
+                pairRow.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams prp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                prp.bottomMargin = (int) (8 * d);
+                pairRow.setLayoutParams(prp);
+
+                for (int col = 0; col < 2; col++) {
+                    int m = row * 2 + col + 1;
+                    LinearLayout card = new LinearLayout(this);
+                    card.setOrientation(LinearLayout.VERTICAL);
+                    LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                    if (col == 0) clp.rightMargin = (int) (4 * d);
+                    else clp.leftMargin = (int) (4 * d);
+                    card.setLayoutParams(clp);
+                    card.setPadding((int) (6 * d), (int) (6 * d), (int) (6 * d), (int) (6 * d));
+                    GradientDrawable cbg = new GradientDrawable();
+                    cbg.setCornerRadius(10 * d);
+                    cbg.setColor(Color.parseColor("#162033"));
+                    cbg.setStroke((int) (1 * d), Color.parseColor("#334155"));
+                    card.setBackground(cbg);
+
+                    TextView mTitle = new TextView(this);
+                    mTitle.setText(MONTH_NAMES[m - 1].toUpperCase(new Locale("es", "ES")));
+                    mTitle.setTextColor(Color.parseColor("#38BDF8"));
+                    mTitle.setTextSize(10.5f);
+                    mTitle.setTypeface(null, Typeface.BOLD);
+                    mTitle.setGravity(Gravity.CENTER);
+                    mTitle.setPadding(0, 0, 0, (int) (4 * d));
+                    card.addView(mTitle);
+
+                    // Cabecera L M X J V S D
+                    LinearLayout dowRow = new LinearLayout(this);
+                    dowRow.setOrientation(LinearLayout.HORIZONTAL);
+                    for (int k = 0; k < 7; k++) {
+                        TextView dt = new TextView(this);
+                        dt.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                        dt.setGravity(Gravity.CENTER);
+                        dt.setText(dows[k]);
+                        dt.setTextSize(8f);
+                        dt.setTypeface(null, Typeface.BOLD);
+                        dt.setTextColor(k == 5 ? Color.parseColor("#FF9100") : (k == 6 ? Color.parseColor("#FF5252") : Color.parseColor("#94A3B8")));
+                        dowRow.addView(dt);
+                    }
+                    card.addView(dowRow);
+
+                    YearMonth ym = YearMonth.of(y, m);
+                    int firstDow = ym.atDay(1).getDayOfWeek().getValue();
+                    int len = ym.lengthOfMonth();
+                    int dayCursor = 1;
+                    for (int w = 0; w < 6 && dayCursor <= len; w++) {
+                        LinearLayout wRow = new LinearLayout(this);
+                        wRow.setOrientation(LinearLayout.HORIZONTAL);
+                        for (int k = 1; k <= 7; k++) {
+                            TextView cell = new TextView(this);
+                            LinearLayout.LayoutParams cellLp = new LinearLayout.LayoutParams(0, (int) (18 * d), 1f);
+                            cellLp.setMargins((int) (0.7f * d), (int) (0.7f * d), (int) (0.7f * d), (int) (0.7f * d));
+                            cell.setLayoutParams(cellLp);
+                            cell.setGravity(Gravity.CENTER);
+                            cell.setTextSize(8f);
+                            cell.setIncludeFontPadding(false);
+                            if ((w == 0 && k < firstDow) || dayCursor > len) {
+                                cell.setText("");
+                            } else {
+                                LocalDate dt = ym.atDay(dayCursor);
+                                ShiftType st = ShiftCalendarEngine.getEffectiveShift(dt, currentGroup, dayShiftOverrides);
+                                boolean isPat = GijonHolidaysEngine.isPatronDay(dt);
+                                boolean isH = GijonHolidaysEngine.isHoliday(dt);
+                                cell.setText(String.valueOf(dayCursor));
+                                cell.setTypeface(null, (isPat || isH) ? Typeface.BOLD : Typeface.NORMAL);
+                                GradientDrawable dbg = new GradientDrawable();
+                                dbg.setCornerRadius(3 * d);
+                                if (isPat) {
+                                    dbg.setColor(Color.parseColor("#CA8A04"));
+                                    cell.setTextColor(Color.WHITE);
+                                } else {
+                                    dbg.setColor(getShiftBgColor(st, isH));
+                                    cell.setTextColor(st == ShiftType.L ? Color.parseColor("#0F172A") : Color.WHITE);
+                                }
+                                if (isH || isPat) {
+                                    dbg.setStroke((int) (1 * d), Color.parseColor("#FACC15"));
+                                }
+                                cell.setBackground(dbg);
+                                dayCursor++;
+                            }
+                            wRow.addView(cell);
+                        }
+                        card.addView(wRow);
+                    }
+                    pairRow.addView(card);
+                }
+                monthsContainer.addView(pairRow);
+            }
+        };
+
+        btnPrevY.setOnClickListener(v -> { activeYear[0]--; renderYear.run(); });
+        btnNextY.setOnClickListener(v -> { activeYear[0]++; renderYear.run(); });
+        renderYear.run();
+
+        dialog.setContentView(root);
         dialog.show();
     }
 
