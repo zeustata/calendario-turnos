@@ -1524,7 +1524,9 @@ public class MainActivity extends AppCompatActivity {
         llKpiRow2.setVisibility(View.VISIBLE);
 
         llKpiRow1.addView(buildMultiColorShiftsTile(s.mornings, s.afternoons, s.nights, s.offDays, currentGroup.isThreeShifts));
-        llKpiRow2.addView(buildTriColorHolidayTile(pay.effectiveSaturdays, pay.effectiveSundays, pay.effectiveHolidays, pay.activePoints, currentMonth.getYear() >= 2027));
+        View kpiFestivesTile = buildTriColorHolidayTile(pay.effectiveSaturdays, pay.effectiveSundays, pay.effectiveHolidays, pay.activePoints, currentMonth.getYear() >= 2027);
+        kpiFestivesTile.setOnClickListener(v -> showFestivesBreakdownSheet(pay));
+        llKpiRow2.addView(kpiFestivesTile);
 
         tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(pay.totalGross));
 
@@ -1616,6 +1618,48 @@ public class MainActivity extends AppCompatActivity {
         );
     }
 
+    private void showFestivesBreakdownSheet(PaySummary pay) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_rates, null);
+
+        TextView tvTitle = sheet.findViewById(R.id.tv_rates_title);
+        TextView tvBody = sheet.findViewById(R.id.tv_rates_body);
+        TextView tvNote = sheet.findViewById(R.id.tv_rates_note);
+
+        String monthName = MONTH_NAMES[currentMonth.getMonthValue() - 1] + " " + currentMonth.getYear();
+        tvTitle.setText("Desglose de Festivos · " + monthName);
+
+        double totalFestives = pay.effectiveSaturdays + pay.effectiveSundays + pay.effectiveHolidays;
+        StringBuilder sb = new StringBuilder();
+        sb.append("RESUMEN DEL MES:\n");
+        sb.append("• Sábados (incl. viernes noche): ").append(PayAndPointsEngine.formatCount(pay.effectiveSaturdays)).append("\n");
+        sb.append("• Domingos (incl. sáb. noche / dom. ½): ").append(PayAndPointsEngine.formatCount(pay.effectiveSundays)).append("\n");
+        sb.append("• Festivos / Dobles / Patrón: ").append(PayAndPointsEngine.formatCount(pay.effectiveHolidays)).append("\n");
+        sb.append("• Total Festivos: ").append(PayAndPointsEngine.formatCount(totalFestives))
+                .append("  (").append(PayAndPointsEngine.formatEuros(pay.holidaysAmount)).append(")\n");
+        sb.append("• Puntos activos: ").append(PayAndPointsEngine.formatPoints(pay.activePoints))
+                .append("  (").append(PayAndPointsEngine.formatEuros(pay.pointsAmount)).append(")\n\n");
+
+        sb.append("DÍAS QUE SUMAN:\n");
+        if (pay.festiveBreakdown.isEmpty()) {
+            sb.append("Ningún día festivo trabajado este mes.");
+        } else {
+            for (int i = 0; i < pay.festiveBreakdown.size(); i++) {
+                if (i > 0) sb.append("\n");
+                sb.append(pay.festiveBreakdown.get(i));
+            }
+        }
+        tvBody.setText(sb.toString());
+        tvNote.setText("Incluye noches víspera (7 h festivas = 1,0), noches salientes (1 h = 0,5) y dobles festivos (25 dic / 1 ene = 2,0).");
+
+        dialog.setContentView(sheet);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().findViewById(com.google.android.material.R.id.design_bottom_sheet)
+                    .setBackgroundColor(Color.TRANSPARENT);
+        }
+        dialog.show();
+    }
+
     private View buildTriColorHolidayTile(double saturdays, double sundays, double holidays, double activePoints, boolean unified2027) {
         if (unified2027) {
             double totalFestives = saturdays + sundays + holidays;
@@ -1624,7 +1668,7 @@ public class MainActivity extends AppCompatActivity {
                             PayAndPointsEngine.formatCount(totalFestives),
                             PayAndPointsEngine.formatPoints(activePoints)
                     },
-                    new String[]{"Festivos", "Puntos"},
+                    new String[]{"Festivos ⓘ", "Puntos"},
                     new String[]{"#FB923C", "#FBBF24"}
             );
         }

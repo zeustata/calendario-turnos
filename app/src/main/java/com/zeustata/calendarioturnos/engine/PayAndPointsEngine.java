@@ -7,6 +7,9 @@ import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftType;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -76,6 +79,7 @@ public final class PayAndPointsEngine {
         public double effectiveSaturdays;
         public double effectiveSundays;
         public double effectiveHolidays;
+        public final List<String> festiveBreakdown = new ArrayList<>();
     }
 
     public static String formatCount(double val) {
@@ -146,38 +150,46 @@ public final class PayAndPointsEngine {
         p.shiftsAmount = (stats.afternoons * rates.afternoonRate)
                 + (stats.nights * rates.nightRate);
 
+        DateTimeFormatter dayFmt = DateTimeFormatter.ofPattern("EEE d", new Locale("es", "ES"));
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
             ShiftType shift = ShiftCalendarEngine.getEffectiveShift(d, group, overrides);
             if (!shift.isWorkDay()) continue;
+
+            String dStr = d.format(dayFmt);
+            if (!dStr.isEmpty()) dStr = dStr.substring(0, 1).toUpperCase(new Locale("es", "ES")) + dStr.substring(1);
 
             if (rates.year >= 2027) {
                 if (shift == ShiftType.N) {
                     LocalDate next = d.plusDays(1);
                     if (GijonHolidaysEngine.isDoubleHoliday(next)) {
-                        // Nochebuena (24 dic) y Nochevieja (31 dic): 7 h en doble festivo -> 2,0 festivos
                         p.holidaysAmount += rates.holidayRate * 2.0;
                         p.effectiveHolidays += 2.0;
+                        p.festiveBreakdown.add("• " + dStr + " (Noche víspera doble): 2,0 · " + formatEuros(rates.holidayRate * 2.0));
                     } else if (GijonHolidaysEngine.isDoubleHoliday(d)) {
-                        // Noche saliente de Navidad (25 dic) y Año Nuevo (1 ene): mitad de doble festivo -> 1,0 festivo
                         p.holidaysAmount += rates.holidayRate;
                         p.effectiveHolidays += 1.0;
+                        p.festiveBreakdown.add("• " + dStr + " (Noche saliente doble): 1,0 · " + formatEuros(rates.holidayRate));
                     } else {
                         boolean curFestive = isFestiveDay2027(d);
                         boolean nextFestive = isFestiveDay2027(next);
                         if (nextFestive) {
                             p.holidaysAmount += rates.holidayRate;
                             addEffectiveBucket(p, next, 1.0);
+                            p.festiveBreakdown.add("• " + dStr + " (Noche → " + shortDayKind(next) + "): 1,0 · " + formatEuros(rates.holidayRate));
                         } else if (curFestive) {
                             p.holidaysAmount += rates.halfHolidayRate;
                             addEffectiveBucket(p, d, 0.5);
+                            p.festiveBreakdown.add("• " + dStr + " (Noche saliente ½): 0,5 · " + formatEuros(rates.halfHolidayRate));
                         }
                     }
                 } else if (GijonHolidaysEngine.isDoubleHoliday(d)) {
                     p.holidaysAmount += rates.holidayRate * 2.0;
                     p.effectiveHolidays += 2.0;
+                    p.festiveBreakdown.add("• " + dStr + " (" + shift.code + " · Doble festivo): 2,0 · " + formatEuros(rates.holidayRate * 2.0));
                 } else if (isFestiveDay2027(d)) {
                     p.holidaysAmount += rates.holidayRate;
                     addEffectiveBucket(p, d, 1.0);
+                    p.festiveBreakdown.add("• " + dStr + " (" + shift.code + " · " + shortDayKind(d) + "): 1,0 · " + formatEuros(rates.holidayRate));
                 }
             } else {
                 LocalDate next = d.plusDays(1);
@@ -187,29 +199,37 @@ public final class PayAndPointsEngine {
                     if (GijonHolidaysEngine.isDoubleHoliday(next)) {
                         p.holidaysAmount += rates.holidayRate * 2.0;
                         p.effectiveHolidays += 2.0;
+                        p.festiveBreakdown.add("• " + dStr + " (Noche víspera doble): 2,0 · " + formatEuros(rates.holidayRate * 2.0));
                     } else if (GijonHolidaysEngine.isDoubleHoliday(d)) {
                         p.holidaysAmount += rates.holidayRate;
                         p.effectiveHolidays += 1.0;
+                        p.festiveBreakdown.add("• " + dStr + " (Noche saliente doble): 1,0 · " + formatEuros(rates.holidayRate));
                     } else if (nextSunOrHol) {
                         p.holidaysAmount += rates.holidayRate;
                         addEffectiveBucket(p, next, 1.0);
+                        p.festiveBreakdown.add("• " + dStr + " (Noche → " + shortDayKind(next) + "): 1,0 · " + formatEuros(rates.holidayRate));
                     } else if (next.getDayOfWeek() == DayOfWeek.SATURDAY) {
                         p.holidaysAmount += rates.halfHolidayRate;
                         p.effectiveSaturdays += 1.0;
+                        p.festiveBreakdown.add("• " + dStr + " (Noche → Sábado ½): 0,5 · " + formatEuros(rates.halfHolidayRate));
                     } else if (curSunOrHol) {
                         p.holidaysAmount += rates.halfHolidayRate;
                         addEffectiveBucket(p, d, 0.5);
+                        p.festiveBreakdown.add("• " + dStr + " (Noche saliente ½): 0,5 · " + formatEuros(rates.halfHolidayRate));
                     }
                 } else {
                     if (GijonHolidaysEngine.isDoubleHoliday(d)) {
                         p.holidaysAmount += rates.holidayRate * 2.0;
                         p.effectiveHolidays += 2.0;
+                        p.festiveBreakdown.add("• " + dStr + " (" + shift.code + " · Doble festivo): 2,0 · " + formatEuros(rates.holidayRate * 2.0));
                     } else if (curSunOrHol) {
                         p.holidaysAmount += rates.holidayRate;
                         addEffectiveBucket(p, d, 1.0);
+                        p.festiveBreakdown.add("• " + dStr + " (" + shift.code + " · " + shortDayKind(d) + "): 1,0 · " + formatEuros(rates.holidayRate));
                     } else if (d.getDayOfWeek() == DayOfWeek.SATURDAY) {
                         p.holidaysAmount += rates.saturdayRate;
                         p.effectiveSaturdays += 1.0;
+                        p.festiveBreakdown.add("• " + dStr + " (" + shift.code + " · Sábado ½): 0,5 · " + formatEuros(rates.saturdayRate));
                     }
                 }
             }
@@ -225,6 +245,13 @@ public final class PayAndPointsEngine {
         p.pointsAmount = p.activePoints * rates.pointRate;
         p.totalGross = p.holidaysAmount + p.shiftsAmount + p.pointsAmount;
         return p;
+    }
+
+    private static String shortDayKind(LocalDate date) {
+        if (GijonHolidaysEngine.isPatronDay(date)) return "Patrón";
+        if (GijonHolidaysEngine.isHoliday(date)) return "Festivo";
+        if (date.getDayOfWeek() == DayOfWeek.SUNDAY) return "Domingo";
+        return "Sábado";
     }
 
     private static void addEffectiveBucket(PaySummary p, LocalDate targetDate, double weight) {

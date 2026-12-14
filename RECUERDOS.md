@@ -391,3 +391,8 @@
 - **Cero desborde en celdas (`MainActivity.java`):** el número del día se muestra limpio arriba y las insignias (`★`, `★★`, `★½`, `½`, `🛡️`) pasan a una micro-línea intermedia (`8.5sp`) entre el número y la letra del turno (`M/T/N/D`), evitando saltos de línea como el `25★★`.
 - **Día del Patrón (29-S):** degradado dorado-policial en el fondo de la celda, marco dorado grueso (`2.8dp`) e insignia `🛡️`.
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.15` y enviado `CalendarioDeTurno_Gijon_v0.4.15.apk` a Telegram.
+
+
+## Hito v0.4.16 (build 63 · 2026-12-14) — Desglose Táctil Día a Día en Tarjeta «Festivos ⓘ | Puntos»
+- **Tarjeta táctil (`MainActivity.java` + `PayAndPointsEngine.java`):** al tocar la tarjeta `Festivos ⓘ | Puntos`, se abre un BottomSheet *Liquid Glass* con el resumen de Sábados efectivos, Domingos efectivos, Festivos/Dobles/Patrón, Puntos y el listado exacto **día a día** de cada jornada que suma (`1,0`, `0,5` o `2,0`, incluyendo viernes noche y vísperas).
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.16` y enviado `CalendarioDeTurno_Gijon_v0.4.16.apk` a Telegram.
