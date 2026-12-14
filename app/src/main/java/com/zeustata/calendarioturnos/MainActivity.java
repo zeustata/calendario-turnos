@@ -217,10 +217,9 @@ public class MainActivity extends AppCompatActivity {
             payBg.setStroke((int) (1 * d), Color.parseColor("#4D94A3B8"));
             llPaySummary.setBackground(payBg);
         }
-        if (tvPayBreakdown != null) {
-            tvPayBreakdown.setClickable(true);
-            tvPayBreakdown.setFocusable(true);
-            tvPayBreakdown.setOnClickListener(v -> {
+        View btnPayRatesDropdown = findViewById(R.id.btn_pay_rates_dropdown);
+        if (btnPayRatesDropdown != null) {
+            btnPayRatesDropdown.setOnClickListener(v -> {
                 hapticTick(v);
                 showRatesBottomSheet();
             });
