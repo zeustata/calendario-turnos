@@ -262,8 +262,12 @@ public class MainActivity extends AppCompatActivity {
         renderAll();
         startHeroLivingEffects();
         setupGyroGlass();
+        lastResumeUpdateCheckMs = System.currentTimeMillis();
         AppUpdateManager.checkForUpdates(this, false, info -> showUpdateBadge(tvVersion));
     }
+
+    private long lastResumeUpdateCheckMs = 0L;
+    private static final long RESUME_UPDATE_CHECK_INTERVAL_MS = 5 * 60 * 1000L;
 
     @Override
     protected void onResume() {
@@ -273,6 +277,14 @@ public class MainActivity extends AppCompatActivity {
         }
         if (ambientParticles != null) {
             ambientParticles.start();
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastResumeUpdateCheckMs >= RESUME_UPDATE_CHECK_INTERVAL_MS) {
+            lastResumeUpdateCheckMs = now;
+            TextView tvVersion = findViewById(R.id.tv_version);
+            if (tvVersion != null) {
+                AppUpdateManager.checkForUpdates(this, false, info -> showUpdateBadge(tvVersion));
+            }
         }
     }
 

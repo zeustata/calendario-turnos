@@ -419,3 +419,8 @@
 ## Hito v0.4.20 (build 67 · 2026-12-14) — Diciembre 2026 Nítido (Tarifas 2026) y Aviso Histórico Orientativo
 - **Visibilidad de tarjeta económica (`MainActivity.java`):** diciembre 2026 se muestra al 100 % nítido (con sus tarifas de 2026), y el difuminado (`alpha = 0.45f`) pasa a aplicarse únicamente de **noviembre 2026 hacia atrás** con el texto prudente **`ℹ️ Estimación orientativa · Histórico anterior`**.
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.20` y enviado `CalendarioDeTurno_Gijon_v0.4.20.apk` a Telegram.
+
+
+## Hito v0.4.21 (build 68 · 2026-12-14) — Verificador Automático de Actualizaciones OTA en `onResume()`
+- **Chequeo al volver del segundo plano (`MainActivity.java`):** añadido `lastResumeUpdateCheckMs` con enfriamiento de 5 minutos en `onResume()` para que, aunque la app lleve horas o días abierta en segundo plano, compruebe automáticamente GitHub Releases y muestre el aviso OTA al volver a abrirla.
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.21` y enviado `CalendarioDeTurno_Gijon_v0.4.21.apk` a Telegram.
