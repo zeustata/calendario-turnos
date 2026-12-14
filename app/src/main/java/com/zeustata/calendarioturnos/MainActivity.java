@@ -1268,14 +1268,20 @@ public class MainActivity extends AppCompatActivity {
 
                     GradientDrawable bg = new GradientDrawable();
                     bg.setCornerRadius(12 * density);
-                    bg.setColor(getShiftBgColor(shift, isHoliday));
+                    if (isPatron) {
+                        int baseC = getShiftBgColor(shift, true);
+                        bg.setOrientation(GradientDrawable.Orientation.TL_BR);
+                        bg.setColors(new int[]{Color.parseColor("#B45309"), baseC});
+                    } else {
+                        bg.setColor(getShiftBgColor(shift, isHoliday));
+                    }
 
                     if (isToday) {
                         bg.setStroke((int) (3 * density), Color.parseColor("#F43F5E"));
                     } else if (isSelected) {
                         bg.setStroke((int) (2 * density), Color.parseColor("#38BDF8"));
                     } else if (isPatron) {
-                        bg.setStroke((int) (2.4f * density), Color.parseColor("#FACC15"));
+                        bg.setStroke((int) (2.8f * density), Color.parseColor("#FACC15"));
                     } else if (isPointActive) {
                         bg.setStroke((int) (2.2f * density), Color.parseColor("#FACC15"));
                     } else if (isDoubleHolCell) {
@@ -1291,27 +1297,44 @@ public class MainActivity extends AppCompatActivity {
                     }
                     cell.setBackground(bg);
                     if (isPointActive || isPatron) {
-                        cell.setElevation(4f * density);
+                        cell.setElevation(5f * density);
                     }
 
                     TextView tvDay = new TextView(this);
                     tvDay.setLayoutParams(new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
                     tvDay.setGravity(Gravity.CENTER);
-                    String dayLabel = isDoubleHolCell ? (dayNum + "★★")
-                            : (isNightHalfFestive ? (dayNum + "½")
-                                    : (isHoliday ? (dayNum + "★") : String.valueOf(dayNum)));
-                    tvDay.setText(dayLabel);
-                    tvDay.setTextSize(isDoubleHolCell ? 10.5f : ((isSunday || isSaturday || isHoliday || isNightEveFestive) ? 12f : 11f));
-                    tvDay.setTypeface(null, (isToday || isSunday || isSaturday || isHoliday || isNightEveFestive) ? Typeface.BOLD : Typeface.NORMAL);
-                    boolean isLightCell = (shift == ShiftType.L);
-                    tvDay.setTextColor((isHoliday || isDoubleHolCell) ? Color.parseColor("#FDE047")
+                    tvDay.setIncludeFontPadding(false);
+                    tvDay.setText(String.valueOf(dayNum));
+                    tvDay.setTextSize((isSunday || isSaturday || isHoliday || isNightEveFestive || isPatron) ? 12f : 11f);
+                    tvDay.setTypeface(null, (isToday || isSunday || isSaturday || isHoliday || isNightEveFestive || isPatron) ? Typeface.BOLD : Typeface.NORMAL);
+                    boolean isLightCell = (shift == ShiftType.L) && !isPatron;
+                    tvDay.setTextColor((isHoliday || isDoubleHolCell || isPatron) ? Color.parseColor("#FDE047")
                             : (isNightHalfFestive ? Color.parseColor("#FB7185")
                                     : (isSunday ? Color.parseColor("#FF1744")
                                             : ((isSaturday || isNightEveFestive) ? Color.parseColor("#FF9100")
                                                     : (isLightCell ? Color.parseColor("#0F172A") : Color.parseColor("#E2E8F0"))))));
-                    if ((!isLightCell && (isSunday || isSaturday || isHoliday || isNightEveFestive || isDoubleHolCell)) || (isLightCell && (isHoliday || isDoubleHolCell))) {
+                    if ((!isLightCell && (isSunday || isSaturday || isHoliday || isNightEveFestive || isDoubleHolCell || isPatron)) || (isLightCell && (isHoliday || isDoubleHolCell))) {
                         tvDay.setShadowLayer(3f, 0f, 1.5f, Color.parseColor("#E6000000"));
+                    }
+
+                    String badgeSymbol = isPatron ? "🛡️"
+                            : (isDoubleHolCell ? "★★"
+                                    : ((isHoliday && isNightHalfFestive) ? "★½"
+                                            : (isNightHalfFestive ? "½"
+                                                    : (isHoliday ? "★" : null))));
+                    TextView tvBadge = null;
+                    if (badgeSymbol != null) {
+                        tvBadge = new TextView(this);
+                        tvBadge.setLayoutParams(new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                        tvBadge.setGravity(Gravity.CENTER);
+                        tvBadge.setIncludeFontPadding(false);
+                        tvBadge.setText(badgeSymbol);
+                        tvBadge.setTextSize(8.5f);
+                        tvBadge.setTypeface(null, Typeface.BOLD);
+                        tvBadge.setTextColor((isNightHalfFestive && !isHoliday) ? Color.parseColor("#FB7185") : Color.parseColor("#FDE047"));
+                        tvBadge.setShadowLayer(2f, 0f, 1f, Color.parseColor("#E6000000"));
                     }
 
                     TextView tvShift = new TextView(this);
@@ -1336,6 +1359,9 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     cell.addView(tvDay);
+                    if (tvBadge != null) {
+                        cell.addView(tvBadge);
+                    }
                     cell.addView(tvShift);
 
                     if (isToday) {
@@ -1498,7 +1524,7 @@ public class MainActivity extends AppCompatActivity {
         llKpiRow2.setVisibility(View.VISIBLE);
 
         llKpiRow1.addView(buildMultiColorShiftsTile(s.mornings, s.afternoons, s.nights, s.offDays, currentGroup.isThreeShifts));
-        llKpiRow2.addView(buildTriColorHolidayTile(pay.effectiveSaturdays, pay.effectiveSundays, pay.effectiveHolidays, pay.activePoints));
+        llKpiRow2.addView(buildTriColorHolidayTile(pay.effectiveSaturdays, pay.effectiveSundays, pay.effectiveHolidays, pay.activePoints, currentMonth.getYear() >= 2027));
 
         tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(pay.totalGross));
 
@@ -1590,7 +1616,18 @@ public class MainActivity extends AppCompatActivity {
         );
     }
 
-    private View buildTriColorHolidayTile(double saturdays, double sundays, double holidays, double activePoints) {
+    private View buildTriColorHolidayTile(double saturdays, double sundays, double holidays, double activePoints, boolean unified2027) {
+        if (unified2027) {
+            double totalFestives = saturdays + sundays + holidays;
+            return buildSegmentedKpiRow(
+                    new String[]{
+                            PayAndPointsEngine.formatCount(totalFestives),
+                            PayAndPointsEngine.formatPoints(activePoints)
+                    },
+                    new String[]{"Festivos", "Puntos"},
+                    new String[]{"#FB923C", "#FBBF24"}
+            );
+        }
         return buildSegmentedKpiRow(
                 new String[]{
                         PayAndPointsEngine.formatCount(saturdays),

@@ -384,3 +384,10 @@
   - **Dobles festivos (25 dic, 1 ene y noches 24/31 dic):** dos estrellitas **`★★`**.
   - **Viernes noche / víspera de festivo noche (1,0):** número y borde en **naranja ámbar (`#FF9100`)**.
   - **Domingo noche / festivo noche (0,5):** indicador **`½`** y borde en **coral suave (`#FB7185`)**.
+
+
+## Hito v0.4.15 (build 62 · 2026-12-14) — Festivos Unificados 2027, Insignias Bajo el Número (★/★★/★½/🛡️) y Patrón 29-S Destacado
+- **Tarjeta KPI unificada en 2027+ (`MainActivity.java`):** en años >= 2027 (donde sábados, domingos y festivos valen todos `51,19 €`), la fila inferior se simplifica a 2 columnas limpias al 50 %: **`Festivos`** (suma total, ej. `4,5`) y **`Puntos`**. En 2026 se mantiene el desglose de 4 columnas.
+- **Cero desborde en celdas (`MainActivity.java`):** el número del día se muestra limpio arriba y las insignias (`★`, `★★`, `★½`, `½`, `🛡️`) pasan a una micro-línea intermedia (`8.5sp`) entre el número y la letra del turno (`M/T/N/D`), evitando saltos de línea como el `25★★`.
+- **Día del Patrón (29-S):** degradado dorado-policial en el fondo de la celda, marco dorado grueso (`2.8dp`) e insignia `🛡️`.
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.4.15` y enviado `CalendarioDeTurno_Gijon_v0.4.15.apk` a Telegram.
