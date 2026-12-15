@@ -23,6 +23,7 @@ public final class PayAndPointsEngine {
 
     public static final double RATE_PER_POINT = 15.00;
     public static final double LINEAR_PRODUCTIVITY_2027 = 766.75;
+    public static final double LINEAR_PRODUCTIVITY_2028 = 785.50;
 
     private PayAndPointsEngine() {}
 
@@ -167,10 +168,10 @@ public final class PayAndPointsEngine {
                         group, uncheckedDates, overrides);
                 p.payoutAmount = p.payoutPoints * RATE_PER_POINT;
             }
-            // Productividad Lineal fija trimestral (766,75 €): Ene, Abr, Jul y Oct desde 01/01/2027 (incl. Ene 2027)
+            // Productividad Lineal fija trimestral: 766,75 € en 2027 y 785,50 € desde 2028 (Ene, Abr, Jul, Oct)
             if (month == 1 || month == 4 || month == 7 || month == 10) {
                 p.isLinearPayoutMonth = true;
-                p.linearPayoutAmount = LINEAR_PRODUCTIVITY_2027;
+                p.linearPayoutAmount = (year >= 2028) ? LINEAR_PRODUCTIVITY_2028 : LINEAR_PRODUCTIVITY_2027;
             }
             // En el total mensual cobrado entran la Productividad Lineal y la Variable cuando corresponde cobrarlas
             p.totalGross = p.holidaysAmount + p.shiftsAmount

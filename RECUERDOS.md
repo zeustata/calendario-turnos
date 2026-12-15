@@ -455,3 +455,8 @@
 ## Hito v0.5.4 (build 73 · 2026-12-14) — Escudo Oficial Unificado en Cabecera de la App
 - **Cabecera (`activity_main.xml`):** actualizado el medallón circular junto a «CalendarioDeTurno Gijón» para mostrar también `@drawable/escudo_policia_gijon` sobre `#1A5296`, unificando el escudo en el icono del escritorio, la cabecera interna y el PDF del Anuario.
 - **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.4` y enviado `CalendarioDeTurno_Gijon_v0.5.4.apk` a Telegram.
+
+
+## Hito v0.5.5 (build 74 · 2026-12-15) — Subida de Productividad Lineal a 785,50 € desde 2028
+- **Motor económico (`PayAndPointsEngine.java`):** la Productividad Lineal fija trimestral (Ene, Abr, Jul, Oct) se mantiene en **`766,75 €`** en **2027** y sube automáticamente a **`785,50 €`** a partir del **`01/01/2028`** (`year >= 2028`).
+- **Entrega OTA + Telegram:** publicada GitHub Release `v0.5.5` y enviado `CalendarioDeTurno_Gijon_v0.5.5.apk` a Telegram.
