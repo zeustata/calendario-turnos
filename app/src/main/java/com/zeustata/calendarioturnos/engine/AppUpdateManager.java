@@ -331,6 +331,21 @@ public final class AppUpdateManager {
         void onError(String message);
     }
 
+    private static boolean isTrustedGithubApkUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.isEmpty()) return false;
+        try {
+            URL u = new URL(rawUrl);
+            if (!"https".equalsIgnoreCase(u.getProtocol())) return false;
+            String host = u.getHost() != null ? u.getHost().toLowerCase() : "";
+            String path = u.getPath() != null ? u.getPath() : "";
+            if ("github.com".equals(host) && path.startsWith("/zeustata/calendario-turnos/")) return true;
+            return "objects.githubusercontent.com".equals(host)
+                    || "release-assets.githubusercontent.com".equals(host);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private static void downloadApk(Context context, String downloadUrl, DownloadCallback cb) {
         EXECUTOR.execute(() -> {
             HttpURLConnection conn = null;
@@ -338,6 +353,10 @@ public final class AppUpdateManager {
                 String currentUrl = downloadUrl;
                 int redirects = 0;
                 while (redirects < 5) {
+                    if (!isTrustedGithubApkUrl(currentUrl)) {
+                        MAIN.post(() -> cb.onError("URL de actualización bloqueada por seguridad."));
+                        return;
+                    }
                     URL url = new URL(currentUrl);
                     conn = (HttpURLConnection) url.openConnection();
                     conn.setInstanceFollowRedirects(false);

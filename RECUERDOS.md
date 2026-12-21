@@ -1,5 +1,10 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## 🛡️ Blindaje de Ciberseguridad (2026-12-21 · Pendiente de push/Release)
+- **`AndroidManifest.xml`:** Desactivado `android:allowBackup="false"`, añadido `android:fullBackupContent="false"` y `android:usesCleartextTraffic="false"`.
+- **`AppUpdateManager.java`:** Validación estricta HTTPS + lista blanca de dominios oficiales de GitHub (`isTrustedGithubApkUrl`) tanto en la URL inicial como en cada salto de redirección antes de descargar el APK.
+- **Verificación local:** `gradlew compileDebugJavaWithJavac` superado (`BUILD SUCCESSFUL`).
+
 ## 🔔 Norma Obligatoria de Despliegue (GitHub + Release + Buzón de Telegram)
 - **Regla específica de este proyecto (`Calendario_Turnos`):** mientras los únicos testers sean Lendo y Adrián, cada vez que Lendo dé el visto bueno («písale») a un cambio, compilar, hacer `git push origin main`, **publicar la GitHub Release OTA (`vX.Y.Z`)** con el APK adjunto y enviarlo a Telegram directamente en el mismo flujo.
 - Cada vez que Lendo ordene subir una nueva versión de **CalendarioDeTurno Gijón** a GitHub (`zeustata/calendario-turnos`), además de `git push origin main` es **OBLIGATORIO**:
