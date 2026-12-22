@@ -1,5 +1,10 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.1 (build 80) — Fix 9–10 Ene `AP_3TURNOS` + Changelog Integrado (2026-12-22)
+- **`PayAndPointsEngine.java`:** Corregidos sábado `9 ene` y domingo `10 ene 2027` en **`AP_3TURNOS`** de `1,0` a **`1,5 puntos`** (fin de semana en periodo no lectivo, antes del inicio del cole el lunes 11). `AN_2TURNOS` y `CN_3TURNOS` libraban esos días.
+- **`MainActivity.java` + `CHANGELOG.md` (Ley 13):** Añadido modal interactivo de novedades (`showChangelogBottomSheet()`, reutilizando `bottom_sheet_rates.xml`) con disparo automático al actualizar (`CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.1"`, retardo `800 ms`), accesible tocando la versión en cabecera, y con acción directa *"Toca aquí para buscar actualizaciones ahora"*.
+- **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.6.1.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.6.1` y enviado a Telegram.
+
 ## ⭐ v0.6.0 (build 79) — Puntos Oficiales Grupo AP (3T) 2027 + «Fase Beta» en Cabecera (2026-12-22)
 - **`PayAndPointsEngine.java`:** Cargados los 12 meses de puntos oficiales **2027** para **`AP_3TURNOS`** (`1`, `1,5` y `2` puntos, incluyendo los festivos con puntos: `1 ene (T)`, `25–26 mar (M)`, `29 jun (T)`, `12 oct (T)` = `1,5 p`; `1 may (M)`, `8 sep (T)` = `1 p`; `16 ago (M)`, `24–25 dic (T)` = `2 p`). *Aviso de auditoría para revisar con Adrián:* `25 dic (T)` aparece en amarillo (`2 p`) en el cuadrante, aunque el punto 3.1 cita *Año Nuevo y Navidad (mañana)*.
 - **`MainActivity.java`:** Añadida la etiqueta **`Fase Beta`** en la cabecera entre la versión y `Gijón` (`vX.Y.Z · Fase Beta · Gijón · Grupo`).

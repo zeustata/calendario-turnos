@@ -69,6 +69,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String PREFS_NAME = "calendario_turnos_prefs";
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
+    private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.1";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -172,8 +174,16 @@ public class MainActivity extends AppCompatActivity {
         tvVersion = findViewById(R.id.tv_version);
         tvVersion.setOnClickListener(v -> {
             hapticTick(v);
-            AppUpdateManager.checkForUpdates(this, true, info -> showUpdateBadge(tvVersion));
+            showChangelogBottomSheet();
         });
+        tvVersion.postDelayed(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                String seen = prefs.getString(KEY_LAST_CHANGELOG_VERSION, "");
+                if (!CURRENT_CHANGELOG_PROMPT_VERSION.equals(seen)) {
+                    showChangelogBottomSheet();
+                }
+            }
+        }, 800);
 
         btnGroupSelector = findViewById(R.id.btn_group_selector);
         btnEditAbsences = findViewById(R.id.btn_edit_absences);
@@ -363,6 +373,56 @@ public class MainActivity extends AppCompatActivity {
             tv.getPaint().setShader(shader);
             tv.invalidate();
         });
+    }
+
+    private void showChangelogBottomSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = getLayoutInflater().inflate(R.layout.bottom_sheet_rates, null);
+
+        TextView tvTitle = sheet.findViewById(R.id.tv_rates_title);
+        TextView tvBody = sheet.findViewById(R.id.tv_rates_body);
+        TextView tvNote = sheet.findViewById(R.id.tv_rates_note);
+
+        tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
+        StringBuilder sb = new StringBuilder();
+        sb.append("v0.6.1 (build 80) · 22/12/2026\n");
+        sb.append("• Corregido Grupo AP (3T): sábado 9 y domingo 10 de enero 2027 pasan a +1.5 puntos (fin de semana no lectivo).\n");
+        sb.append("• Añadido este historial de novedades (toca la versión para abrirlo cuando quieras).\n\n");
+
+        sb.append("v0.6.0 (build 79) · 22/12/2026\n");
+        sb.append("• Cargados los puntos 2027 de Grupo AP (3T).\n");
+        sb.append("• Añadida etiqueta «Fase Beta» en la cabecera.\n\n");
+
+        sb.append("v0.5.9 (build 78) · 22/12/2026\n");
+        sb.append("• Cargados los puntos 2027 de Grupo CN (3T).\n");
+        sb.append("• Horarios reales en la leyenda del anuario PDF.\n\n");
+
+        sb.append("v0.5.8 (build 77) · 22/12/2026\n");
+        sb.append("• Etiquetas cortas bajo cada sigla en Marcar Ausencia (Vacac., A. Propio, B. Laboral, B. No Lab., Licencia).\n\n");
+
+        sb.append("v0.5.7 (build 76) · 22/12/2026\n");
+        sb.append("• Cargados los puntos 2027 de Grupo AN (2T) con formato +1 / +1.5 / +2.\n");
+        sb.append("• Estrella de festivo junto al número del día para que quepan los puntos.");
+        tvBody.setText(sb.toString());
+
+        tvNote.setText("Toca aquí para buscar actualizaciones ahora");
+        tvNote.setTextColor(Color.parseColor("#38BDF8"));
+        tvNote.setOnClickListener(v -> {
+            hapticTick(v);
+            dialog.dismiss();
+            AppUpdateManager.checkForUpdates(this, true, info -> showUpdateBadge(tvVersion));
+        });
+
+        dialog.setOnDismissListener(d ->
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                        .putString(KEY_LAST_CHANGELOG_VERSION, CURRENT_CHANGELOG_PROMPT_VERSION).apply()
+        );
+        dialog.setContentView(sheet);
+        if (dialog.getWindow() != null) {
+            View bs = dialog.getWindow().findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bs != null) bs.setBackgroundColor(Color.TRANSPARENT);
+        }
+        dialog.show();
     }
 
     private void showUpdateBadge(TextView tv) {

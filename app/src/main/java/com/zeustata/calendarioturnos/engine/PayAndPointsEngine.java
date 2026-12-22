@@ -178,8 +178,8 @@ public final class PayAndPointsEngine {
         putPts(CN_3T_POINTS_2027, 2027, 12, 2.0, 31);
 
         // GRUPO AP (3T) · 2027 — puntos oficiales cargados desde el cuadrante anual
-        putPts(AP_3T_POINTS_2027, 2027, 1, 1.0, 8, 9, 10, 22, 23);
-        putPts(AP_3T_POINTS_2027, 2027, 1, 1.5, 1);
+        putPts(AP_3T_POINTS_2027, 2027, 1, 1.0, 8, 22, 23);
+        putPts(AP_3T_POINTS_2027, 2027, 1, 1.5, 1, 9, 10);
 
         putPts(AP_3T_POINTS_2027, 2027, 2, 1.0, 13, 14, 26, 27);
         putPts(AP_3T_POINTS_2027, 2027, 2, 1.5, 6);
