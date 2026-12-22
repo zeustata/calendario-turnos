@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.3 (build 82) — Acceso Directo a Actualización desde la Versión (2026-12-22)
+- **`MainActivity.java`:** Cuando `hasPendingUpdate` es `true` (`● Actualización disponible`), tocar `tvVersion` lanza directamente `AppUpdateManager.checkForUpdates(...)`. En caso contrario, abre el changelog con el botón manual de búsqueda de actualizaciones.
+- **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.6.3.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.6.3` y enviado a Telegram.
+
 ## ⭐ v0.6.2 (build 81) — Fix 25 Dic `AP_3TURNOS` a 1,5 Puntos (2026-12-22)
 - **`PayAndPointsEngine.java`:** Corregido `25 dic 2027 (T)` en **`AP_3TURNOS`** de `2,0` a **`1,5 puntos`** (azul, error de lectura de color en la imagen anterior). Los 3 cuadrantes cargados (`AN_2T`, `CN_3T`, `AP_3T`) quedan 100 % sin conflictos.
 - **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.6.2.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.6.2` y enviado a Telegram.

@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.2";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.3";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -174,7 +174,11 @@ public class MainActivity extends AppCompatActivity {
         tvVersion = findViewById(R.id.tv_version);
         tvVersion.setOnClickListener(v -> {
             hapticTick(v);
-            showChangelogBottomSheet();
+            if (hasPendingUpdate) {
+                AppUpdateManager.checkForUpdates(this, true, info -> showUpdateBadge(tvVersion));
+            } else {
+                showChangelogBottomSheet();
+            }
         });
         tvVersion.postDelayed(() -> {
             if (!isFinishing() && !isDestroyed()) {
@@ -385,6 +389,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.6.3 (build 82) · 22/12/2026\n");
+        sb.append("• Si hay actualización disponible (●), tocar la versión lanza la actualización directamente.\n\n");
+
         sb.append("v0.6.2 (build 81) · 22/12/2026\n");
         sb.append("• Corregido Grupo AP (3T): 25 dic (Navidad tarde) pasa a +1.5 puntos (azul).\n\n");
 

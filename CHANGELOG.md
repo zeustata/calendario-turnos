@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.6.3 (build 82) — 2026-12-22
+- Si hay actualización disponible (`● Actualización disponible`), tocar la línea de versión lanza la actualización directamente en lugar del changelog.
+
 ## v0.6.2 (build 81) — 2026-12-22
 - **Corrección `AP_3TURNOS · 2027`:** `25 dic` (Navidad tarde) pasa de `2,0` a **`1,5 puntos`** (azul).
 
