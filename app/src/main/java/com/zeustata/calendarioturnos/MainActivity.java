@@ -901,7 +901,9 @@ public class MainActivity extends AppCompatActivity {
         }
         body.append("• Plus de Tarde: ").append(PayAndPointsEngine.formatEuros(r.afternoonRate)).append("\n");
         body.append("• Plus de Noche: ").append(PayAndPointsEngine.formatEuros(r.nightRate)).append("\n");
-        body.append("• Productividad puntos: ").append(PayAndPointsEngine.formatEuros(r.pointRate)).append(" / punto\n\n");
+        body.append("• Productividad puntos: ").append(PayAndPointsEngine.formatEuros(r.pointRate)).append(" / punto\n");
+        body.append("• Prolongación: 30 a 60 m = 0,5 puntos · +60 m = 1 punto\n");
+        body.append("• Jornada extra de +4 horas = 1 punto\n\n");
         body.append("Refuerzos (Próximamente):\n");
         body.append("• Normales: Próximamente\n");
         body.append("• Festivos: Próximamente\n");
@@ -1271,7 +1273,7 @@ public class MainActivity extends AppCompatActivity {
                     boolean isSunday = date.getDayOfWeek() == DayOfWeek.SUNDAY;
                     boolean isToday = date.equals(today);
                     boolean isSelected = date.equals(selectedDate);
-                    double dayPoints = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date) : 0.0;
+                    double dayPoints = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date, currentGroup) : 0.0;
                     boolean hasPoints = dayPoints > 0;
                     String absenceCode = dayAbsences.get(date.toString());
                     boolean hasAbsence = absenceCode != null;
@@ -1355,7 +1357,7 @@ public class MainActivity extends AppCompatActivity {
                         tvBadge.setGravity(Gravity.CENTER);
                         tvBadge.setIncludeFontPadding(false);
                         tvBadge.setText(badgeSymbol);
-                        tvBadge.setTextSize(8.5f);
+                        tvBadge.setTextSize(isDoubleHolCell ? 6.5f : 8.5f);
                         tvBadge.setTypeface(null, Typeface.BOLD);
                         tvBadge.setTextColor((isNightHalfFestive && !isHoliday) ? Color.parseColor("#FB7185") : Color.parseColor("#FDE047"));
                         tvBadge.setShadowLayer(2f, 0f, 1f, Color.parseColor("#E6000000"));
@@ -1382,9 +1384,21 @@ public class MainActivity extends AppCompatActivity {
                         tvShift.setTextColor(getShiftTextColor(shift));
                     }
 
-                    cell.addView(tvDay);
                     if (tvBadge != null) {
-                        cell.addView(tvBadge);
+                        LinearLayout topRow = new LinearLayout(this);
+                        topRow.setOrientation(LinearLayout.HORIZONTAL);
+                        topRow.setGravity(Gravity.CENTER);
+                        topRow.setLayoutParams(new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                        topRow.addView(tvDay);
+                        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                        badgeLp.leftMargin = (int) ((isDoubleHolCell ? 0.5f : 1.5f) * density);
+                        tvBadge.setLayoutParams(badgeLp);
+                        topRow.addView(tvBadge);
+                        cell.addView(topRow);
+                    } else {
+                        cell.addView(tvDay);
                     }
                     cell.addView(tvShift);
 
@@ -1417,7 +1431,7 @@ public class MainActivity extends AppCompatActivity {
                         tvPts.setGravity(Gravity.CENTER);
                         tvPts.setMaxLines(1);
                         tvPts.setPadding((int) (4.5f * density), (int) (0.5f * density), (int) (4.5f * density), (int) (0.5f * density));
-                        tvPts.setText(PayAndPointsEngine.formatPoints(dayPoints));
+                        tvPts.setText(PayAndPointsEngine.formatPointPill(dayPoints));
                         tvPts.setTextSize(8.5f);
                         tvPts.setTypeface(null, Typeface.BOLD);
 
@@ -1520,7 +1534,7 @@ public class MainActivity extends AppCompatActivity {
         if (holidayName != null) {
             sb.append("\n★ Festivo: ").append(holidayName);
         }
-        double pts = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date) : 0.0;
+        double pts = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date, currentGroup) : 0.0;
         if (pts > 0) {
             boolean active = (absenceCode == null);
             if (active) {

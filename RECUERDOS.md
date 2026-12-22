@@ -1,5 +1,13 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.5.7 (build 76) — Puntos Oficiales Grupo AN (2T) 2027 + Estrella en Fila Superior (2026-12-22)
+- **`PayAndPointsEngine.java`:** Cargados los 12 meses de puntos oficiales **2027** para **`AN_2TURNOS`** (`1`, `1,5` y `2` puntos, incluyendo los días festivos con puntos: `6 ene`, `9 feb`, `1 nov`, `6`, `8` y `31 dic` con `1,5`). Añadidos `getPointsForDate(date, group)` y `formatPointPill(pts)` (`+1`, `+1.5`, `+2`).
+- **`MainActivity.java`:**
+  - Pastilla de puntos bajo el turno con formato `+1`, `+1.5`, `+2` sin alterar el color de las celdas.
+  - En festivos, la estrella (`★` / `★★`) pasa a la **misma fila superior que el número del día** (`6★`, con `★★` en `6.5sp` y margen mínimo `0.5dp` para que `25★★` no desborde) evitando que la pastilla de puntos se recorte.
+  - Añadidas al bloque de reglas de puntos en `showRatesBottomSheet()`: *Prolongación: 30 a 60 m = 0,5 puntos · +60 m = 1 punto* y *Jornada extra de +4 horas = 1 punto*.
+- **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.5.7.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.5.7` y enviado a Telegram.
+
 ## 🛡️ v0.5.6 (build 75) — Blindaje de Ciberseguridad (2026-12-22)
 - **`AndroidManifest.xml`:** Desactivado `android:allowBackup="false"`, añadido `android:fullBackupContent="false"` y `android:usesCleartextTraffic="false"`.
 - **`AppUpdateManager.java`:** Validación estricta HTTPS + lista blanca de dominios oficiales de GitHub (`isTrustedGithubApkUrl`) tanto en la URL inicial como en cada salto de redirección antes de descargar el APK.

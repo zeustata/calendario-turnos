@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -102,11 +103,77 @@ public final class PayAndPointsEngine {
         return String.format(new Locale("es", "ES"), "%.1f", val);
     }
 
+    private static final Map<LocalDate, Double> AN_2T_POINTS_2027 = new HashMap<>();
+
+    static {
+        // GRUPO AN (2T) · 2027 — puntos oficiales cargados desde el cuadrante anual
+        putPts(AN_2T_POINTS_2027, 2027, 1, 1.0, 4, 7, 16, 17, 30, 31);
+        putPts(AN_2T_POINTS_2027, 2027, 1, 1.5, 2, 3, 5, 6);
+
+        putPts(AN_2T_POINTS_2027, 2027, 2, 1.0, 20, 21);
+        putPts(AN_2T_POINTS_2027, 2027, 2, 1.5, 7, 8, 9);
+
+        putPts(AN_2T_POINTS_2027, 2027, 3, 1.0, 6, 7);
+        putPts(AN_2T_POINTS_2027, 2027, 3, 1.5, 20, 27, 28);
+
+        putPts(AN_2T_POINTS_2027, 2027, 4, 1.0, 10, 11, 24, 25);
+
+        putPts(AN_2T_POINTS_2027, 2027, 5, 1.0, 2, 15, 16, 29, 30);
+
+        putPts(AN_2T_POINTS_2027, 2027, 6, 1.0, 12, 19, 20);
+
+        putPts(AN_2T_POINTS_2027, 2027, 7, 1.0, 1, 2, 5, 6, 13, 14, 15, 16, 26, 27, 28, 29, 30);
+        putPts(AN_2T_POINTS_2027, 2027, 7, 2.0, 3, 4, 17, 18, 25);
+
+        putPts(AN_2T_POINTS_2027, 2027, 8, 1.0, 6, 18, 19, 20, 23, 30, 31);
+        putPts(AN_2T_POINTS_2027, 2027, 8, 2.0, 7, 8, 9, 10, 11, 21, 22);
+
+        putPts(AN_2T_POINTS_2027, 2027, 9, 1.0, 1, 2, 3, 11, 12, 25, 26);
+        putPts(AN_2T_POINTS_2027, 2027, 9, 1.5, 4);
+
+        putPts(AN_2T_POINTS_2027, 2027, 10, 1.0, 17);
+        putPts(AN_2T_POINTS_2027, 2027, 10, 1.5, 9, 10, 30, 31);
+
+        putPts(AN_2T_POINTS_2027, 2027, 11, 1.0, 13, 14, 27);
+        putPts(AN_2T_POINTS_2027, 2027, 11, 1.5, 1);
+
+        putPts(AN_2T_POINTS_2027, 2027, 12, 1.0, 18, 19, 28, 29, 30);
+        putPts(AN_2T_POINTS_2027, 2027, 12, 1.5, 4, 5, 6, 7, 8, 31);
+    }
+
+    private static void putPts(Map<LocalDate, Double> map, int year, int month, double pts, int... days) {
+        for (int day : days) {
+            map.put(LocalDate.of(year, month, day), pts);
+        }
+    }
+
     /**
-     * Puntos por fecha (pendiente de cargar el calendario oficial de puntos).
+     * Puntos por fecha (compatibilidad).
      */
     public static double getPointsForDate(LocalDate date) {
+        return getPointsForDate(date, null);
+    }
+
+    /**
+     * Puntos oficiales por fecha y grupo.
+     */
+    public static double getPointsForDate(LocalDate date, ShiftGroup group) {
+        if (date == null || group == null) return 0.0;
+        if (group == ShiftGroup.AN_2TURNOS && date.getYear() == 2027) {
+            Double pts = AN_2T_POINTS_2027.get(date);
+            return pts != null ? pts : 0.0;
+        }
         return 0.0;
+    }
+
+    /**
+     * Formato compacto para la pastilla bajo el turno en el calendario (+1, +1.5, +2).
+     */
+    public static String formatPointPill(double pts) {
+        if (Math.abs(pts - Math.rint(pts)) < 0.001) {
+            return "+" + ((int) Math.rint(pts));
+        }
+        return String.format(Locale.US, "+%.1f", pts);
     }
 
     public static String formatPoints(double pts) {
@@ -192,7 +259,7 @@ public final class PayAndPointsEngine {
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
             ShiftType shift = ShiftCalendarEngine.getEffectiveShift(d, group, overrides);
             if (!shift.isWorkDay()) continue;
-            double pts = getPointsForDate(d);
+            double pts = getPointsForDate(d, group);
             if (pts > 0 && (uncheckedDates == null || !uncheckedDates.contains(d.toString()))) {
                 sum += pts;
             }
@@ -311,7 +378,7 @@ public final class PayAndPointsEngine {
                 }
             }
 
-            double pts = getPointsForDate(d);
+            double pts = getPointsForDate(d, group);
             if (pts > 0) {
                 p.totalPossiblePoints += pts;
                 if (uncheckedDates == null || !uncheckedDates.contains(d.toString())) {
