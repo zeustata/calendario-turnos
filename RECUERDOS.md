@@ -1,5 +1,10 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.0 (build 79) — Puntos Oficiales Grupo AP (3T) 2027 + «Fase Beta» en Cabecera (2026-12-22)
+- **`PayAndPointsEngine.java`:** Cargados los 12 meses de puntos oficiales **2027** para **`AP_3TURNOS`** (`1`, `1,5` y `2` puntos, incluyendo los festivos con puntos: `1 ene (T)`, `25–26 mar (M)`, `29 jun (T)`, `12 oct (T)` = `1,5 p`; `1 may (M)`, `8 sep (T)` = `1 p`; `16 ago (M)`, `24–25 dic (T)` = `2 p`). *Aviso de auditoría para revisar con Adrián:* `25 dic (T)` aparece en amarillo (`2 p`) en el cuadrante, aunque el punto 3.1 cita *Año Nuevo y Navidad (mañana)*.
+- **`MainActivity.java`:** Añadida la etiqueta **`Fase Beta`** en la cabecera entre la versión y `Gijón` (`vX.Y.Z · Fase Beta · Gijón · Grupo`).
+- **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.6.0.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.6.0` y enviado a Telegram.
+
 ## ⭐ v0.5.9 (build 78) — Puntos Oficiales Grupo CN (3T) 2027 + Horarios Reales en PDF (2026-12-22)
 - **`PayAndPointsEngine.java`:** Cargados los 12 meses de puntos oficiales **2027** para **`CN_3TURNOS`** (`1`, `1,5` y `2` puntos, auditados contra las reglas de 3 Turnos y el criterio de Adrián). Incluye los festivos con puntos: `6 ene (N)` `1 p`, `1 nov (T)` / `6 dic (T)` / `8 dic (T)` `1,5 p`, y `31 dic (N)` `2 p`.
 - **`AnnualPdfExporter.java`:** Actualizada la leyenda horaria del anuario PDF a los horarios reales de los turnos (`M: 06:50–15:10`, `T: 14:50–23:10`, `N: 23:00–07:10`).

@@ -375,7 +375,7 @@ public class MainActivity extends AppCompatActivity {
         String shortGroup = currentGroup.displayName
                 .replace("2 Turnos · ", "2T ")
                 .replace("3 Turnos · ", "3T ");
-        String base = "v" + BuildConfig.VERSION_NAME + " · Gijón · " + shortGroup;
+        String base = "v" + BuildConfig.VERSION_NAME + " · Fase Beta · Gijón · " + shortGroup;
         if (hasPendingUpdate) {
             String full = base + "  ● Actualización disponible";
             SpannableString ss = new SpannableString(full);
