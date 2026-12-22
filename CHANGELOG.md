@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.6.4 (build 83) — 2026-12-22
+- Añadido `ScrollView` a `bottom_sheet_rates.xml` para que el Changelog y el botón de buscar actualizaciones sean siempre accesibles y desplazables en cualquier pantalla.
+
 ## v0.6.3 (build 82) — 2026-12-22
 - Si hay actualización disponible (`● Actualización disponible`), tocar la línea de versión lanza la actualización directamente en lugar del changelog.
 

@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.4 (build 83) — ScrollView en Changelog (2026-12-22)
+- **`bottom_sheet_rates.xml`:** Envuelto el contenido en un `ScrollView` para que el Changelog no se corte nunca en móviles compactos y el botón azul *«Toca aquí para buscar actualizaciones ahora»* sea siempre visible al desplazar.
+- **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.6.4.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.6.4` y enviado a Telegram.
+
 ## ⭐ v0.6.3 (build 82) — Acceso Directo a Actualización desde la Versión (2026-12-22)
 - **`MainActivity.java`:** Cuando `hasPendingUpdate` es `true` (`● Actualización disponible`), tocar `tvVersion` lanza directamente `AppUpdateManager.checkForUpdates(...)`. En caso contrario, abre el changelog con el botón manual de búsqueda de actualizaciones.
 - **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.6.3.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.6.3` y enviado a Telegram.

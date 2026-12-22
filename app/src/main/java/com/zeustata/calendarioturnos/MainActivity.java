@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.3";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.4";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -389,6 +389,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.6.4 (build 83) · 22/12/2026\n");
+        sb.append("• Añadido ScrollView al Changelog para que nunca se corte y siempre sea visible el botón de buscar actualizaciones.\n\n");
+
         sb.append("v0.6.3 (build 82) · 22/12/2026\n");
         sb.append("• Si hay actualización disponible (●), tocar la versión lanza la actualización directamente.\n\n");
 
