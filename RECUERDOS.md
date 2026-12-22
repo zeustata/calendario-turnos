@@ -1,8 +1,35 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.5.9 (build 78) — Puntos Oficiales Grupo CN (3T) 2027 + Horarios Reales en PDF (2026-12-22)
+- **`PayAndPointsEngine.java`:** Cargados los 12 meses de puntos oficiales **2027** para **`CN_3TURNOS`** (`1`, `1,5` y `2` puntos, auditados contra las reglas de 3 Turnos y el criterio de Adrián). Incluye los festivos con puntos: `6 ene (N)` `1 p`, `1 nov (T)` / `6 dic (T)` / `8 dic (T)` `1,5 p`, y `31 dic (N)` `2 p`.
+- **`AnnualPdfExporter.java`:** Actualizada la leyenda horaria del anuario PDF a los horarios reales de los turnos (`M: 06:50–15:10`, `T: 14:50–23:10`, `N: 23:00–07:10`).
+- **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.5.9.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.5.9` y enviado a Telegram.
+
 ## 🏷️ v0.5.8 (build 77) — Etiquetas Cortas en «Marcar Ausencia» (2026-12-22)
 - **`MainActivity.java`:** Añadidas etiquetas cortas en texto pequeño (`0.62×`, peso normal) debajo de cada sigla en los botones de **`MARCAR AUSENCIA`** (`V · Vacac.`, `AP · A. Propio`, `BL · B. Laboral`, `B · B. No Lab.`, `L · Licencia`) manteniendo altura uniforme y cabida en `360px`.
 - **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.5.8.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.5.8` y enviado a Telegram.
+
+## 📋 Reglas Oficiales de Clasificación de Jornadas por Puntos (Punto 3.1 · 2026-12-22)
+*Referencia guardada para validar todos los cuadrantes de 2 Turnos y 3 Turnos que vaya pasando Lendo (sin tocar código todavía):*
+- **Verde — Días de mayor actividad (`1 punto`):**
+  - **2 Turnos (6×6):** Sábados, domingos y festivos de periodos lectivos; días laborables de semanas completas integradas en periodos no lectivos; jornadas extraordinarias superiores a 4 horas.
+  - **3 Turnos (6×6):** En periodos lectivos: viernes y víspera de festivo (turno de noche), sábados (todos los turnos), domingos y festivos (mañana y tarde). Además: días laborables de semanas completas integradas en periodos no lectivos **incluyendo el turno nocturno del domingo inmediatamente anterior a cada una de estas semanas**; y jornadas extraordinarias superiores a 4 horas.
+- **Azul — Días de gran actividad (`1,5 puntos`):**
+  - **2 Turnos (6×6):** Sábados, domingos y festivos de periodos no lectivos (excepto julio y agosto); puentes festivos; Nochebuena y Nochevieja (turno mañana); Cabalgata de Reyes y Desfile de Carnaval.
+  - **3 Turnos (6×6):** En periodos no lectivos (excepto julio y agosto): viernes y víspera de festivo (noche), sábados (todos los turnos), domingos y festivos (mañana y tarde). Además: puentes festivos (todos los turnos **excepto la última noche**); Nochebuena y Nochevieja (mañana); Cabalgata de Reyes y Desfile de Carnaval (**tarde**).
+- **Amarillo — Días de extraordinaria actividad (`2 puntos`):**
+  - **2 Turnos (6×6):** Sábados, domingos y festivos de julio y agosto; Semana Grande; Año Nuevo y Navidad (turno mañana); Nochebuena y Nochevieja (turno tarde).
+  - **3 Turnos (6×6):** En julio y agosto: viernes y víspera de festivo (noches), sábados (todos los turnos), domingos y festivos (mañana y tarde). Además: Semana Grande (todos los turnos); Año Nuevo y Navidad (mañana); Nochebuena y Nochevieja (**tarde y noche**).
+- **Extras al pie del cuadrante:** Prolongación `30 a 60 min = 0,5 puntos`, `+60 min = 1 punto`; jornada extra de `+4 horas = 1 punto`.
+- **Precisiones confirmadas por Adrián (2026-12-22):**
+  - **2 Turnos (AN/BN, AP/BP):** Mismos puntos en la misma fecha, **salvo** Nochebuena (`24 dic`), Navidad (`25 dic`), Nochevieja (`31 dic`) y Año Nuevo (`1 ene`).
+  - **3 Turnos (noches):** Puntúa el turno de noche de viernes o víspera de festivo, y se excluye la propia noche del domingo o festivo.
+  - **Provisionalidad 2027:** La **Semana Grande 2027** aún está sin fijar en el programa oficial (duda concreta con el **viernes 6 de agosto**) y el **curso escolar 2027–2028** tampoco está publicado; en los cuadrantes va lo esperado pero puede bailar algún día.
+  - **Método de carga:** Trabajar por cuadrantes (los irá pasando Lendo) y usar estas reglas como auditoría interna por si salta alguna errata.
+- **Horarios reales de los turnos (Lendo, 2026-12-22):**
+  - **Mañana (`M`):** `06:50 – 15:10`
+  - **Tarde (`T`):** `14:50 – 23:10`
+  - **Noche (`N`):** `23:00 – 07:10`
 
 ## ⭐ v0.5.7 (build 76) — Puntos Oficiales Grupo AN (2T) 2027 + Estrella en Fila Superior (2026-12-22)
 - **`PayAndPointsEngine.java`:** Cargados los 12 meses de puntos oficiales **2027** para **`AN_2TURNOS`** (`1`, `1,5` y `2` puntos, incluyendo los días festivos con puntos: `6 ene`, `9 feb`, `1 nov`, `6`, `8` y `31 dic` con `1,5`). Añadidos `getPointsForDate(date, group)` y `formatPointPill(pts)` (`+1`, `+1.5`, `+2`).

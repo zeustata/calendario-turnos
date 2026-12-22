@@ -297,9 +297,9 @@ public final class AnnualPdfExporter {
 
         // Leyenda visual con cuadritos de color reales
         float ly = footTop + 62f;
-        drawLegendSwatch(c, 56f, ly, "#0284C7", "M = Mañana (07–15h)");
-        drawLegendSwatch(c, 260f, ly, "#16A34A", "T = Tarde (15–23h)");
-        drawLegendSwatch(c, 456f, ly, "#312E81", "N = Noche (23–07h)");
+        drawLegendSwatch(c, 56f, ly, "#0284C7", "M = Mañana (06:50–15:10)");
+        drawLegendSwatch(c, 260f, ly, "#16A34A", "T = Tarde (14:50–23:10)");
+        drawLegendSwatch(c, 456f, ly, "#312E81", "N = Noche (23:00–07:10)");
         drawLegendSwatch(c, 654f, ly, "#FFFFFF", "D = Descanso");
         drawLegendSwatch(c, 815f, ly, "#FEF08A", "29-S Patrón / Festivos");
 

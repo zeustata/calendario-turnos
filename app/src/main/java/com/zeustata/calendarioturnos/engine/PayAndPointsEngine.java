@@ -104,6 +104,7 @@ public final class PayAndPointsEngine {
     }
 
     private static final Map<LocalDate, Double> AN_2T_POINTS_2027 = new HashMap<>();
+    private static final Map<LocalDate, Double> CN_3T_POINTS_2027 = new HashMap<>();
 
     static {
         // GRUPO AN (2T) · 2027 — puntos oficiales cargados desde el cuadrante anual
@@ -139,6 +140,41 @@ public final class PayAndPointsEngine {
 
         putPts(AN_2T_POINTS_2027, 2027, 12, 1.0, 18, 19, 28, 29, 30);
         putPts(AN_2T_POINTS_2027, 2027, 12, 1.5, 4, 5, 6, 7, 8, 31);
+
+        // GRUPO CN (3T) · 2027 — puntos oficiales cargados desde el cuadrante anual
+        putPts(CN_3T_POINTS_2027, 2027, 1, 1.0, 3, 4, 6, 7, 16, 17, 30, 31);
+        putPts(CN_3T_POINTS_2027, 2027, 1, 1.5, 2, 5);
+
+        putPts(CN_3T_POINTS_2027, 2027, 2, 1.0, 12, 20, 21);
+        putPts(CN_3T_POINTS_2027, 2027, 2, 1.5, 7, 8);
+
+        putPts(CN_3T_POINTS_2027, 2027, 3, 1.0, 6, 7);
+        putPts(CN_3T_POINTS_2027, 2027, 3, 1.5, 19, 20, 27, 28);
+
+        putPts(CN_3T_POINTS_2027, 2027, 4, 1.0, 10, 11, 23, 24);
+
+        putPts(CN_3T_POINTS_2027, 2027, 5, 1.0, 2, 15, 16, 28, 29);
+
+        putPts(CN_3T_POINTS_2027, 2027, 6, 1.0, 12, 19, 20);
+
+        putPts(CN_3T_POINTS_2027, 2027, 7, 1.0, 1, 4, 5, 6, 13, 14, 15, 16, 26, 27, 28, 29, 30);
+        putPts(CN_3T_POINTS_2027, 2027, 7, 2.0, 2, 3, 17, 18, 25);
+
+        putPts(CN_3T_POINTS_2027, 2027, 8, 1.0, 18, 19, 20, 23, 30, 31);
+        putPts(CN_3T_POINTS_2027, 2027, 8, 2.0, 6, 7, 8, 9, 10, 11, 21, 22);
+
+        putPts(CN_3T_POINTS_2027, 2027, 9, 1.0, 1, 2, 3, 11, 25, 26);
+        putPts(CN_3T_POINTS_2027, 2027, 9, 1.5, 4);
+
+        putPts(CN_3T_POINTS_2027, 2027, 10, 1.0, 22);
+        putPts(CN_3T_POINTS_2027, 2027, 10, 1.5, 9, 10, 30, 31);
+
+        putPts(CN_3T_POINTS_2027, 2027, 11, 1.0, 13, 14, 26, 27);
+        putPts(CN_3T_POINTS_2027, 2027, 11, 1.5, 1);
+
+        putPts(CN_3T_POINTS_2027, 2027, 12, 1.0, 18, 19, 28, 29, 30);
+        putPts(CN_3T_POINTS_2027, 2027, 12, 1.5, 4, 5, 6, 7, 8);
+        putPts(CN_3T_POINTS_2027, 2027, 12, 2.0, 31);
     }
 
     private static void putPts(Map<LocalDate, Double> map, int year, int month, double pts, int... days) {
@@ -161,6 +197,10 @@ public final class PayAndPointsEngine {
         if (date == null || group == null) return 0.0;
         if (group == ShiftGroup.AN_2TURNOS && date.getYear() == 2027) {
             Double pts = AN_2T_POINTS_2027.get(date);
+            return pts != null ? pts : 0.0;
+        }
+        if (group == ShiftGroup.CN_3TURNOS && date.getYear() == 2027) {
+            Double pts = CN_3T_POINTS_2027.get(date);
             return pts != null ? pts : 0.0;
         }
         return 0.0;
