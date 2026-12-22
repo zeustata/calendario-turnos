@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.6.2 (build 81) — 2026-12-22
+- **Corrección `AP_3TURNOS · 2027`:** `25 dic` (Navidad tarde) pasa de `2,0` a **`1,5 puntos`** (azul).
+
 ## v0.6.1 (build 80) — 2026-12-22
 - **Corrección `AP_3TURNOS · 2027`:** Sábado `9 ene` y domingo `10 ene` pasan de `1,0` a **`1,5 puntos`** (fin de semana en periodo no lectivo, antes del inicio escolar del lunes 11).
 - **Changelog integrado en la app:** Modal de novedades automático al actualizar (con retardo de cortesía de `800 ms`) y accesible en cualquier momento tocando la línea de versión. Incluye acceso directo para buscar actualizaciones.

@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.2 (build 81) — Fix 25 Dic `AP_3TURNOS` a 1,5 Puntos (2026-12-22)
+- **`PayAndPointsEngine.java`:** Corregido `25 dic 2027 (T)` en **`AP_3TURNOS`** de `2,0` a **`1,5 puntos`** (azul, error de lectura de color en la imagen anterior). Los 3 cuadrantes cargados (`AN_2T`, `CN_3T`, `AP_3T`) quedan 100 % sin conflictos.
+- **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.6.2.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.6.2` y enviado a Telegram.
+
 ## ⭐ v0.6.1 (build 80) — Fix 9–10 Ene `AP_3TURNOS` + Changelog Integrado (2026-12-22)
 - **`PayAndPointsEngine.java`:** Corregidos sábado `9 ene` y domingo `10 ene 2027` en **`AP_3TURNOS`** de `1,0` a **`1,5 puntos`** (fin de semana en periodo no lectivo, antes del inicio del cole el lunes 11). `AN_2TURNOS` y `CN_3TURNOS` libraban esos días.
 - **`MainActivity.java` + `CHANGELOG.md` (Ley 13):** Añadido modal interactivo de novedades (`showChangelogBottomSheet()`, reutilizando `bottom_sheet_rates.xml`) con disparo automático al actualizar (`CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.1"`, retardo `800 ms`), accesible tocando la versión en cabecera, y con acción directa *"Toca aquí para buscar actualizaciones ahora"*.

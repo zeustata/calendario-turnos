@@ -209,8 +209,8 @@ public final class PayAndPointsEngine {
         putPts(AP_3T_POINTS_2027, 2027, 11, 1.0, 5, 6, 20, 21, 28);
 
         putPts(AP_3T_POINTS_2027, 2027, 12, 1.0, 10, 11, 27);
-        putPts(AP_3T_POINTS_2027, 2027, 12, 1.5, 26);
-        putPts(AP_3T_POINTS_2027, 2027, 12, 2.0, 24, 25);
+        putPts(AP_3T_POINTS_2027, 2027, 12, 1.5, 25, 26);
+        putPts(AP_3T_POINTS_2027, 2027, 12, 2.0, 24);
     }
 
     private static void putPts(Map<LocalDate, Double> map, int year, int month, double pts, int... days) {
