@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## 🏷️ v0.5.8 (build 77) — Etiquetas Cortas en «Marcar Ausencia» (2026-12-22)
+- **`MainActivity.java`:** Añadidas etiquetas cortas en texto pequeño (`0.62×`, peso normal) debajo de cada sigla en los botones de **`MARCAR AUSENCIA`** (`V · Vacac.`, `AP · A. Propio`, `BL · B. Laboral`, `B · B. No Lab.`, `L · Licencia`) manteniendo altura uniforme y cabida en `360px`.
+- **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.5.8.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.5.8` y enviado a Telegram.
+
 ## ⭐ v0.5.7 (build 76) — Puntos Oficiales Grupo AN (2T) 2027 + Estrella en Fila Superior (2026-12-22)
 - **`PayAndPointsEngine.java`:** Cargados los 12 meses de puntos oficiales **2027** para **`AN_2TURNOS`** (`1`, `1,5` y `2` puntos, incluyendo los días festivos con puntos: `6 ene`, `9 feb`, `1 nov`, `6`, `8` y `31 dic` con `1,5`). Añadidos `getPointsForDate(date, group)` y `formatPointPill(pts)` (`+1`, `+1.5`, `+2`).
 - **`MainActivity.java`:**

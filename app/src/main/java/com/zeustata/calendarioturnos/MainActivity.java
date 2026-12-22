@@ -603,17 +603,25 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout rowAbs = new LinearLayout(this);
         rowAbs.setOrientation(LinearLayout.HORIZONTAL);
         String[] absCodes = {ABS_V, ABS_AP, ABS_BL, ABS_B, ABS_L};
+        String[] absShortLabels = {"Vacac.", "A. Propio", "B. Laboral", "B. No Lab.", "Licencia"};
         for (int i = 0; i < absCodes.length; i++) {
             final String code = absCodes[i];
+            final String subLabel = absShortLabels[i];
             TextView chip = new TextView(this);
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             if (i < absCodes.length - 1) clp.setMarginEnd((int) (5 * d));
             chip.setLayoutParams(clp);
             chip.setGravity(Gravity.CENTER);
-            chip.setPadding(0, (int) (9 * d), 0, (int) (9 * d));
-            chip.setText(code);
+            chip.setPadding((int) (2 * d), (int) (7 * d), (int) (2 * d), (int) (7 * d));
+            String fullText = code + "\n" + subLabel;
+            android.text.SpannableString ss = new android.text.SpannableString(fullText);
+            ss.setSpan(new android.text.style.RelativeSizeSpan(0.62f), code.length() + 1, fullText.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(new android.text.style.StyleSpan(Typeface.NORMAL), code.length() + 1, fullText.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            chip.setText(ss);
             chip.setTextSize(12f);
             chip.setTypeface(null, Typeface.BOLD);
+            chip.setLineSpacing(0f, 1.05f);
+            chip.setMaxLines(2);
             styleAbsenceChip(chip, code, true);
             chip.setOnClickListener(v -> {
                 hapticConfirm(v);
