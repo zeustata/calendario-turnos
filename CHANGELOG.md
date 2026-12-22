@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.6.5 (build 84) — 2026-12-22
+- Añadido el apartado **`GRUPOS G / H (M/T) · PRÓXIMAMENTE`** (`Grupo G` y `Grupo H`, desactivados y atenuados) en el selector de turnos (`Turno ▾`).
+
 ## v0.6.4 (build 83) — 2026-12-22
 - Añadido `ScrollView` a `bottom_sheet_rates.xml` para que el Changelog y el botón de buscar actualizaciones sean siempre accesibles y desplazables en cualquier pantalla.
 

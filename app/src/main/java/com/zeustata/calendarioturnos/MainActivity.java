@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.4";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.5";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -389,6 +389,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.6.5 (build 84) · 22/12/2026\n");
+        sb.append("• Preparado en el selector de turnos el apartado «Grupos G / H (M/T) · Próximamente».\n\n");
+
         sb.append("v0.6.4 (build 83) · 22/12/2026\n");
         sb.append("• Añadido ScrollView al Changelog para que nunca se corte y siempre sea visible el botón de buscar actualizaciones.\n\n");
 
@@ -1040,6 +1043,37 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 cgTwo.addView(chip);
             }
+        }
+
+        if (sheet instanceof LinearLayout) {
+            LinearLayout rootGroups = (LinearLayout) sheet;
+            float d = getResources().getDisplayMetrics().density;
+            TextView tvSoon = new TextView(this);
+            tvSoon.setText("GRUPOS G / H (M/T) · PRÓXIMAMENTE");
+            tvSoon.setTextColor(Color.parseColor("#94A3B8"));
+            tvSoon.setTextSize(11f);
+            tvSoon.setTypeface(null, Typeface.BOLD);
+            LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            sLp.topMargin = (int) (14 * d);
+            sLp.bottomMargin = (int) (6 * d);
+            tvSoon.setLayoutParams(sLp);
+            rootGroups.addView(tvSoon);
+
+            ChipGroup cgSoon = new ChipGroup(this);
+            String[] soonGroups = {"Grupo G", "Grupo H"};
+            for (String sg : soonGroups) {
+                Chip chip = new Chip(this);
+                chip.setText(sg);
+                chip.setEnabled(false);
+                chip.setAlpha(0.55f);
+                chip.setTextColor(Color.parseColor("#CBD5E1"));
+                chip.setChipBackgroundColor(ColorStateList.valueOf(Color.parseColor("#1A94A3B8")));
+                chip.setChipStrokeWidth(1.5f);
+                chip.setChipStrokeColor(ColorStateList.valueOf(Color.parseColor("#4D94A3B8")));
+                cgSoon.addView(chip);
+            }
+            rootGroups.addView(cgSoon);
         }
 
         dialog.setContentView(sheet);

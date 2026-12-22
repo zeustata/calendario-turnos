@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.5 (build 84) — «Grupos G / H (M/T) · Próximamente» en Selector de Turnos (2026-12-22)
+- **`MainActivity.java`:** Añadida en `showGroupBottomSheet()` la sección atenuada y desactivada **`GRUPOS G / H (M/T) · PRÓXIMAMENTE`** con `Grupo G` y `Grupo H`.
+- **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.6.5.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.6.5` y enviado a Telegram.
+
 ## ⭐ v0.6.4 (build 83) — ScrollView en Changelog (2026-12-22)
 - **`bottom_sheet_rates.xml`:** Envuelto el contenido en un `ScrollView` para que el Changelog no se corte nunca en móviles compactos y el botón azul *«Toca aquí para buscar actualizaciones ahora»* sea siempre visible al desplazar.
 - **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.6.4.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.6.4` y enviado a Telegram.
