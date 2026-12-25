@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.6";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.7";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -389,6 +389,11 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.6.7 (build 86) · 25/12/2026\n");
+        sb.append("• Puntos oficiales 2027 completos para los 10 grupos (2 Turnos: AN, BN, AP, BP · 3 Turnos: AN, AP, BN, BP, CN, CP) según el Punto 3.1.\n");
+        sb.append("• Corregido domingo 29 ago 2027 (Noche) en AP (3T) a 1,0 punto (domingo anterior a semana no lectiva).\n");
+        sb.append("• Los cambios de turno manuales ahora recalculan también los puntos del turno real trabajado.\n\n");
+
         sb.append("v0.6.6 (build 85) · 25/12/2026\n");
         sb.append("• Puntos provisionales 2027 (Semana Grande y curso escolar 27/28): la pastilla late de amarillo a transparente y al tocar el día muestra «Por determinar».\n\n");
 
@@ -1391,7 +1396,7 @@ public class MainActivity extends AppCompatActivity {
                     boolean isSunday = date.getDayOfWeek() == DayOfWeek.SUNDAY;
                     boolean isToday = date.equals(today);
                     boolean isSelected = date.equals(selectedDate);
-                    double dayPoints = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date, currentGroup) : 0.0;
+                    double dayPoints = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date, currentGroup, shift) : 0.0;
                     boolean hasPoints = dayPoints > 0;
                     String absenceCode = dayAbsences.get(date.toString());
                     boolean hasAbsence = absenceCode != null;
@@ -1661,7 +1666,7 @@ public class MainActivity extends AppCompatActivity {
         if (holidayName != null) {
             sb.append("\n★ Festivo: ").append(holidayName);
         }
-        double pts = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date, currentGroup) : 0.0;
+        double pts = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date, currentGroup, shift) : 0.0;
         if (pts > 0) {
             boolean active = (absenceCode == null);
             if (active) {

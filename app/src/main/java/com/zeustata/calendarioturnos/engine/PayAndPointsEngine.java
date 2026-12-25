@@ -103,147 +103,189 @@ public final class PayAndPointsEngine {
         return String.format(new Locale("es", "ES"), "%.1f", val);
     }
 
-    private static final Map<LocalDate, Double> AN_2T_POINTS_2027 = new HashMap<>();
-    private static final Map<LocalDate, Double> CN_3T_POINTS_2027 = new HashMap<>();
-    private static final Map<LocalDate, Double> AP_3T_POINTS_2027 = new HashMap<>();
-
-    static {
-        // GRUPO AN (2T) · 2027 — puntos oficiales cargados desde el cuadrante anual
-        putPts(AN_2T_POINTS_2027, 2027, 1, 1.0, 4, 7, 16, 17, 30, 31);
-        putPts(AN_2T_POINTS_2027, 2027, 1, 1.5, 2, 3, 5, 6);
-
-        putPts(AN_2T_POINTS_2027, 2027, 2, 1.0, 20, 21);
-        putPts(AN_2T_POINTS_2027, 2027, 2, 1.5, 7, 8, 9);
-
-        putPts(AN_2T_POINTS_2027, 2027, 3, 1.0, 6, 7);
-        putPts(AN_2T_POINTS_2027, 2027, 3, 1.5, 20, 27, 28);
-
-        putPts(AN_2T_POINTS_2027, 2027, 4, 1.0, 10, 11, 24, 25);
-
-        putPts(AN_2T_POINTS_2027, 2027, 5, 1.0, 2, 15, 16, 29, 30);
-
-        putPts(AN_2T_POINTS_2027, 2027, 6, 1.0, 12, 19, 20);
-
-        putPts(AN_2T_POINTS_2027, 2027, 7, 1.0, 1, 2, 5, 6, 13, 14, 15, 16, 26, 27, 28, 29, 30);
-        putPts(AN_2T_POINTS_2027, 2027, 7, 2.0, 3, 4, 17, 18, 25);
-
-        putPts(AN_2T_POINTS_2027, 2027, 8, 1.0, 6, 18, 19, 20, 23, 30, 31);
-        putPts(AN_2T_POINTS_2027, 2027, 8, 2.0, 7, 8, 9, 10, 11, 21, 22);
-
-        putPts(AN_2T_POINTS_2027, 2027, 9, 1.0, 1, 2, 3, 11, 12, 25, 26);
-        putPts(AN_2T_POINTS_2027, 2027, 9, 1.5, 4);
-
-        putPts(AN_2T_POINTS_2027, 2027, 10, 1.0, 17);
-        putPts(AN_2T_POINTS_2027, 2027, 10, 1.5, 9, 10, 30, 31);
-
-        putPts(AN_2T_POINTS_2027, 2027, 11, 1.0, 13, 14, 27);
-        putPts(AN_2T_POINTS_2027, 2027, 11, 1.5, 1);
-
-        putPts(AN_2T_POINTS_2027, 2027, 12, 1.0, 18, 19, 28, 29, 30);
-        putPts(AN_2T_POINTS_2027, 2027, 12, 1.5, 4, 5, 6, 7, 8, 31);
-
-        // GRUPO CN (3T) · 2027 — puntos oficiales cargados desde el cuadrante anual
-        putPts(CN_3T_POINTS_2027, 2027, 1, 1.0, 3, 4, 6, 7, 16, 17, 30, 31);
-        putPts(CN_3T_POINTS_2027, 2027, 1, 1.5, 2, 5);
-
-        putPts(CN_3T_POINTS_2027, 2027, 2, 1.0, 12, 20, 21);
-        putPts(CN_3T_POINTS_2027, 2027, 2, 1.5, 7, 8);
-
-        putPts(CN_3T_POINTS_2027, 2027, 3, 1.0, 6, 7);
-        putPts(CN_3T_POINTS_2027, 2027, 3, 1.5, 19, 20, 27, 28);
-
-        putPts(CN_3T_POINTS_2027, 2027, 4, 1.0, 10, 11, 23, 24);
-
-        putPts(CN_3T_POINTS_2027, 2027, 5, 1.0, 2, 15, 16, 28, 29);
-
-        putPts(CN_3T_POINTS_2027, 2027, 6, 1.0, 12, 19, 20);
-
-        putPts(CN_3T_POINTS_2027, 2027, 7, 1.0, 1, 4, 5, 6, 13, 14, 15, 16, 26, 27, 28, 29, 30);
-        putPts(CN_3T_POINTS_2027, 2027, 7, 2.0, 2, 3, 17, 18, 25);
-
-        putPts(CN_3T_POINTS_2027, 2027, 8, 1.0, 18, 19, 20, 23, 30, 31);
-        putPts(CN_3T_POINTS_2027, 2027, 8, 2.0, 6, 7, 8, 9, 10, 11, 21, 22);
-
-        putPts(CN_3T_POINTS_2027, 2027, 9, 1.0, 1, 2, 3, 11, 25, 26);
-        putPts(CN_3T_POINTS_2027, 2027, 9, 1.5, 4);
-
-        putPts(CN_3T_POINTS_2027, 2027, 10, 1.0, 22);
-        putPts(CN_3T_POINTS_2027, 2027, 10, 1.5, 9, 10, 30, 31);
-
-        putPts(CN_3T_POINTS_2027, 2027, 11, 1.0, 13, 14, 26, 27);
-        putPts(CN_3T_POINTS_2027, 2027, 11, 1.5, 1);
-
-        putPts(CN_3T_POINTS_2027, 2027, 12, 1.0, 18, 19, 28, 29, 30);
-        putPts(CN_3T_POINTS_2027, 2027, 12, 1.5, 4, 5, 6, 7, 8);
-        putPts(CN_3T_POINTS_2027, 2027, 12, 2.0, 31);
-
-        // GRUPO AP (3T) · 2027 — puntos oficiales cargados desde el cuadrante anual
-        putPts(AP_3T_POINTS_2027, 2027, 1, 1.0, 8, 22, 23);
-        putPts(AP_3T_POINTS_2027, 2027, 1, 1.5, 1, 9, 10);
-
-        putPts(AP_3T_POINTS_2027, 2027, 2, 1.0, 13, 14, 26, 27);
-        putPts(AP_3T_POINTS_2027, 2027, 2, 1.5, 6);
-
-        putPts(AP_3T_POINTS_2027, 2027, 3, 1.0, 13, 14, 22, 23, 24);
-        putPts(AP_3T_POINTS_2027, 2027, 3, 1.5, 21, 25, 26);
-
-        putPts(AP_3T_POINTS_2027, 2027, 4, 1.0, 2, 3, 17, 18);
-
-        putPts(AP_3T_POINTS_2027, 2027, 5, 1.0, 1, 8, 22, 23);
-
-        putPts(AP_3T_POINTS_2027, 2027, 6, 1.0, 5, 6, 18, 30);
-        putPts(AP_3T_POINTS_2027, 2027, 6, 1.5, 26, 27, 28, 29);
-
-        putPts(AP_3T_POINTS_2027, 2027, 7, 1.0, 7, 8, 9, 12, 19, 20, 21, 22);
-        putPts(AP_3T_POINTS_2027, 2027, 7, 2.0, 10, 11, 23, 24, 31);
-
-        putPts(AP_3T_POINTS_2027, 2027, 8, 1.0, 2, 3, 4, 5, 17, 24, 25, 26);
-        putPts(AP_3T_POINTS_2027, 2027, 8, 2.0, 1, 12, 13, 14, 15, 16, 27, 28);
-
-        putPts(AP_3T_POINTS_2027, 2027, 9, 1.0, 8, 18, 19);
-        putPts(AP_3T_POINTS_2027, 2027, 9, 1.5, 5);
-
-        putPts(AP_3T_POINTS_2027, 2027, 10, 1.0, 1, 2, 16, 23, 24);
-        putPts(AP_3T_POINTS_2027, 2027, 10, 1.5, 11, 12);
-
-        putPts(AP_3T_POINTS_2027, 2027, 11, 1.0, 5, 6, 20, 21, 28);
-
-        putPts(AP_3T_POINTS_2027, 2027, 12, 1.0, 10, 11, 27);
-        putPts(AP_3T_POINTS_2027, 2027, 12, 1.5, 25, 26);
-        putPts(AP_3T_POINTS_2027, 2027, 12, 2.0, 24);
+    private static boolean inRange2027(LocalDate date, int m1, int d1, int m2, int d2) {
+        LocalDate start = LocalDate.of(2027, m1, d1);
+        LocalDate end = LocalDate.of(2027, m2, d2);
+        return !date.isBefore(start) && !date.isAfter(end);
     }
 
-    private static void putPts(Map<LocalDate, Double> map, int year, int month, double pts, int... days) {
-        for (int day : days) {
-            map.put(LocalDate.of(year, month, day), pts);
-        }
+    /**
+     * Festivos oficiales de Gijón 2027 a efectos de productividad por puntos (Punto 3.1).
+     * Excluye San Miguel (29 sep) y trata Nochebuena (24 dic) / Nochevieja (31 dic) con su regla propia.
+     */
+    private static boolean isPointHoliday2027(LocalDate date) {
+        if (date == null || date.getYear() != 2027) return false;
+        int m = date.getMonthValue();
+        int d = date.getDayOfMonth();
+        return (m == 1 && (d == 1 || d == 6))
+                || (m == 2 && d == 9)
+                || (m == 3 && (d == 25 || d == 26))
+                || (m == 5 && d == 1)
+                || (m == 6 && d == 29)
+                || (m == 8 && (d == 15 || d == 16))
+                || (m == 9 && d == 8)
+                || (m == 10 && d == 12)
+                || (m == 11 && d == 1)
+                || (m == 12 && (d == 6 || d == 8 || d == 25));
+    }
+
+    private static boolean isPuente2027(LocalDate date) {
+        return inRange2027(date, 2, 6, 2, 9)        // Puente Carnaval (Antroxu)
+                || inRange2027(date, 6, 26, 6, 29)  // Puente San Pedro
+                || inRange2027(date, 10, 9, 10, 12) // Puente del Pilar
+                || inRange2027(date, 10, 30, 11, 1) // Puente Todos los Santos
+                || inRange2027(date, 12, 4, 12, 8); // Puente Constitución / Inmaculada
+    }
+
+    private static boolean isPuenteLastDay2027(LocalDate date) {
+        int m = date.getMonthValue();
+        int d = date.getDayOfMonth();
+        return (m == 2 && d == 9)
+                || (m == 6 && d == 29)
+                || (m == 10 && d == 12)
+                || (m == 11 && d == 1)
+                || (m == 12 && d == 8);
+    }
+
+    private static boolean isSemanaGrande2027(LocalDate date) {
+        return inRange2027(date, 8, 7, 8, 16);
+    }
+
+    private static boolean isNonSchoolPeriod2027(LocalDate date) {
+        return inRange2027(date, 1, 1, 1, 10)
+                || inRange2027(date, 3, 20, 3, 28)
+                || inRange2027(date, 6, 28, 9, 5)
+                || inRange2027(date, 12, 24, 12, 31);
+    }
+
+    private static boolean isFullNonSchoolWeekWeekday2027(LocalDate date) {
+        DayOfWeek dow = date.getDayOfWeek();
+        if (dow == DayOfWeek.SATURDAY || dow == DayOfWeek.SUNDAY) return false;
+        return inRange2027(date, 1, 4, 1, 8)
+                || inRange2027(date, 3, 22, 3, 26)
+                || inRange2027(date, 6, 28, 9, 3)
+                || inRange2027(date, 12, 27, 12, 31);
+    }
+
+    private static boolean isSundayBeforeNonSchoolWeek2027(LocalDate date) {
+        if (date.getDayOfWeek() != DayOfWeek.SUNDAY) return false;
+        LocalDate next = date.plusDays(1);
+        return next.getYear() == 2027 && isFullNonSchoolWeekWeekday2027(next);
+    }
+
+    private static boolean isWeekendOrPointHoliday2027(LocalDate date) {
+        DayOfWeek dow = date.getDayOfWeek();
+        return dow == DayOfWeek.SATURDAY || dow == DayOfWeek.SUNDAY || isPointHoliday2027(date);
+    }
+
+    private static double baseTier2027(LocalDate date) {
+        if (date.getYear() != 2027) return 0.0;
+        int m = date.getMonthValue();
+        if (m == 7 || m == 8) return 2.0;
+        if (isPuente2027(date) || isNonSchoolPeriod2027(date)) return 1.5;
+        return 1.0;
     }
 
     /**
      * Puntos por fecha (compatibilidad).
      */
     public static double getPointsForDate(LocalDate date) {
-        return getPointsForDate(date, null);
+        return getPointsForDate(date, null, null);
     }
 
     /**
-     * Puntos oficiales por fecha y grupo.
+     * Puntos oficiales por fecha y grupo (usa el turno base del cuadrante).
      */
     public static double getPointsForDate(LocalDate date, ShiftGroup group) {
         if (date == null || group == null) return 0.0;
-        if (group == ShiftGroup.AN_2TURNOS && date.getYear() == 2027) {
-            Double pts = AN_2T_POINTS_2027.get(date);
-            return pts != null ? pts : 0.0;
+        return getPointsForDate(date, group, ShiftCalendarEngine.getShift(date, group));
+    }
+
+    /**
+     * Motor oficial de puntos 2027 según Punto 3.1 (Régimen 6×6: 2 Turnos y 3 Turnos)
+     * para los 10 grupos (AN/BN/AP/BP 2T y AN/AP/BN/BP/CN/CP 3T).
+     */
+    public static double getPointsForDate(LocalDate date, ShiftGroup group, ShiftType effectiveShift) {
+        if (date == null || group == null || effectiveShift == null || !effectiveShift.isWorkDay()) {
+            return 0.0;
         }
-        if (group == ShiftGroup.CN_3TURNOS && date.getYear() == 2027) {
-            Double pts = CN_3T_POINTS_2027.get(date);
-            return pts != null ? pts : 0.0;
+        if (date.getYear() != 2027) {
+            return 0.0;
         }
-        if (group == ShiftGroup.AP_3TURNOS && date.getYear() == 2027) {
-            Double pts = AP_3T_POINTS_2027.get(date);
-            return pts != null ? pts : 0.0;
+
+        int m = date.getMonthValue();
+        int day = date.getDayOfMonth();
+
+        // Nochebuena (24 dic) y Nochevieja (31 dic): M = 1,5 | T = 2,0 | N (3T) = 2,0
+        if (m == 12 && (day == 24 || day == 31)) {
+            return (effectiveShift == ShiftType.M) ? 1.5 : 2.0;
         }
-        return 0.0;
+
+        // Año Nuevo (1 ene) y Navidad (25 dic): M = 2,0 | T = 1,5 | N (3T: vie 1 ene y sáb 25 dic no lectivos) = 1,5
+        if ((m == 1 && day == 1) || (m == 12 && day == 25)) {
+            return (effectiveShift == ShiftType.M) ? 2.0 : 1.5;
+        }
+
+        // Semana Grande (todos los turnos: M, T y N)
+        if (isSemanaGrande2027(date)) {
+            return 2.0;
+        }
+
+        double pts = 0.0;
+
+        if (!group.isThreeShifts) {
+            // RÉGIMEN 6×6 (DOS TURNOS: M / T)
+            if (isPuente2027(date)) {
+                pts = Math.max(pts, 1.5);
+            }
+            // Cabalgata de Reyes (5 ene) y Desfile de Carnaval (9 feb)
+            if ((m == 1 && day == 5) || (m == 2 && day == 9)) {
+                pts = Math.max(pts, 1.5);
+            }
+            if (isWeekendOrPointHoliday2027(date)) {
+                pts = Math.max(pts, baseTier2027(date));
+            }
+            if (isFullNonSchoolWeekWeekday2027(date)) {
+                pts = Math.max(pts, 1.0);
+            }
+        } else {
+            // RÉGIMEN 6×6 (TRES TURNOS: M / T / N)
+            // Puentes festivos (todos los turnos, excepto la última noche)
+            if (isPuente2027(date) && !(effectiveShift == ShiftType.N && isPuenteLastDay2027(date))) {
+                pts = Math.max(pts, 1.5);
+            }
+            // Cabalgata de Reyes (5 ene) y Desfile de Carnaval (9 feb): tarde
+            if (((m == 1 && day == 5) || (m == 2 && day == 9)) && effectiveShift == ShiftType.T) {
+                pts = Math.max(pts, 1.5);
+            }
+
+            if (effectiveShift == ShiftType.M || effectiveShift == ShiftType.T) {
+                if (isWeekendOrPointHoliday2027(date)) {
+                    pts = Math.max(pts, baseTier2027(date));
+                }
+                if (isFullNonSchoolWeekWeekday2027(date)) {
+                    pts = Math.max(pts, 1.0);
+                }
+            } else {
+                // TURNO DE NOCHE (N)
+                LocalDate next = date.plusDays(1);
+                DayOfWeek dow = date.getDayOfWeek();
+                // Viernes y víspera de festivo (noche) -> tramo del día siguiente
+                if (dow == DayOfWeek.FRIDAY || isPointHoliday2027(next)) {
+                    pts = Math.max(pts, baseTier2027(next));
+                }
+                // Sábados (todos los turnos)
+                if (dow == DayOfWeek.SATURDAY) {
+                    pts = Math.max(pts, baseTier2027(date));
+                }
+                // Laborables de semanas completas no lectivas + noche del domingo inmediatamente anterior
+                if (isFullNonSchoolWeekWeekday2027(date) || isSundayBeforeNonSchoolWeek2027(date)) {
+                    pts = Math.max(pts, 1.0);
+                }
+            }
+        }
+
+        return pts;
     }
 
     /**
@@ -360,7 +402,7 @@ public final class PayAndPointsEngine {
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
             ShiftType shift = ShiftCalendarEngine.getEffectiveShift(d, group, overrides);
             if (!shift.isWorkDay()) continue;
-            double pts = getPointsForDate(d, group);
+            double pts = getPointsForDate(d, group, shift);
             if (pts > 0 && (uncheckedDates == null || !uncheckedDates.contains(d.toString()))) {
                 sum += pts;
             }
@@ -479,7 +521,7 @@ public final class PayAndPointsEngine {
                 }
             }
 
-            double pts = getPointsForDate(d, group);
+            double pts = getPointsForDate(d, group, shift);
             if (pts > 0) {
                 p.totalPossiblePoints += pts;
                 if (uncheckedDates == null || !uncheckedDates.contains(d.toString())) {

@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.6.7 (build 86) — 2026-12-25
+- **Puntos oficiales 2027 para los 10 grupos (2T y 3T completos):** Generados e integrados con el motor del Punto 3.1 (verificado 1.095/1.095 contra `AN_2T`, `CN_3T` y `AP_3T`) para **`AN`, `BN`, `AP`, `BP` (2 Turnos)** y **`AN`, `AP`, `BN`, `BP`, `CN`, `CP` (3 Turnos)**.
+- **Corrección `AP_3TURNOS · 2027`:** Domingo `29 ago` (turno Noche) corregido de `0` a **`1,0` punto** por la regla del domingo inmediatamente anterior a semana completa no lectiva (`30 ago – 3 sep`).
+- **Cambios de turno manuales:** El cálculo de puntos ahora tiene en cuenta el turno real trabajado (`effectiveShift`) si el agente realiza un cambio de turno.
+
 ## v0.6.6 (build 85) — 2026-12-25
 - **Puntos provisionales 2027 (Semana Grande y curso escolar 27/28):** En los tramos pendientes de confirmación oficial (`6–16 ago`, `1–12 sep`, `30 oct–1 nov`, `4–8 dic` y `27–30 dic`), la pastilla amarilla de puntos late pasando de amarillo a transparente y el detalle inferior indica **«Por determinar»**.
 

@@ -1,5 +1,16 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.7 (build 86) — Puntos Oficiales 2027 Completos (10/10 Grupos 2T y 3T) + Fix 29 Ago `AP_3T` (2026-12-25)
+- **`PayAndPointsEngine.java`:** Sustituidas las 3 tablas parciales por el **motor completo del Punto 3.1 (2027)** (`getPointsForDate(date, group, effectiveShift)`), cubriendo los **10 grupos** (**2 Turnos:** `AN`, `BN`, `AP`, `BP` · **3 Turnos:** `AN`, `AP`, `BN`, `BP`, `CN`, `CP`) y recalculando los puntos según el turno efectivo si hay un cambio manual.
+- **Corrección detectada y aprobada por Lendo (`AP_3TURNOS`):** Domingo `29 ago 2027` (Noche) pasa de `0` a **`1,0` punto** (regla de turno nocturno del domingo inmediatamente anterior a semana completa no lectiva `30 ago – 3 sep`, igual que `3 ene` y `4 jul` en `CN_3T`).
+- **Auditoría JUnit (`PayAndPointsEngineTest.java`):** 100 % exactitud (**1.095 / 1.095 días-grupo**) frente a los 3 cuadrantes oficiales de referencia (`AN_2T`, `CN_3T`, `AP_3T` con el fix del `29 ago`), más verificación exhaustiva de noches de puentes, Semana Santa, Cabalgata/Carnaval, Semana Grande, San Miguel (`0`), Nochebuena/Navidad/Nochevieja/Año Nuevo y totales anuales de los 10 grupos:
+  - `AN_2T`: `92 d · 115,0 p (1.725,00 €)` | `BN_2T`: `92 d · 115,5 p (1.732,50 €)`
+  - `AP_2T`: `88 d · 109,5 p (1.642,50 €)` | `BP_2T`: `88 d · 109,0 p (1.635,00 €)`
+  - `AN_3T`: `91 d · 112,5 p (1.687,50 €)` | `AP_3T`: `87 d · 109,0 p (1.635,00 €)`
+  - `BN_3T`: `92 d · 116,5 p (1.747,50 €)` | `BP_3T`: `90 d · 109,0 p (1.635,00 €)`
+  - `CN_3T`: `93 d · 116,5 p (1.747,50 €)` | `CP_3T`: `86 d · 108,0 p (1.620,00 €)`
+- **Changelog:** Actualizados `CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.7"`, `showChangelogBottomSheet()`, `CHANGELOG.md` y `app/build.gradle` (`versionCode 86`).
+
 ## ⭐ v0.6.6 (build 85) — Puntos Provisionales 2027 («Por determinar» + Latido Amarillo a Transparente) (2026-12-25)
 - **`PayAndPointsEngine.java`:** Añadido `isProvisionalPointDate(LocalDate)` para los tramos pendientes de confirmación oficial en 2027 (Opción A elegida por Lendo): **Semana Grande (`6–16 ago`)**, **inicio de curso escolar (`1–12 sep`)**, **puente Todos los Santos (`30 oct–1 nov`)**, **puente Constitución (`4–8 dic`)** y **semana laborable de Navidad (`27–30 dic`)**.
 - **`MainActivity.java`:** En esas fechas, la pastilla amarilla `tvPts` anima `View.ALPHA` de `1f` a `0.12f` (`1250 ms`, sincronizada con el latido de la celda y registrada en `activePulseAnimators`), y el detalle inferior del día muestra `· Por determinar` en lugar de `· Activo`.
