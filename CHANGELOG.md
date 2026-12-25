@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.6.6 (build 85) — 2026-12-25
+- **Puntos provisionales 2027 (Semana Grande y curso escolar 27/28):** En los tramos pendientes de confirmación oficial (`6–16 ago`, `1–12 sep`, `30 oct–1 nov`, `4–8 dic` y `27–30 dic`), la pastilla amarilla de puntos late pasando de amarillo a transparente y el detalle inferior indica **«Por determinar»**.
+
 ## v0.6.5 (build 84) — 2026-12-22
 - Añadido el apartado **`GRUPOS G / H (M/T) · PRÓXIMAMENTE`** (`Grupo G` y `Grupo H`, desactivados y atenuados) en el selector de turnos (`Turno ▾`).
 

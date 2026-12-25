@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.5";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.6";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -389,6 +389,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.6.6 (build 85) · 25/12/2026\n");
+        sb.append("• Puntos provisionales 2027 (Semana Grande y curso escolar 27/28): la pastilla late de amarillo a transparente y al tocar el día muestra «Por determinar».\n\n");
+
         sb.append("v0.6.5 (build 84) · 22/12/2026\n");
         sb.append("• Preparado en el selector de turnos el apartado «Grupos G / H (M/T) · Próximamente».\n\n");
 
@@ -1553,6 +1556,7 @@ public class MainActivity extends AppCompatActivity {
                         GradientDrawable pillBg = new GradientDrawable();
                         pillBg.setCornerRadius(6f * density);
                         if (isPointActive) {
+                            boolean isProvisionalPts = PayAndPointsEngine.isProvisionalPointDate(date);
                             pillBg.setColor(Color.parseColor("#FACC15"));
                             tvPts.setTextColor(Color.parseColor("#0F172A"));
                             tvPts.setBackground(pillBg);
@@ -1567,6 +1571,14 @@ public class MainActivity extends AppCompatActivity {
                             pulse.setRepeatCount(ValueAnimator.INFINITE);
                             pulse.start();
                             activePulseAnimators.add(pulse);
+                            if (isProvisionalPts) {
+                                ObjectAnimator pillFade = ObjectAnimator.ofFloat(tvPts, View.ALPHA, 1f, 0.12f);
+                                pillFade.setDuration(1250);
+                                pillFade.setRepeatMode(ValueAnimator.REVERSE);
+                                pillFade.setRepeatCount(ValueAnimator.INFINITE);
+                                pillFade.start();
+                                activePulseAnimators.add(pillFade);
+                            }
                         } else {
                             pillBg.setColor(Color.parseColor("#660F172A"));
                             pillBg.setStroke((int) (0.8f * density), Color.parseColor("#8094A3B8"));
@@ -1653,9 +1665,10 @@ public class MainActivity extends AppCompatActivity {
         if (pts > 0) {
             boolean active = (absenceCode == null);
             if (active) {
+                boolean isProvisionalPts = PayAndPointsEngine.isProvisionalPointDate(date);
                 sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
                         .append(" (+").append(PayAndPointsEngine.formatEuros(pts * PayAndPointsEngine.RATE_PER_POINT))
-                        .append(") · Activo");
+                        .append(isProvisionalPts ? ") · Por determinar" : ") · Activo");
             } else {
                 sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
                         .append(" · No suma (0,00 € · ").append(getAbsenceLabel(absenceCode)).append(")");

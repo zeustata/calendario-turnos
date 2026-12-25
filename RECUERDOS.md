@@ -1,5 +1,10 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.6 (build 85) — Puntos Provisionales 2027 («Por determinar» + Latido Amarillo a Transparente) (2026-12-25)
+- **`PayAndPointsEngine.java`:** Añadido `isProvisionalPointDate(LocalDate)` para los tramos pendientes de confirmación oficial en 2027 (Opción A elegida por Lendo): **Semana Grande (`6–16 ago`)**, **inicio de curso escolar (`1–12 sep`)**, **puente Todos los Santos (`30 oct–1 nov`)**, **puente Constitución (`4–8 dic`)** y **semana laborable de Navidad (`27–30 dic`)**.
+- **`MainActivity.java`:** En esas fechas, la pastilla amarilla `tvPts` anima `View.ALPHA` de `1f` a `0.12f` (`1250 ms`, sincronizada con el latido de la celda y registrada en `activePulseAnimators`), y el detalle inferior del día muestra `· Por determinar` en lugar de `· Activo`.
+- **Changelog:** Actualizados `CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.6"`, `showChangelogBottomSheet()` y `CHANGELOG.md`.
+
 ## ⭐ v0.6.5 (build 84) — «Grupos G / H (M/T) · Próximamente» en Selector de Turnos (2026-12-22)
 - **`MainActivity.java`:** Añadida en `showGroupBottomSheet()` la sección atenuada y desactivada **`GRUPOS G / H (M/T) · PRÓXIMAMENTE`** con `Grupo G` y `Grupo H`.
 - **Verificado y publicado:** `gradlew assembleDebug` OK (`CalendarioDeTurno_Gijon_v0.6.5.apk`), subido a `zeustata/calendario-turnos`, publicada GitHub Release `v0.6.5` y enviado a Telegram.
