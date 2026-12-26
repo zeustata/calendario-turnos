@@ -289,24 +289,33 @@ public final class PayAndPointsEngine {
     }
 
     /**
+     * Devuelve el motivo breve de provisionalidad de los puntos de una fecha concreta
+     * ("Pendiente de programa" para Semana Grande o "Pendiente de BOPA" para tramos escolares 2027–2028),
+     * o null si la fecha es definitiva.
+     */
+    public static String getProvisionalPointReason(LocalDate date) {
+        if (date == null || date.getYear() != 2027) return null;
+        int m = date.getMonthValue();
+        int d = date.getDayOfMonth();
+        // Semana Grande 2027 (6–16 ago)
+        if (m == 8 && d >= 6 && d <= 16) return "Pendiente de programa";
+        // Inicio de curso escolar 2027–2028 (1–12 sep)
+        if (m == 9 && d >= 1 && d <= 12) return "Pendiente de BOPA";
+        // Puente Todos los Santos (30 oct – 1 nov)
+        if ((m == 10 && d >= 30) || (m == 11 && d == 1)) return "Pendiente de BOPA";
+        // Puente Constitución (4–8 dic)
+        if (m == 12 && d >= 4 && d <= 8) return "Pendiente de BOPA";
+        // Semana laborable no lectiva de Navidad (27–30 dic)
+        if (m == 12 && d >= 27 && d <= 30) return "Pendiente de BOPA";
+        return null;
+    }
+
+    /**
      * Indica si los puntos de una fecha concreta son provisionales (pendientes de confirmación oficial:
      * Semana Grande 2027 y tramos dependientes del curso escolar 2027–2028).
      */
     public static boolean isProvisionalPointDate(LocalDate date) {
-        if (date == null || date.getYear() != 2027) return false;
-        int m = date.getMonthValue();
-        int d = date.getDayOfMonth();
-        // Semana Grande 2027 (6–16 ago)
-        if (m == 8 && d >= 6 && d <= 16) return true;
-        // Inicio de curso escolar 2027–2028 (1–12 sep)
-        if (m == 9 && d >= 1 && d <= 12) return true;
-        // Puente Todos los Santos (30 oct – 1 nov)
-        if ((m == 10 && d >= 30) || (m == 11 && d == 1)) return true;
-        // Puente Constitución (4–8 dic)
-        if (m == 12 && d >= 4 && d <= 8) return true;
-        // Semana laborable no lectiva de Navidad (27–30 dic)
-        if (m == 12 && d >= 27 && d <= 30) return true;
-        return false;
+        return getProvisionalPointReason(date) != null;
     }
 
     /**

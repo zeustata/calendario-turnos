@@ -1,5 +1,14 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.8 (build 87) — Avisos Provisionales 2027 Diferenciados en Línea Propia (`Pendiente de BOPA` / `Pendiente de programa`) (2026-12-26)
+- **`PayAndPointsEngine.java`:** Añadido `getProvisionalPointReason(LocalDate)` que devuelve `"Pendiente de programa"` para Semana Grande (`6–16 ago`) y `"Pendiente de BOPA"` para los tramos escolares 2027–2028 (`1–12 sep`, `30 oct–1 nov`, `4–8 dic`, `27–30 dic`). `isProvisionalPointDate()` delega en este método.
+- **`MainActivity.java`:** En el detalle del día (`tv_day_detail`), el aviso provisional pasa de `· Por determinar` en la misma línea a una **línea propia debajo de los puntos** con `SpannableString` en **amarillo ámbar (`#FACC15`) en negrita** (`⚠ Pendiente de BOPA` / `⚠ Pendiente de programa`).
+- **Versión y Changelog:** Actualizados `app/build.gradle` (`versionCode 87`, `versionName "0.6.8"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.8"`, `showChangelogBottomSheet()` y `CHANGELOG.md`.
+
+## 📊 Infografía Productividad por Puntos 2027 (2026-12-25)
+- **Archivos locales:** `infografia_puntos_2027.html` e `infografia_puntos_2027.png` (`2160×3960 px` reales, formato vertical alta resolución).
+- **Contenido:** Comparativa anual y trimestral (`T1–T4`) de los **10 grupos** (`2T`: `AN/BN/AP/BP` y `3T`: `AN/AP/BN/BP/CN/CP`) con desglose `1 / 1,5 / 2` puntos, totales brutos (`15 €/p`), claves de noches 3T/extras y tramos provisionales BOPA 2027. Verificada visualmente y enviada a Telegram (`sendPhoto`).
+
 ## ⭐ v0.6.7 (build 86) — Puntos Oficiales 2027 Completos (10/10 Grupos 2T y 3T) + Fix 29 Ago `AP_3T` (2026-12-25)
 - **`PayAndPointsEngine.java`:** Sustituidas las 3 tablas parciales por el **motor completo del Punto 3.1 (2027)** (`getPointsForDate(date, group, effectiveShift)`), cubriendo los **10 grupos** (**2 Turnos:** `AN`, `BN`, `AP`, `BP` · **3 Turnos:** `AN`, `AP`, `BN`, `BP`, `CN`, `CP`) y recalculando los puntos según el turno efectivo si hay un cambio manual.
 - **Corrección detectada y aprobada por Lendo (`AP_3TURNOS`):** Domingo `29 ago 2027` (Noche) pasa de `0` a **`1,0` punto** (regla de turno nocturno del domingo inmediatamente anterior a semana completa no lectiva `30 ago – 3 sep`, igual que `3 ene` y `4 jul` en `CN_3T`).

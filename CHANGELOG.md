@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.6.8 (build 87) — 2026-12-26
+- Avisos provisionales 2027 diferenciados en línea propia debajo de los puntos y en color amarillo ámbar (`#FACC15`) en negrita: **`⚠ Pendiente de BOPA`** para los tramos dependientes del calendario escolar 2027–2028 (`1–12 sep`, `30 oct–1 nov`, `4–8 dic`, `27–30 dic`) y **`⚠ Pendiente de programa`** para Semana Grande (`6–16 ago`).
+
 ## v0.6.7 (build 86) — 2026-12-25
 - **Puntos oficiales 2027 para los 10 grupos (2T y 3T completos):** Generados e integrados con el motor del Punto 3.1 (verificado 1.095/1.095 contra `AN_2T`, `CN_3T` y `AP_3T`) para **`AN`, `BN`, `AP`, `BP` (2 Turnos)** y **`AN`, `AP`, `BN`, `BP`, `CN`, `CP` (3 Turnos)**.
 - **Corrección `AP_3TURNOS · 2027`:** Domingo `29 ago` (turno Noche) corregido de `0` a **`1,0` punto** por la regla del domingo inmediatamente anterior a semana completa no lectiva (`30 ago – 3 sep`).

@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.7";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.8";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -389,6 +389,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.6.8 (build 87) · 26/12/2026\n");
+        sb.append("• Avisos provisionales 2027 más claros: línea propia en amarillo ámbar debajo de los puntos con «Pendiente de BOPA» (curso escolar 27/28) y «Pendiente de programa» (Semana Grande).\n\n");
+
         sb.append("v0.6.7 (build 86) · 25/12/2026\n");
         sb.append("• Puntos oficiales 2027 completos para los 10 grupos (2 Turnos: AN, BN, AP, BP · 3 Turnos: AN, AP, BN, BP, CN, CP) según el Punto 3.1.\n");
         sb.append("• Corregido domingo 29 ago 2027 (Noche) en AP (3T) a 1,0 punto (domingo anterior a semana no lectiva).\n");
@@ -1667,19 +1670,32 @@ public class MainActivity extends AppCompatActivity {
             sb.append("\n★ Festivo: ").append(holidayName);
         }
         double pts = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date, currentGroup, shift) : 0.0;
+        String provisionalReason = null;
         if (pts > 0) {
             boolean active = (absenceCode == null);
             if (active) {
-                boolean isProvisionalPts = PayAndPointsEngine.isProvisionalPointDate(date);
+                provisionalReason = PayAndPointsEngine.getProvisionalPointReason(date);
                 sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
                         .append(" (+").append(PayAndPointsEngine.formatEuros(pts * PayAndPointsEngine.RATE_PER_POINT))
-                        .append(isProvisionalPts ? ") · Por determinar" : ") · Activo");
+                        .append(provisionalReason != null ? ")" : ") · Activo");
             } else {
                 sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
                         .append(" · No suma (0,00 € · ").append(getAbsenceLabel(absenceCode)).append(")");
             }
         }
-        tvDayDetail.setText(sb.toString());
+        if (provisionalReason != null) {
+            String warnLine = "\n⚠ " + provisionalReason;
+            int start = sb.length();
+            sb.append(warnLine);
+            android.text.SpannableString spannable = new android.text.SpannableString(sb.toString());
+            spannable.setSpan(new android.text.style.ForegroundColorSpan(Color.parseColor("#FACC15")),
+                    start + 1, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannable.setSpan(new android.text.style.StyleSpan(Typeface.BOLD),
+                    start + 1, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            tvDayDetail.setText(spannable);
+        } else {
+            tvDayDetail.setText(sb.toString());
+        }
     }
 
     private void renderStats() {
