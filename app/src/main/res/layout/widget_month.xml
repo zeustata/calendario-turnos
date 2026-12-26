@@ -21,6 +21,10 @@
             android:layout_height="28dp"
             android:background="@drawable/bg_widget_nav_btn"
             android:gravity="center"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="2.5"
             android:text="‹"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
@@ -39,6 +43,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
+                android:shadowColor="#E6000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="3.5"
                 android:text="Diciembre 2026"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
@@ -55,8 +63,12 @@
                 android:paddingTop="1dp"
                 android:paddingRight="6dp"
                 android:paddingBottom="1dp"
+                android:shadowColor="#CC000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="2"
                 android:text="3T · AN"
-                android:textColor="#E2E8F0"
+                android:textColor="#F8FAFC"
                 android:textSize="9.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -67,6 +79,10 @@
             android:layout_height="28dp"
             android:background="@drawable/bg_widget_nav_btn"
             android:gravity="center"
+            android:shadowColor="#CC000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="2.5"
             android:text="›"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
@@ -81,13 +97,13 @@
         android:paddingTop="2dp"
         android:paddingBottom="2dp">
 
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="L" android:textColor="#CBD5E1" android:textSize="9.5sp" android:textStyle="bold" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="M" android:textColor="#CBD5E1" android:textSize="9.5sp" android:textStyle="bold" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="X" android:textColor="#CBD5E1" android:textSize="9.5sp" android:textStyle="bold" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="J" android:textColor="#CBD5E1" android:textSize="9.5sp" android:textStyle="bold" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="V" android:textColor="#CBD5E1" android:textSize="9.5sp" android:textStyle="bold" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="S" android:textColor="#FF9100" android:textSize="9.5sp" android:textStyle="bold" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="D" android:textColor="#FF1744" android:textSize="9.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:shadowColor="#E6000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:text="L" android:textColor="#F1F5F9" android:textSize="9.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:shadowColor="#E6000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:text="M" android:textColor="#F1F5F9" android:textSize="9.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:shadowColor="#E6000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:text="X" android:textColor="#F1F5F9" android:textSize="9.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:shadowColor="#E6000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:text="J" android:textColor="#F1F5F9" android:textSize="9.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:shadowColor="#E6000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:text="V" android:textColor="#F1F5F9" android:textSize="9.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:shadowColor="#E6000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:text="S" android:textColor="#FF9100" android:textSize="9.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:shadowColor="#E6000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:text="D" android:textColor="#FF1744" android:textSize="9.5sp" android:textStyle="bold" />
     </LinearLayout>
 
     <!-- 6-row grid -->

@@ -1,5 +1,15 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.2 (build 93) — Hero con Cambios de Turno + Widget Blindado + Changelog v0.7.x (2026-12-26)
+- **`MainActivity.java`:**
+  - `renderHeroToday()` pasa a usar `getEffectiveShift(targetDate)` para que los cambios manuales de turno se reflejen también en la tarjeta Hero superior y el fondo dinámico.
+  - Corregido el fondo dinámico de Baja Laboral (`BL`) en `applyDynamicScreenBackground()` de rojo a turquesa sanitario (`#115E59` / `#0D9488`).
+  - Incorporadas `v0.7.0`, `v0.7.1` y `v0.7.2` en `showChangelogBottomSheet()`, actualizado `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.2"` (Ley 13), añadida llamada `MonthWidgetProvider.refreshAll(this)` en `onResume()` y actualizados los textos obsoletos de `showRatesBottomSheet()` y `showPointsBreakdownSheet()`.
+- **`MonthWidgetProvider.java` + `widget_month.xml` + `bg_widget_nav_btn.xml` + `AndroidManifest.xml`:**
+  - Si el mes mostrado vuelve a `YearMonth.now()` (o se pulsa `ACTION_GO_TODAY`), se borra `widget_month_<id>` para evitar que el widget quede congelado en un mes antiguo al cambiar de mes natural.
+  - Añadidos `DATE_CHANGED` / `TIME_SET` / `TIMEZONE_CHANGED` para refresco de `HOY`, sombra nítida (`shadowColor`/`shadowRadius`) en título y días `L–D`, y pastillas `#660F172A` en `‹`, `›` y grupo para leerse bien sobre fondos de pantalla claros.
+- **Versión:** `app/build.gradle` actualizado a `versionCode 93`, `versionName "0.7.2"`.
+
 ## ⭐ v0.7.1 (build 92) — Widget Mensual con Fondo Transparente (2026-12-26)
 - **`bg_widget_root.xml`:** Cambiado a `@android:color/transparent` sin borde para que el widget mensual flote directamente sobre el fondo de pantalla del móvil.
 - **Versión:** `app/build.gradle` actualizado a `versionCode 92`, `versionName "0.7.1"`.

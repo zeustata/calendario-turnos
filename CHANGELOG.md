@@ -1,5 +1,13 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.2 (build 93) — 2026-12-26
+- **Hero sincronizado con cambios manuales de turno (`MainActivity.java`):** la tarjeta superior y el fondo dinámico ahora leen `getEffectiveShift(targetDate)` en lugar del cuadrante teórico base.
+- **Widget mensual blindado (`MonthWidgetProvider.java`, `widget_month.xml`, `bg_widget_nav_btn.xml`, `AndroidManifest.xml`):**
+  - Al volver al mes actual (o pulsar el título), se libera la clave fija de mes para que avance automáticamente al cambiar de mes natural.
+  - Sombra nítida en el título y cabecera `L–D` + pastillas semitransparentes oscuras (`#660F172A`) en `‹`, `›` y grupo para garantizar lectura perfecta sobre fondos claros.
+  - Refresco automático del widget al abrir la app (`onResume`) y ante cambios de fecha/hora/zona horaria.
+- **Changelog interno al día (Ley 13) + armonía visual:** incorporadas `v0.7.0`, `v0.7.1` y `v0.7.2` en el modal de novedades (`CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.2"`), corregido el fondo dinámico de Baja Laboral (`BL`) a turquesa `#0D9488` y actualizados los textos de tarifas y puntos 2027.
+
 ## v0.7.1 (build 92) — 2026-12-26
 - **Widget mensual con fondo transparente:** eliminado el fondo oscuro sólido de `bg_widget_root.xml` para que el calendario flote limpiamente sobre el fondo de pantalla del móvil.
 

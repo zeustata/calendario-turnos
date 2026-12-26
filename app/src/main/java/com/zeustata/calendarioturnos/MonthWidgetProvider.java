@@ -74,19 +74,34 @@ public class MonthWidgetProvider extends AppWidgetProvider {
         String action = intent.getAction();
         if (action == null) return;
 
+        if (Intent.ACTION_DATE_CHANGED.equals(action)
+                || Intent.ACTION_TIME_CHANGED.equals(action)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+            refreshAll(context);
+            return;
+        }
+
         int appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return;
 
         if (ACTION_PREV_MONTH.equals(action) || ACTION_NEXT_MONTH.equals(action) || ACTION_GO_TODAY.equals(action)) {
             SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            YearMonth nowYm = YearMonth.now();
             YearMonth target;
             if (ACTION_GO_TODAY.equals(action)) {
-                target = YearMonth.now();
+                target = nowYm;
             } else {
                 YearMonth current = getWidgetMonth(prefs, appWidgetId);
                 target = ACTION_PREV_MONTH.equals(action) ? current.minusMonths(1) : current.plusMonths(1);
             }
-            prefs.edit().putString(KEY_WIDGET_MONTH_PREFIX + appWidgetId, target.toString()).apply();
+            // Si el usuario está en el mes en curso, eliminar la clave fija para que avance solo al cambiar de mes
+            SharedPreferences.Editor ed = prefs.edit();
+            if (target.equals(nowYm)) {
+                ed.remove(KEY_WIDGET_MONTH_PREFIX + appWidgetId);
+            } else {
+                ed.putString(KEY_WIDGET_MONTH_PREFIX + appWidgetId, target.toString());
+            }
+            ed.apply();
             updateWidget(context, AppWidgetManager.getInstance(context), appWidgetId);
         }
     }

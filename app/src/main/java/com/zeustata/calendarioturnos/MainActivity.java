@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.11";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.2";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -302,6 +302,7 @@ public class MainActivity extends AppCompatActivity {
         if (ambientParticles != null) {
             ambientParticles.start();
         }
+        MonthWidgetProvider.refreshAll(this);
         long now = System.currentTimeMillis();
         if (now - lastResumeUpdateCheckMs >= RESUME_UPDATE_CHECK_INTERVAL_MS) {
             lastResumeUpdateCheckMs = now;
@@ -414,6 +415,17 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.2 (build 93) · 26/12/2026\n");
+        sb.append("• Tarjeta superior (Hero) sincronizada con cambios manuales de turno: si cambias un turno con un compañero, la tarjeta grande y el fondo reflejan el turno real trabajado.\n");
+        sb.append("• Widget mensual pulido: ya no se queda bloqueado en un mes antiguo al volver al mes actual ni al cambiar de mes, añade sombra nítida para leerse sobre fondos claros y se refresca al abrir la app o cambiar de fecha.\n");
+        sb.append("• Armonía visual: fondo dinámico turquesa en Baja Laboral (BL) y textos de tarifas/puntos actualizados para 2027.\n\n");
+
+        sb.append("v0.7.1 (build 92) · 26/12/2026\n");
+        sb.append("• Widget mensual con fondo 100 % transparente flotando directamente sobre tu fondo de pantalla.\n\n");
+
+        sb.append("v0.7.0 (build 91) · 26/12/2026\n");
+        sb.append("• Nuevo Widget mensual local 4×4 redimensionable (L–D): navegación ‹ / › entre meses, toque en el título para volver a hoy, toque en la cuadrícula para abrir la app y sincronizado con tu grupo, cambios de turno y ausencias.\n\n");
+
         sb.append("v0.6.11 (build 90) · 26/12/2026\n");
         sb.append("• Vibración táctil real al pulsar botones y días (18 ms), marcar ausencias/turnos (28 ms) y doble pulso al guardar.\n");
         sb.append("• Actualizaciones OTA: al tocar la versión ahora busca también en segundo plano en GitHub aunque la app estuviera abierta, y se reduce el intervalo de chequeo al volver de segundo plano a 2 min.\n\n");
@@ -1041,7 +1053,7 @@ public class MainActivity extends AppCompatActivity {
         tvBody.setText(body.toString());
 
         if (r.year >= 2027) {
-            tvNote.setText("Nota: Desde el 01/01/2027 sábados, domingos y festivos cuentan como festivo completo. En 3 turnos, las noches con solo 1 hora festiva (23h–00h) computan como medio festivo. Pendiente el calendario oficial de puntos.");
+            tvNote.setText("Nota: Desde el 01/01/2027 sábados, domingos y festivos cuentan como festivo completo. En 3 turnos, las noches con solo 1 hora festiva (23h–00h) computan como medio festivo. Puntos oficiales 2027 cargados para los 10 grupos (tramos provisionales marcados en ámbar hasta BOPA/programa).");
         } else {
             tvNote.setText("Nota: Por sentencia judicial, desmarcar un día con puntos solo resta el importe de puntos; festivos, sábados, domingos, tardes y noches se mantienen íntegros.");
         }
@@ -1148,7 +1160,7 @@ public class MainActivity extends AppCompatActivity {
         LocalDate today = LocalDate.now();
         LocalDate targetDate = (selectedDate != null) ? selectedDate : today;
         boolean isToday = targetDate.equals(today);
-        DayStreakInfo info = ShiftCalendarEngine.getStreakInfo(targetDate, currentGroup);
+        ShiftType effectiveShift = getEffectiveShift(targetDate);
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("EEEE d MMM", new Locale("es", "ES"));
         String holiday = GijonHolidaysEngine.getHolidayName(targetDate);
 
@@ -1157,18 +1169,18 @@ public class MainActivity extends AppCompatActivity {
         tvHeroKicker.setText(kicker);
 
         String dayAbsence = dayAbsences.get(targetDate.toString());
-        String heroPhrase = getHeroShiftPhrase(info.shift);
+        String heroPhrase = getHeroShiftPhrase(effectiveShift);
         if (dayAbsence != null) {
             tvHeroShift.setText(heroPhrase + " · " + getAbsenceLabel(dayAbsence));
             tvHeroBadge.setText(dayAbsence);
         } else {
             tvHeroShift.setText(heroPhrase);
-            tvHeroBadge.setText(info.shift.code);
+            tvHeroBadge.setText(effectiveShift.code);
         }
 
         int heroBgRes;
         int accentColor;
-        switch (info.shift) {
+        switch (effectiveShift) {
             case M:
                 heroBgRes = R.drawable.bg_hero_sky;
                 accentColor = Color.parseColor("#38BDF8");
@@ -1186,7 +1198,7 @@ public class MainActivity extends AppCompatActivity {
                 accentColor = Color.parseColor("#0F172A");
                 break;
         }
-        boolean isLightHero = (info.shift == ShiftType.L && dayAbsence == null);
+        boolean isLightHero = (effectiveShift == ShiftType.L && dayAbsence == null);
         if (dayAbsence != null) {
             int absColor = getAbsenceColor(dayAbsence);
             float d = getResources().getDisplayMetrics().density;
@@ -1203,7 +1215,7 @@ public class MainActivity extends AppCompatActivity {
         } else {
             cardHeroToday.setBackgroundResource(heroBgRes);
         }
-        applyDynamicScreenBackground(info.shift, dayAbsence);
+        applyDynamicScreenBackground(effectiveShift, dayAbsence);
 
         tvHeroKicker.setTextColor(Color.parseColor(isLightHero ? "#475569" : "#E2E8F0"));
         tvHeroShift.setTextColor(Color.parseColor(isLightHero ? "#0F172A" : "#FFFFFF"));
@@ -1336,11 +1348,11 @@ public class MainActivity extends AppCompatActivity {
             auroraPrimary = Color.parseColor("#F97316");
             auroraSecondary = Color.parseColor("#FB923C");
         } else if (ABS_BL.equals(absenceCode)) {
-            topColor = Color.parseColor("#7F1D1D");
-            midColor = Color.parseColor("#450A0A");
+            topColor = Color.parseColor("#115E59");
+            midColor = Color.parseColor("#042F2E");
             bottomColor = Color.parseColor("#0F172A");
-            auroraPrimary = Color.parseColor("#EF4444");
-            auroraSecondary = Color.parseColor("#F87171");
+            auroraPrimary = Color.parseColor("#0D9488");
+            auroraSecondary = Color.parseColor("#2DD4BF");
         } else if (ABS_B.equals(absenceCode)) {
             topColor = Color.parseColor("#831843");
             midColor = Color.parseColor("#500724");
@@ -2126,7 +2138,12 @@ public class MainActivity extends AppCompatActivity {
         }
         sb.append("• Valor por punto: ").append(PayAndPointsEngine.formatEuros(PayAndPointsEngine.RATE_PER_POINT)).append("\n\n");
         if (pay.totalPossiblePoints <= 0) {
-            sb.append("Calendario oficial de puntos pendiente de carga.\nLa máquina trimestral ya está lista: en cuanto carguemos los puntos se calculará todo automáticamente.");
+            if (currentMonth.getYear() < 2027) {
+                sb.append("La productividad por puntos entra en vigor el 01/01/2027.\nNavega a 2027 para ver los puntos oficiales cargados para los 10 grupos.");
+            } else {
+                sb.append("Calendario oficial de puntos de ").append(currentMonth.getYear())
+                        .append(" pendiente de publicación.\nLa máquina trimestral ya está lista para calcularlo automáticamente.");
+            }
         }
         tvBody.setText(sb.toString());
         tvNote.setText("Productividad trimestral desde 01/01/2027 (cobro en Abr, Jul, Oct y Ene desde 2028). El 29-S (Patrón) no puntúa.");
