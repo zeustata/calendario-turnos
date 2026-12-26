@@ -1,5 +1,13 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.0 (build 91) — Widget Mensual Local `4×4` sin Tocar la App (2026-12-26)
+- **Nuevos archivos (widget 100 % local):**
+  - `MonthWidgetProvider.java`: `AppWidgetProvider` con navegación `‹` / `›` entre meses (`ACTION_PREV_MONTH`, `ACTION_NEXT_MONTH`), vuelta a hoy al tocar el título (`ACTION_GO_TODAY`), apertura de la app al tocar la cuadrícula, sin productividades ni puntos.
+  - Sincronizado con `selected_group`, `day_shift_overrides_<grupo>` y `day_absences_map_<grupo>` (`V`, `AP`, `BL`, `B`, `L`) + festivos/domingos/sábados y borde coral de `HOY`.
+  - Layouts y recursos: `widget_month.xml`, `widget_month_cell.xml`, `month_widget_info.xml`, `strings.xml`, `bg_widget_root.xml`, `bg_widget_nav_btn.xml`, `bg_wcell_*.xml`.
+- **Integración mínima en `MainActivity.java`:** solo 3 llamadas `MonthWidgetProvider.refreshAll(this);` al guardar ausencias, guardar cambios de turno y cambiar de grupo (**cero cambios visuales en la app**).
+- **Versión:** `app/build.gradle` actualizado a `versionCode 91`, `versionName "0.7.0"`.
+
 ## ⭐ v0.6.11 (build 90) — Vibración Táctil Real (`VIBRATE`) + Chequeo OTA al Tocar Versión (2026-12-26)
 - **`AndroidManifest.xml`:** Añadido `<uses-permission android:name="android.permission.VIBRATE" />`.
 - **`MainActivity.java`:**

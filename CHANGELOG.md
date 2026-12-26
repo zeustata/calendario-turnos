@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.0 (build 91) — 2026-12-26
+- **Widget mensual local (`4×4`, redimensionable):** mes completo `L–D` en el escritorio sin tocar la interfaz de la app. Incluye botones `‹` y `›` para cambiar de mes, toque en el título para volver a hoy, toque en la cuadrícula para abrir la app, sin productividades/puntos, y sincronizado en vivo con el grupo activo, cambios manuales de turno y ausencias (`V`, `AP`, `BL`, `B`, `L`).
+
 ## v0.6.11 (build 90) — 2026-12-26
 - **Vibración táctil real (`VIBRATE`):** añadido el permiso en `AndroidManifest.xml` y mejorados `hapticTick` (`18 ms`), `hapticTap` (`28 ms`) y `hapticConfirm` (doble pulso `22 / 32 ms`) usando `Vibrator` / `VibrationEffect` con fallback a `performHapticFeedback`.
 - **Detección OTA en caliente:** tocar `tv_version` lanza ahora una comprobación silenciosa en GitHub aunque no estuviera marcada como pendiente, y `RESUME_UPDATE_CHECK_INTERVAL_MS` baja de 5 min a 2 min.

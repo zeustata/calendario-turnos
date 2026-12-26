@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_month_desc">Calendario mensual de turnos con ausencias y cambio entre meses</string>
+</resources>

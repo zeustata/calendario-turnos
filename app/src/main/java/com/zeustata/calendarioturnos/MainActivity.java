@@ -568,6 +568,7 @@ public class MainActivity extends AppCompatActivity {
                 .edit()
                 .putStringSet(getAbsencesPrefKey(), serialized)
                 .apply();
+        MonthWidgetProvider.refreshAll(this);
     }
 
     private void loadShiftOverrides(SharedPreferences prefs) {
@@ -614,6 +615,7 @@ public class MainActivity extends AppCompatActivity {
                 .edit()
                 .putStringSet(getShiftOverridesPrefKey(), serialized)
                 .apply();
+        MonthWidgetProvider.refreshAll(this);
     }
 
     private ShiftType getEffectiveShift(LocalDate date) {
@@ -1078,6 +1080,7 @@ public class MainActivity extends AppCompatActivity {
                         .apply();
                 loadAbsences(prefs);
                 loadShiftOverrides(prefs);
+                MonthWidgetProvider.refreshAll(this);
                 renderAll();
                 dialog.dismiss();
             });
