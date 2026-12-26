@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.1 (build 92) — 2026-12-26
+- **Widget mensual con fondo transparente:** eliminado el fondo oscuro sólido de `bg_widget_root.xml` para que el calendario flote limpiamente sobre el fondo de pantalla del móvil.
+
 ## v0.7.0 (build 91) — 2026-12-26
 - **Widget mensual local (`4×4`, redimensionable):** mes completo `L–D` en el escritorio sin tocar la interfaz de la app. Incluye botones `‹` y `›` para cambiar de mes, toque en el título para volver a hoy, toque en la cuadrícula para abrir la app, sin productividades/puntos, y sincronizado en vivo con el grupo activo, cambios manuales de turno y ausencias (`V`, `AP`, `BL`, `B`, `L`).
 

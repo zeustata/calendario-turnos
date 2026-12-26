@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.1 (build 92) — Widget Mensual con Fondo Transparente (2026-12-26)
+- **`bg_widget_root.xml`:** Cambiado a `@android:color/transparent` sin borde para que el widget mensual flote directamente sobre el fondo de pantalla del móvil.
+- **Versión:** `app/build.gradle` actualizado a `versionCode 92`, `versionName "0.7.1"`.
+
 ## ⭐ v0.7.0 (build 91) — Widget Mensual Local `4×4` sin Tocar la App (2026-12-26)
 - **Nuevos archivos (widget 100 % local):**
   - `MonthWidgetProvider.java`: `AppWidgetProvider` con navegación `‹` / `›` entre meses (`ACTION_PREV_MONTH`, `ACTION_NEXT_MONTH`), vuelta a hoy al tocar el título (`ACTION_GO_TODAY`), apertura de la app al tocar la cuadrícula, sin productividades ni puntos.
