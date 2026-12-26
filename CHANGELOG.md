@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.3 (build 94) — 2026-12-26
+- **Día `HOY` en Magenta Neón con suspiro luminoso (`MainActivity.java`, `bg_wcell_border_today.xml`):** el borde de `HOY` pasa de rojo a Magenta Neón (`#D946EF` ↔ `#F5D0FE`) con animación suave de respiración luminosa en la app (pausada en segundo plano para cero gasto de batería) y borde Magenta a juego en el widget, dejando el rojo 100 % reservado para futuros Refuerzos.
+- **Copia de seguridad 100 % local extensible (`LocalBackupManager.java`, `activity_main.xml`, `MainActivity.java`, `file_paths.xml`):** nuevos botones discretos al pie (`📤 Guardar copia` | `📥 Restaurar copia`, 50 %/50 %) con formato `.json` versionado (`schemaVersion: 1`) que respalda el grupo activo y todas las claves `day_*` (ausencias, cambios de turno y preparado automáticamente para futuros refuerzos, prolongaciones y juicios), con guardado en el teléfono o envío por compartir y confirmación previa al restaurar.
+- **Anuario interactivo en pantalla con ausencias (`MainActivity.java`):** el visor de 12 meses ahora pinta también `V`, `AP`, `BL`, `B` y `L` con sus colores, igual que el PDF exportado.
+
 ## v0.7.2 (build 93) — 2026-12-26
 - **Hero sincronizado con cambios manuales de turno (`MainActivity.java`):** la tarjeta superior y el fondo dinámico ahora leen `getEffectiveShift(targetDate)` en lugar del cuadrante teórico base.
 - **Widget mensual blindado (`MonthWidgetProvider.java`, `widget_month.xml`, `bg_widget_nav_btn.xml`, `AndroidManifest.xml`):**

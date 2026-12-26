@@ -10,8 +10,8 @@ android {
         applicationId 'com.zeustata.calendarioturnos'
         minSdk 26
         targetSdk 36
-        versionCode 93
-        versionName "0.7.2"
+        versionCode 94
+        versionName "0.7.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -40,4 +40,5 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20231013'
 }

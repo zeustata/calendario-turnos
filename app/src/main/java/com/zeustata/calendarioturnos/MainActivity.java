@@ -1,8 +1,10 @@
 package com.zeustata.calendarioturnos;
 
+import android.animation.ArgbEvaluator;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
@@ -12,6 +14,7 @@ import android.graphics.Paint;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.SpannableString;
@@ -24,11 +27,16 @@ import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -41,6 +49,8 @@ import com.google.android.material.chip.ChipGroup;
 import com.zeustata.calendarioturnos.engine.AnnualPdfExporter;
 import com.zeustata.calendarioturnos.engine.AppUpdateManager;
 import com.zeustata.calendarioturnos.engine.GijonHolidaysEngine;
+import com.zeustata.calendarioturnos.engine.LocalBackupManager;
+import com.zeustata.calendarioturnos.engine.LocalBackupManager.ParsedBackup;
 import com.zeustata.calendarioturnos.engine.PayAndPointsEngine;
 import com.zeustata.calendarioturnos.engine.PayAndPointsEngine.PaySummary;
 import com.zeustata.calendarioturnos.engine.PayAndPointsEngine.YearRates;
@@ -52,11 +62,19 @@ import com.zeustata.calendarioturnos.engine.ShiftCalendarEngine.ShiftType;
 import com.zeustata.calendarioturnos.ui.AmbientParticlesView;
 import com.zeustata.calendarioturnos.ui.GyroGlassController;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -70,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.2";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.3";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -134,7 +152,9 @@ public class MainActivity extends AppCompatActivity {
     private final Map<String, String> dayAbsences = new HashMap<>();
     private final Map<String, ShiftType> dayShiftOverrides = new HashMap<>();
     private TextView btnShiftM, btnShiftT, btnShiftN, btnShiftD;
-    private final List<ObjectAnimator> activePulseAnimators = new ArrayList<>();
+    private final List<ValueAnimator> activePulseAnimators = new ArrayList<>();
+    private ActivityResultLauncher<Intent> createBackupLauncher;
+    private ActivityResultLauncher<Intent> openBackupLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -254,6 +274,22 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
+        setupBackupLaunchers();
+        View btnExportBackup = findViewById(R.id.btn_export_backup);
+        if (btnExportBackup != null) {
+            btnExportBackup.setOnClickListener(v -> {
+                hapticTick(v);
+                showExportBackupSheet();
+            });
+        }
+        View btnImportBackup = findViewById(R.id.btn_import_backup);
+        if (btnImportBackup != null) {
+            btnImportBackup.setOnClickListener(v -> {
+                hapticTick(v);
+                launchOpenBackupDocument();
+            });
+        }
+
         btnGroupSelector.setOnClickListener(v -> {
             hapticTick(v);
             showGroupBottomSheet();
@@ -302,6 +338,9 @@ public class MainActivity extends AppCompatActivity {
         if (ambientParticles != null) {
             ambientParticles.start();
         }
+        for (ValueAnimator anim : activePulseAnimators) {
+            if (anim.isPaused()) anim.resume();
+        }
         MonthWidgetProvider.refreshAll(this);
         long now = System.currentTimeMillis();
         if (now - lastResumeUpdateCheckMs >= RESUME_UPDATE_CHECK_INTERVAL_MS) {
@@ -320,6 +359,9 @@ public class MainActivity extends AppCompatActivity {
         }
         if (ambientParticles != null) {
             ambientParticles.stop();
+        }
+        for (ValueAnimator anim : activePulseAnimators) {
+            if (anim.isRunning() && !anim.isPaused()) anim.pause();
         }
         super.onPause();
     }
@@ -415,6 +457,11 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.3 (build 94) · 26/12/2026\n");
+        sb.append("• Nuevo día HOY en Magenta Neón con suspiro luminoso propio del marco (y marco Magenta a juego en el widget), dejando el rojo 100 % reservado para futuros Refuerzos.\n");
+        sb.append("• Copia de seguridad 100 % local extensible al pie (Guardar / Restaurar copia .json): salva tu grupo, ausencias y cambios de turno (y preparada automáticamente para futuros refuerzos, prolongaciones y juicios).\n");
+        sb.append("• El Anuario interactivo en pantalla ahora muestra también tus ausencias (V, AP, BL, B, L) con sus colores, igual que el PDF.\n\n");
+
         sb.append("v0.7.2 (build 93) · 26/12/2026\n");
         sb.append("• Tarjeta superior (Hero) sincronizada con cambios manuales de turno: si cambias un turno con un compañero, la tarjeta grande y el fondo reflejan el turno real trabajado.\n");
         sb.append("• Widget mensual pulido: ya no se queda bloqueado en un mes antiguo al volver al mes actual ni al cambiar de mes, añade sombra nítida para leerse sobre fondos claros y se refresca al abrir la app o cambiar de fecha.\n");
@@ -1408,7 +1455,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void renderCalendarGrid() {
-        for (ObjectAnimator anim : activePulseAnimators) {
+        for (ValueAnimator anim : activePulseAnimators) {
             anim.cancel();
         }
         activePulseAnimators.clear();
@@ -1479,7 +1526,7 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     if (isToday) {
-                        bg.setStroke((int) (3 * density), Color.parseColor("#F43F5E"));
+                        bg.setStroke((int) (3 * density), Color.parseColor("#D946EF"));
                     } else if (isSelected) {
                         bg.setStroke((int) (2 * density), Color.parseColor("#38BDF8"));
                     } else if (isPatron) {
@@ -1498,7 +1545,9 @@ public class MainActivity extends AppCompatActivity {
                         bg.setStroke((int) (1f * density), Color.parseColor("#6694A3B8"));
                     }
                     cell.setBackground(bg);
-                    if (isPointActive || isPatron) {
+                    if (isToday) {
+                        cell.setElevation(6f * density);
+                    } else if (isPointActive || isPatron) {
                         cell.setElevation(5f * density);
                     }
 
@@ -1582,6 +1631,7 @@ public class MainActivity extends AppCompatActivity {
                         todayCellView = cell;
                     }
 
+                    TextView tvHoyRef = null;
                     if (hasPoints) {
                         monthHasPoints = true;
                         final boolean drawRedStrike = !isPointActive;
@@ -1653,9 +1703,39 @@ public class MainActivity extends AppCompatActivity {
                         tvHoy.setTextSize(7.5f);
                         tvHoy.setTypeface(null, Typeface.BOLD);
                         tvHoy.setTextColor(shift == ShiftType.L
-                                ? Color.parseColor("#F43F5E")
-                                : Color.parseColor("#FFFFFF"));
+                                ? Color.parseColor("#C026D3")
+                                : Color.parseColor("#F5D0FE"));
+                        if (shift != ShiftType.L) {
+                            tvHoy.setShadowLayer(2.5f, 0f, 1f, Color.parseColor("#CC000000"));
+                        }
                         cell.addView(tvHoy);
+                        tvHoyRef = tvHoy;
+                    }
+
+                    if (isToday) {
+                        final GradientDrawable todayBgRef = bg;
+                        final View todayCellRef = cell;
+                        final TextView todayLblRef = tvHoyRef;
+                        final int todayStrokePx = (int) (3 * density);
+                        final ArgbEvaluator argbEval = new ArgbEvaluator();
+                        final int magentaDeep = Color.parseColor("#D946EF");
+                        final int magentaGlow = Color.parseColor("#F5D0FE");
+                        ValueAnimator todayBreath = ValueAnimator.ofFloat(0f, 1f);
+                        todayBreath.setDuration(1750);
+                        todayBreath.setRepeatMode(ValueAnimator.REVERSE);
+                        todayBreath.setRepeatCount(ValueAnimator.INFINITE);
+                        todayBreath.setInterpolator(new AccelerateDecelerateInterpolator());
+                        todayBreath.addUpdateListener(anim -> {
+                            float f = (float) anim.getAnimatedValue();
+                            int cStroke = (int) argbEval.evaluate(f, magentaDeep, magentaGlow);
+                            todayBgRef.setStroke(todayStrokePx, cStroke);
+                            todayCellRef.setElevation((4.5f + 4.5f * f) * density);
+                            if (todayLblRef != null) {
+                                todayLblRef.setAlpha(0.75f + 0.25f * f);
+                            }
+                        });
+                        todayBreath.start();
+                        activePulseAnimators.add(todayBreath);
                     }
 
                     cell.setOnClickListener(v -> {
@@ -2074,13 +2154,17 @@ public class MainActivity extends AppCompatActivity {
                             } else {
                                 LocalDate dt = ym.atDay(dayCursor);
                                 ShiftType st = ShiftCalendarEngine.getEffectiveShift(dt, currentGroup, dayShiftOverrides);
+                                String absCode = dayAbsences.get(dt.toString());
                                 boolean isPat = GijonHolidaysEngine.isPatronDay(dt);
                                 boolean isH = GijonHolidaysEngine.isHoliday(dt);
                                 cell.setText(String.valueOf(dayCursor));
-                                cell.setTypeface(null, (isPat || isH) ? Typeface.BOLD : Typeface.NORMAL);
+                                cell.setTypeface(null, (isPat || isH || absCode != null) ? Typeface.BOLD : Typeface.NORMAL);
                                 GradientDrawable dbg = new GradientDrawable();
                                 dbg.setCornerRadius(3 * d);
-                                if (isPat) {
+                                if (absCode != null) {
+                                    dbg.setColor(getAbsenceColor(absCode));
+                                    cell.setTextColor(getAbsenceTextColor(absCode));
+                                } else if (isPat) {
                                     dbg.setColor(Color.parseColor("#CA8A04"));
                                     cell.setTextColor(Color.WHITE);
                                 } else {
@@ -2292,5 +2376,294 @@ public class MainActivity extends AppCompatActivity {
         tile.addView(tvVal);
         tile.addView(tvLbl);
         return tile;
+    }
+
+    private void setupBackupLaunchers() {
+        createBackupLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
+                    Uri uri = result.getData().getData();
+                    if (uri == null) return;
+                    try {
+                        String json = LocalBackupManager.exportFromPreferences(
+                                getSharedPreferences(PREFS_NAME, MODE_PRIVATE), BuildConfig.VERSION_NAME);
+                        try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                            if (os == null) throw new IllegalStateException("No se pudo abrir el archivo.");
+                            os.write(json.getBytes(StandardCharsets.UTF_8));
+                            os.flush();
+                        }
+                        hapticConfirm(tvVersion);
+                        Toast.makeText(this, "Copia local guardada correctamente.", Toast.LENGTH_LONG).show();
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Error al guardar la copia local.", Toast.LENGTH_LONG).show();
+                    }
+                }
+        );
+
+        openBackupLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() != RESULT_OK || result.getData() == null) return;
+                    Uri uri = result.getData().getData();
+                    if (uri == null) return;
+                    handleImportBackupUri(uri);
+                }
+        );
+    }
+
+    private String buildBackupFileName() {
+        String dateStamp = LocalDate.now().toString();
+        return "CalendarioTurnos_Backup_" + dateStamp + ".json";
+    }
+
+    private void showExportBackupSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundResource(R.drawable.bg_bottom_sheet);
+        root.setPadding((int) (18 * d), (int) (18 * d), (int) (18 * d), (int) (22 * d));
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText("Guardar copia local (.json)");
+        tvTitle.setTextColor(Color.parseColor("#F8FAFC"));
+        tvTitle.setTextSize(16.5f);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        root.addView(tvTitle);
+
+        TextView tvSub = new TextView(this);
+        tvSub.setText("Guarda 100 % en local tu grupo activo, ausencias (V, AP, BL, B, L) y cambios manuales de turno, con formato extensible preparado para futuros refuerzos, prolongaciones y juicios.");
+        tvSub.setTextColor(Color.parseColor("#CBD5E1"));
+        tvSub.setTextSize(12.5f);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = (int) (8 * d);
+        slp.bottomMargin = (int) (16 * d);
+        tvSub.setLayoutParams(slp);
+        root.addView(tvSub);
+
+        TextView btnSaveDevice = new TextView(this);
+        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp1.bottomMargin = (int) (10 * d);
+        btnSaveDevice.setLayoutParams(lp1);
+        btnSaveDevice.setGravity(Gravity.CENTER);
+        btnSaveDevice.setPadding((int) (14 * d), (int) (12 * d), (int) (14 * d), (int) (12 * d));
+        btnSaveDevice.setText("💾 Guardar archivo en el teléfono");
+        btnSaveDevice.setTextColor(Color.parseColor("#0F172A"));
+        btnSaveDevice.setTextSize(13.5f);
+        btnSaveDevice.setTypeface(null, Typeface.BOLD);
+        GradientDrawable bg1 = new GradientDrawable();
+        bg1.setCornerRadius(12 * d);
+        bg1.setColor(Color.parseColor("#38BDF8"));
+        btnSaveDevice.setBackground(bg1);
+        btnSaveDevice.setOnClickListener(v -> {
+            hapticTick(v);
+            dialog.dismiss();
+            launchCreateBackupDocument();
+        });
+        root.addView(btnSaveDevice);
+
+        TextView btnShare = new TextView(this);
+        btnShare.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        btnShare.setGravity(Gravity.CENTER);
+        btnShare.setPadding((int) (14 * d), (int) (12 * d), (int) (14 * d), (int) (12 * d));
+        btnShare.setText("📤 Compartir copia (Telegram / Correo / Drive)");
+        btnShare.setTextColor(Color.parseColor("#F8FAFC"));
+        btnShare.setTextSize(13f);
+        btnShare.setTypeface(null, Typeface.BOLD);
+        GradientDrawable bg2 = new GradientDrawable();
+        bg2.setCornerRadius(12 * d);
+        bg2.setColor(Color.parseColor("#2638BDF8"));
+        bg2.setStroke((int) (1 * d), Color.parseColor("#6638BDF8"));
+        btnShare.setBackground(bg2);
+        btnShare.setOnClickListener(v -> {
+            hapticTick(v);
+            dialog.dismiss();
+            shareBackupFile();
+        });
+        root.addView(btnShare);
+
+        dialog.setContentView(root);
+        if (dialog.getWindow() != null) {
+            View bs = dialog.getWindow().findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bs != null) bs.setBackgroundColor(Color.TRANSPARENT);
+        }
+        dialog.show();
+    }
+
+    private void launchCreateBackupDocument() {
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/json");
+        intent.putExtra(Intent.EXTRA_TITLE, buildBackupFileName());
+        try {
+            createBackupLauncher.launch(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "No se pudo abrir el selector de archivos.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void shareBackupFile() {
+        try {
+            String json = LocalBackupManager.exportFromPreferences(
+                    getSharedPreferences(PREFS_NAME, MODE_PRIVATE), BuildConfig.VERSION_NAME);
+            File backupsDir = new File(getCacheDir(), "backups");
+            if (!backupsDir.exists()) backupsDir.mkdirs();
+            File outFile = new File(backupsDir, buildBackupFileName());
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                fos.write(json.getBytes(StandardCharsets.UTF_8));
+                fos.flush();
+            }
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", outFile);
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType("application/json");
+            share.putExtra(Intent.EXTRA_STREAM, uri);
+            share.putExtra(Intent.EXTRA_SUBJECT, "Copia CalendarioDeTurno Gijón");
+            share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(share, "Enviar copia local"));
+        } catch (Exception e) {
+            Toast.makeText(this, "No se pudo compartir la copia local.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void launchOpenBackupDocument() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
+        try {
+            openBackupLauncher.launch(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "No se pudo abrir el selector de archivos.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void handleImportBackupUri(Uri uri) {
+        try (InputStream is = getContentResolver().openInputStream(uri);
+             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            if (is == null) throw new IllegalArgumentException("No se pudo leer el archivo seleccionado.");
+            byte[] buf = new byte[4096];
+            int total = 0;
+            int n;
+            while ((n = is.read(buf)) != -1) {
+                total += n;
+                if (total > LocalBackupManager.MAX_BACKUP_BYTES) {
+                    throw new IllegalArgumentException("El archivo supera el límite permitido (2 MB).");
+                }
+                bos.write(buf, 0, n);
+            }
+            String json = new String(bos.toByteArray(), StandardCharsets.UTF_8);
+            ParsedBackup parsed = LocalBackupManager.parseAndValidate(json);
+            showRestoreConfirmSheet(parsed);
+        } catch (IllegalArgumentException e) {
+            Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "No se pudo leer la copia seleccionada.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showRestoreConfirmSheet(ParsedBackup backup) {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundResource(R.drawable.bg_bottom_sheet);
+        root.setPadding((int) (18 * d), (int) (18 * d), (int) (18 * d), (int) (22 * d));
+
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText("Confirmar restauración de copia");
+        tvTitle.setTextColor(Color.parseColor("#F8FAFC"));
+        tvTitle.setTextSize(16.5f);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        root.addView(tvTitle);
+
+        ShiftGroup targetGroup = ShiftGroup.fromId(backup.selectedGroupId);
+        String dateLabel = backup.exportedAt > 0
+                ? new SimpleDateFormat("dd/MM/yyyy HH:mm", new Locale("es", "ES")).format(new Date(backup.exportedAt))
+                : "Sin fecha";
+        StringBuilder sb = new StringBuilder();
+        sb.append("• Fecha de copia: ").append(dateLabel).append("\n");
+        sb.append("• Grupo activo: ").append(targetGroup.displayName).append("\n");
+        sb.append("• Ausencias (V/AP/BL/B/L): ").append(backup.absencesCount).append("\n");
+        sb.append("• Cambios manuales de turno: ").append(backup.overridesCount);
+        if (backup.extraRecordsCount > 0) {
+            sb.append("\n• Otros registros (refuerzos/juicios): ").append(backup.extraRecordsCount);
+        }
+        sb.append("\n\nAl restaurar se sustituirán tus marcas actuales por las de esta copia.");
+
+        TextView tvBody = new TextView(this);
+        tvBody.setText(sb.toString());
+        tvBody.setTextColor(Color.parseColor("#CBD5E1"));
+        tvBody.setTextSize(13f);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = (int) (10 * d);
+        blp.bottomMargin = (int) (16 * d);
+        tvBody.setLayoutParams(blp);
+        root.addView(tvBody);
+
+        LinearLayout rowBtns = new LinearLayout(this);
+        rowBtns.setOrientation(LinearLayout.HORIZONTAL);
+
+        TextView btnCancel = new TextView(this);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        clp.setMarginEnd((int) (6 * d));
+        btnCancel.setLayoutParams(clp);
+        btnCancel.setGravity(Gravity.CENTER);
+        btnCancel.setPadding(0, (int) (11 * d), 0, (int) (11 * d));
+        btnCancel.setText("Cancelar");
+        btnCancel.setTextColor(Color.parseColor("#E2E8F0"));
+        btnCancel.setTextSize(13f);
+        btnCancel.setTypeface(null, Typeface.BOLD);
+        GradientDrawable cbg = new GradientDrawable();
+        cbg.setCornerRadius(12 * d);
+        cbg.setColor(Color.parseColor("#2694A3B8"));
+        cbg.setStroke((int) (1 * d), Color.parseColor("#4D94A3B8"));
+        btnCancel.setBackground(cbg);
+        btnCancel.setOnClickListener(v -> {
+            hapticTick(v);
+            dialog.dismiss();
+        });
+
+        TextView btnConfirm = new TextView(this);
+        LinearLayout.LayoutParams okLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        okLp.setMarginStart((int) (6 * d));
+        btnConfirm.setLayoutParams(okLp);
+        btnConfirm.setGravity(Gravity.CENTER);
+        btnConfirm.setPadding(0, (int) (11 * d), 0, (int) (11 * d));
+        btnConfirm.setText("✓ Restaurar");
+        btnConfirm.setTextColor(Color.parseColor("#FFFFFF"));
+        btnConfirm.setTextSize(13f);
+        btnConfirm.setTypeface(null, Typeface.BOLD);
+        GradientDrawable okBg = new GradientDrawable();
+        okBg.setCornerRadius(12 * d);
+        okBg.setColor(Color.parseColor("#16A34A"));
+        btnConfirm.setBackground(okBg);
+        btnConfirm.setOnClickListener(v -> {
+            hapticConfirm(v);
+            SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+            LocalBackupManager.applyToPreferences(prefs, backup);
+            currentGroup = ShiftGroup.fromId(prefs.getString(KEY_GROUP, ShiftGroup.AN_3TURNOS.id));
+            loadAbsences(prefs);
+            loadShiftOverrides(prefs);
+            MonthWidgetProvider.refreshAll(this);
+            renderAll();
+            dialog.dismiss();
+            Toast.makeText(this, "Copia local restaurada (" + backup.getTotalRecords() + " registros).", Toast.LENGTH_LONG).show();
+        });
+
+        rowBtns.addView(btnCancel);
+        rowBtns.addView(btnConfirm);
+        root.addView(rowBtns);
+
+        dialog.setContentView(root);
+        if (dialog.getWindow() != null) {
+            View bs = dialog.getWindow().findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bs != null) bs.setBackgroundColor(Color.TRANSPARENT);
+        }
+        dialog.show();
     }
 }

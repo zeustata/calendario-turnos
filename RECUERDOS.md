@@ -1,5 +1,16 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.3 (build 94) — Día HOY Magenta con Suspiro Luminoso + Copia Local Extensible + Ausencias en Anuario (2026-12-26)
+- **Día `HOY` en Magenta Neón + Suspiro Luminoso (`MainActivity.java`, `bg_wcell_border_today.xml`):**
+  - Movido `HOY` de rojo coral (`#F43F5E`) a **Magenta Neón (`#D946EF` ↔ `#F5D0FE`)** para dejar el rojo (`#DC2626`) 100 % libre para futuros Refuerzos.
+  - Añadido `ValueAnimator` (`1750 ms`, `ArgbEvaluator` + elevación suave y alfa de etiqueta `HOY`) exclusivo para el día actual (distinto al pulso de escala de los puntos y pausado en `onPause()` / reanudado en `onResume()`).
+  - Sincronizado `bg_wcell_border_today.xml` en el widget a `#D946EF` (Ley 14).
+- **Copia de Seguridad 100 % Local Extensible (`LocalBackupManager.java`, `LocalBackupManagerTest.java`, `activity_main.xml`, `MainActivity.java`, `file_paths.xml`):**
+  - Formato `.json` (`schemaVersion: 1`) que respalda `selected_group` y cualquier clave bajo prefijo `day_*` (hoy `day_absences_map_*` y `day_shift_overrides_*`, y automáticamente futuros `day_refuerzos_*`, `day_prolongaciones_*`, `day_juicios_*`), excluyendo claves de UI/sesión (`last_changelog_prompt_version`, `widget_month_*`).
+  - Botones discretos 50 %/50 % al pie (`📤 Guardar copia` | `📥 Restaurar copia`, 0 permisos nuevos): guardar vía `ACTION_CREATE_DOCUMENT`, compartir vía `FileProvider` (`backups/`), y restaurar vía `ACTION_OPEN_DOCUMENT` con validación estricta (<= 2 MB, fechas/códigos válidos) y confirmación previa con recuento antes de sustituir y refrescar app + widget.
+- **Anuario en pantalla con ausencias (`MainActivity.java`):** `showAnnualCalendarDialog()` ahora colorea también `V`, `AP`, `BL`, `B` y `L` igual que el PDF.
+- **Versión y Changelog:** `app/build.gradle` (`versionCode 94`, `versionName "0.7.3"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.3"`, `CHANGELOG.md` y tests JUnit (`PayAndPointsEngineTest` + `LocalBackupManagerTest`).
+
 ## ⭐ v0.7.2 (build 93) — Hero con Cambios de Turno + Widget Blindado + Changelog v0.7.x (2026-12-26)
 - **`MainActivity.java`:**
   - `renderHeroToday()` pasa a usar `getEffectiveShift(targetDate)` para que los cambios manuales de turno se reflejen también en la tarjeta Hero superior y el fondo dinámico.
