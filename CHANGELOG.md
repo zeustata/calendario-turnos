@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.6.9 (build 88) — 2026-12-26
+- Afinado el parpadeo provisional 2027 según turno efectivo (incluidas las peculiaridades de turno de noche en 3T): dejan de parpadear los días con puntuación fija garantizada (`7–8 ago` M/T, `14–16 ago` M/T, noches `6` y `13 ago`, `30 oct–1 nov` y `4–6 dic` M/T) y se incorporan el puente del Pilar (`9–12 oct` + noche `8 oct`) y las noches límite (`8` y `16 ago` N, `6 dic` N, `26 dic` N).
+
 ## v0.6.8 (build 87) — 2026-12-26
 - Avisos provisionales 2027 diferenciados en línea propia debajo de los puntos y en color amarillo ámbar (`#FACC15`) en negrita: **`⚠ Pendiente de BOPA`** para los tramos dependientes del calendario escolar 2027–2028 (`1–12 sep`, `30 oct–1 nov`, `4–8 dic`, `27–30 dic`) y **`⚠ Pendiente de programa`** para Semana Grande (`6–16 ago`).
 

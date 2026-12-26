@@ -289,33 +289,58 @@ public final class PayAndPointsEngine {
     }
 
     /**
-     * Devuelve el motivo breve de provisionalidad de los puntos de una fecha concreta
+     * Devuelve el motivo breve de provisionalidad de los puntos de una fecha y turno concretos
      * ("Pendiente de programa" para Semana Grande o "Pendiente de BOPA" para tramos escolares 2027–2028),
-     * o null si la fecha es definitiva.
+     * o null si la puntuación de esa fecha/turno ya es fija.
      */
-    public static String getProvisionalPointReason(LocalDate date) {
+    public static String getProvisionalPointReason(LocalDate date, ShiftType effectiveShift) {
         if (date == null || date.getYear() != 2027) return null;
         int m = date.getMonthValue();
         int d = date.getDayOfMonth();
-        // Semana Grande 2027 (6–16 ago)
-        if (m == 8 && d >= 6 && d <= 16) return "Pendiente de programa";
+        boolean isNight = (effectiveShift == ShiftType.N);
+
+        // Semana Grande 2027 ("Pendiente de programa"):
+        // - 7 ago (M/T/N), 8 ago (M/T), 14-15 ago (M/T/N) y 16 ago (M/T) ya son 2,0 fijos en agosto.
+        // - 6 ago (N) y 13 ago (N) ya son 2,0 fijos por víspera de sábado de agosto.
+        // - 6 ago (M/T), 9-12 ago (M/T/N), 13 ago (M/T), 8 ago (N) y 16 ago (N) dependen del programa.
+        if (m == 8) {
+            if (d == 6 || d == 13) return isNight ? null : "Pendiente de programa";
+            if (d >= 9 && d <= 12) return "Pendiente de programa";
+            if (d == 8 || d == 16) return isNight ? "Pendiente de programa" : null;
+            return null;
+        }
+
         // Inicio de curso escolar 2027–2028 (1–12 sep)
         if (m == 9 && d >= 1 && d <= 12) return "Pendiente de BOPA";
-        // Puente Todos los Santos (30 oct – 1 nov)
-        if ((m == 10 && d >= 30) || (m == 11 && d == 1)) return "Pendiente de BOPA";
-        // Puente Constitución (4–8 dic)
-        if (m == 12 && d >= 4 && d <= 8) return "Pendiente de BOPA";
-        // Semana laborable no lectiva de Navidad (27–30 dic)
+
+        // Puente del Pilar (9–12 oct) + noche víspera vie 8 oct en 3T
+        if (m == 10 && d == 8 && isNight) return "Pendiente de BOPA";
+        if (m == 10 && d >= 9 && d <= 12) return "Pendiente de BOPA";
+
+        // Puente Constitución (7–8 dic; 4–6 dic son fijos en M/T, pero la noche del lun 6 dic en 3T depende del puente)
+        if (m == 12 && d == 6 && isNight) return "Pendiente de BOPA";
+        if (m == 12 && (d == 7 || d == 8)) return "Pendiente de BOPA";
+
+        // Semana laborable no lectiva de Navidad (27–30 dic) + noche dom 26 dic en 3T
+        if (m == 12 && d == 26 && isNight) return "Pendiente de BOPA";
         if (m == 12 && d >= 27 && d <= 30) return "Pendiente de BOPA";
+
         return null;
     }
 
+    public static String getProvisionalPointReason(LocalDate date) {
+        return getProvisionalPointReason(date, null);
+    }
+
     /**
-     * Indica si los puntos de una fecha concreta son provisionales (pendientes de confirmación oficial:
-     * Semana Grande 2027 y tramos dependientes del curso escolar 2027–2028).
+     * Indica si los puntos de una fecha y turno concretos son provisionales.
      */
+    public static boolean isProvisionalPointDate(LocalDate date, ShiftType effectiveShift) {
+        return getProvisionalPointReason(date, effectiveShift) != null;
+    }
+
     public static boolean isProvisionalPointDate(LocalDate date) {
-        return getProvisionalPointReason(date) != null;
+        return getProvisionalPointReason(date, null) != null;
     }
 
     /**

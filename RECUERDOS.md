@@ -1,5 +1,12 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.9 (build 88) — Parpadeo Provisional 2027 Afinado por Turno Efectivo (M/T/N 3T) (2026-12-26)
+- **`PayAndPointsEngine.java`:** Sobrecarga `getProvisionalPointReason(LocalDate, ShiftType)` e `isProvisionalPointDate(LocalDate, ShiftType)` evaluando las peculiaridades del turno de noche (3T):
+  - **Dejan de parpadear (fijos sí o sí):** `7 ago` (M/T/N), `8 ago` (M/T), `14–15 ago` (M/T/N), `16 ago` (M/T), `6 ago` (N) y `13 ago` (N) (ya son `2,0` en agosto); `30 oct–1 nov` (M/T/N) y `4–6 dic` (M/T) (`1,5` fijos).
+  - **Parpadean (`Pendiente de programa`):** `6 ago` (M/T), `9–12 ago` (M/T/N), `13 ago` (M/T), `8 ago` (N) y `16 ago` (N).
+  - **Parpadean (`Pendiente de BOPA`):** `1–12 sep`, `9–12 oct` + noche `8 oct` (N), `7–8 dic` + noche `6 dic` (N), `27–30 dic` + noche `26 dic` (N).
+- **`MainActivity.java`:** Pasa el `shift` efectivo tanto en la celda del calendario como en `tv_day_detail`. Actualizados `build.gradle` (`versionCode 88`, `versionName "0.6.9"`), `CURRENT_CHANGELOG_PROMPT_VERSION` y `CHANGELOG.md`.
+
 ## ⭐ v0.6.8 (build 87) — Avisos Provisionales 2027 Diferenciados en Línea Propia (`Pendiente de BOPA` / `Pendiente de programa`) (2026-12-26)
 - **`PayAndPointsEngine.java`:** Añadido `getProvisionalPointReason(LocalDate)` que devuelve `"Pendiente de programa"` para Semana Grande (`6–16 ago`) y `"Pendiente de BOPA"` para los tramos escolares 2027–2028 (`1–12 sep`, `30 oct–1 nov`, `4–8 dic`, `27–30 dic`). `isProvisionalPointDate()` delega en este método.
 - **`MainActivity.java`:** En el detalle del día (`tv_day_detail`), el aviso provisional pasa de `· Por determinar` en la misma línea a una **línea propia debajo de los puntos** con `SpannableString` en **amarillo ámbar (`#FACC15`) en negrita** (`⚠ Pendiente de BOPA` / `⚠ Pendiente de programa`).

@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.8";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.9";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -389,6 +389,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.6.9 (build 88) · 26/12/2026\n");
+        sb.append("• Afinado el parpadeo provisional 2027 teniendo en cuenta las peculiaridades del turno de noche (3T): dejan de parpadear los días con puntuación fija segura (7–8 y 14–16 ago en M/T, noches 6/13 ago, 30 oct–1 nov y 4–6 dic en M/T) y se añaden el puente del Pilar (9–12 oct + noche 8 oct) y las noches límite (6 dic N, 26 dic N, 8 y 16 ago N).\n\n");
+
         sb.append("v0.6.8 (build 87) · 26/12/2026\n");
         sb.append("• Avisos provisionales 2027 más claros: línea propia en amarillo ámbar debajo de los puntos con «Pendiente de BOPA» (curso escolar 27/28) y «Pendiente de programa» (Semana Grande).\n\n");
 
@@ -1564,7 +1567,7 @@ public class MainActivity extends AppCompatActivity {
                         GradientDrawable pillBg = new GradientDrawable();
                         pillBg.setCornerRadius(6f * density);
                         if (isPointActive) {
-                            boolean isProvisionalPts = PayAndPointsEngine.isProvisionalPointDate(date);
+                            boolean isProvisionalPts = PayAndPointsEngine.isProvisionalPointDate(date, shift);
                             pillBg.setColor(Color.parseColor("#FACC15"));
                             tvPts.setTextColor(Color.parseColor("#0F172A"));
                             tvPts.setBackground(pillBg);
@@ -1674,7 +1677,7 @@ public class MainActivity extends AppCompatActivity {
         if (pts > 0) {
             boolean active = (absenceCode == null);
             if (active) {
-                provisionalReason = PayAndPointsEngine.getProvisionalPointReason(date);
+                provisionalReason = PayAndPointsEngine.getProvisionalPointReason(date, shift);
                 sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
                         .append(" (+").append(PayAndPointsEngine.formatEuros(pts * PayAndPointsEngine.RATE_PER_POINT))
                         .append(provisionalReason != null ? ")" : ") · Activo");
