@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.9";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.10";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -389,6 +389,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.6.10 (build 89) · 26/12/2026\n");
+        sb.append("• El grupo de turno activo se muestra ahora en el botón superior («3T · AN ▾», «2T · BN ▾», etc.) en blanco limpio para verlo al instante, y la línea de versión queda despejada.\n\n");
+
         sb.append("v0.6.9 (build 88) · 26/12/2026\n");
         sb.append("• Afinado el parpadeo provisional 2027 teniendo en cuenta las peculiaridades del turno de noche (3T): dejan de parpadear los días con puntuación fija segura (7–8 y 14–16 ago en M/T, noches 6/13 ago, 30 oct–1 nov y 4–6 dic en M/T) y se añaden el puente del Pilar (9–12 oct + noche 8 oct) y las noches límite (6 dic N, 26 dic N, 8 y 16 ago N).\n\n");
 
@@ -462,10 +465,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateVersionLine() {
         if (tvVersion == null || currentGroup == null) return;
-        String shortGroup = currentGroup.displayName
-                .replace("2 Turnos · ", "2T ")
-                .replace("3 Turnos · ", "3T ");
-        String base = "v" + BuildConfig.VERSION_NAME + " · Fase Beta · Gijón · " + shortGroup;
+        String base = "v" + BuildConfig.VERSION_NAME + " · Fase Beta · Gijón";
         if (hasPendingUpdate) {
             String full = base + "  ● Actualización disponible";
             SpannableString ss = new SpannableString(full);
@@ -1099,7 +1099,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void renderAll() {
-        btnGroupSelector.setText("Turno ▾");
+        String shortGroup = currentGroup.displayName
+                .replace("2 Turnos · ", "2T · ")
+                .replace("3 Turnos · ", "3T · ");
+        btnGroupSelector.setText(shortGroup + " ▾");
         updateVersionLine();
         tvMonthTitle.setText(MONTH_NAMES[currentMonth.getMonthValue() - 1] + " " + currentMonth.getYear());
 

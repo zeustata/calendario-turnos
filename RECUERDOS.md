@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.10 (build 89) — Grupo Activo en el Botón Superior y Cabecera Limpia (2026-12-26)
+- **`MainActivity.java`:** El botón `btn_group_selector` muestra ahora directamente el grupo activo en blanco limpio (`3T · AN ▾`, `2T · BN ▾`, etc.) en lugar de `Turno ▾`, y `updateVersionLine()` despeja la línea de versión (`v0.6.10 · Fase Beta · Gijón`).
+- **Versión y Changelog:** Actualizados `app/build.gradle` (`versionCode 89`, `versionName "0.6.10"`), `CURRENT_CHANGELOG_PROMPT_VERSION`, `showChangelogBottomSheet()` y `CHANGELOG.md`.
+
 ## ⭐ v0.6.9 (build 88) — Parpadeo Provisional 2027 Afinado por Turno Efectivo (M/T/N 3T) (2026-12-26)
 - **`PayAndPointsEngine.java`:** Sobrecarga `getProvisionalPointReason(LocalDate, ShiftType)` e `isProvisionalPointDate(LocalDate, ShiftType)` evaluando las peculiaridades del turno de noche (3T):
   - **Dejan de parpadear (fijos sí o sí):** `7 ago` (M/T/N), `8 ago` (M/T), `14–15 ago` (M/T/N), `16 ago` (M/T), `6 ago` (N) y `13 ago` (N) (ya son `2,0` en agosto); `30 oct–1 nov` (M/T/N) y `4–6 dic` (M/T) (`1,5` fijos).

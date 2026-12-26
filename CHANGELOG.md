@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.6.10 (build 89) — 2026-12-26
+- El grupo de turno activo se muestra ahora directamente en el botón selector superior (`3T · AN ▾`, `2T · BN ▾`, etc.) en blanco limpio para verlo al instante, y la cabecera `tv_version` queda despejada (`v0.6.10 · Fase Beta · Gijón`).
+
 ## v0.6.9 (build 88) — 2026-12-26
 - Afinado el parpadeo provisional 2027 según turno efectivo (incluidas las peculiaridades de turno de noche en 3T): dejan de parpadear los días con puntuación fija garantizada (`7–8 ago` M/T, `14–16 ago` M/T, noches `6` y `13 ago`, `30 oct–1 nov` y `4–6 dic` M/T) y se incorporan el puente del Pilar (`9–12 oct` + noche `8 oct`) y las noches límite (`8` y `16 ago` N, `6 dic` N, `26 dic` N).
 
