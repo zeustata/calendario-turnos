@@ -1,5 +1,12 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.6.11 (build 90) — Vibración Táctil Real (`VIBRATE`) + Chequeo OTA al Tocar Versión (2026-12-26)
+- **`AndroidManifest.xml`:** Añadido `<uses-permission android:name="android.permission.VIBRATE" />`.
+- **`MainActivity.java`:**
+  - `hapticTick` (`18 ms`), `hapticTap` (`28 ms`) y `hapticConfirm` (doble pulso `22 / 32 ms`) usan ahora `Vibrator` / `VibrationEffect` (compatible con `VibratorManager` en Android 12+) con fallback a `performHapticFeedback`.
+  - Tocar `tv_version` lanza también una comprobación silenciosa en GitHub cuando `hasPendingUpdate` es `false`, y `RESUME_UPDATE_CHECK_INTERVAL_MS` baja de 5 min a 2 min.
+- **Versión y Changelog:** Actualizados `app/build.gradle` (`versionCode 90`, `versionName "0.6.11"`), `CURRENT_CHANGELOG_PROMPT_VERSION`, `showChangelogBottomSheet()` y `CHANGELOG.md`.
+
 ## ⭐ v0.6.10 (build 89) — Grupo Activo en el Botón Superior y Cabecera Limpia (2026-12-26)
 - **`MainActivity.java`:** El botón `btn_group_selector` muestra ahora directamente el grupo activo en blanco limpio (`3T · AN ▾`, `2T · BN ▾`, etc.) en lugar de `Turno ▾`, y `updateVersionLine()` despeja la línea de versión (`v0.6.10 · Fase Beta · Gijón`).
 - **Versión y Changelog:** Actualizados `app/build.gradle` (`versionCode 89`, `versionName "0.6.10"`), `CURRENT_CHANGELOG_PROMPT_VERSION`, `showChangelogBottomSheet()` y `CHANGELOG.md`.

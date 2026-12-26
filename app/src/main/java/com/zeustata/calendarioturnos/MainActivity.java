@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.10";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.6.11";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -178,6 +178,7 @@ public class MainActivity extends AppCompatActivity {
                 AppUpdateManager.checkForUpdates(this, true, info -> showUpdateBadge(tvVersion));
             } else {
                 showChangelogBottomSheet();
+                AppUpdateManager.checkForUpdates(this, false, info -> showUpdateBadge(tvVersion));
             }
         });
         tvVersion.postDelayed(() -> {
@@ -290,7 +291,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private long lastResumeUpdateCheckMs = 0L;
-    private static final long RESUME_UPDATE_CHECK_INTERVAL_MS = 5 * 60 * 1000L;
+    private static final long RESUME_UPDATE_CHECK_INTERVAL_MS = 2 * 60 * 1000L;
 
     @Override
     protected void onResume() {
@@ -332,23 +333,47 @@ public class MainActivity extends AppCompatActivity {
         gyroGlassController.attach(llPaySummary, 14f, 0.85f);
     }
 
-    private void hapticTick(View v) {
+    private void triggerVibration(View v, long durationMs, int fallbackHapticCode) {
+        try {
+            android.os.Vibrator vib = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                android.os.VibratorManager vm = (android.os.VibratorManager) getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE);
+                if (vm != null) vib = vm.getDefaultVibrator();
+            } else {
+                vib = (android.os.Vibrator) getSystemService(android.content.Context.VIBRATOR_SERVICE);
+            }
+            if (vib != null && vib.hasVibrator()) {
+                vib.vibrate(android.os.VibrationEffect.createOneShot(durationMs, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                return;
+            }
+        } catch (Exception ignored) {}
         if (v != null) {
-            v.performHapticFeedback(
-                    HapticFeedbackConstants.VIRTUAL_KEY,
-                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+            v.performHapticFeedback(fallbackHapticCode, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         }
+    }
+
+    private void hapticTick(View v) {
+        triggerVibration(v, 18L, HapticFeedbackConstants.VIRTUAL_KEY);
     }
 
     private void hapticTap(View v) {
-        if (v != null) {
-            v.performHapticFeedback(
-                    HapticFeedbackConstants.KEYBOARD_TAP,
-                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
-        }
+        triggerVibration(v, 28L, HapticFeedbackConstants.KEYBOARD_TAP);
     }
 
     private void hapticConfirm(View v) {
+        try {
+            android.os.Vibrator vib = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                android.os.VibratorManager vm = (android.os.VibratorManager) getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE);
+                if (vm != null) vib = vm.getDefaultVibrator();
+            } else {
+                vib = (android.os.Vibrator) getSystemService(android.content.Context.VIBRATOR_SERVICE);
+            }
+            if (vib != null && vib.hasVibrator()) {
+                vib.vibrate(android.os.VibrationEffect.createWaveform(new long[]{0, 22, 45, 32}, -1));
+                return;
+            }
+        } catch (Exception ignored) {}
         if (v != null) {
             int code = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
                     ? HapticFeedbackConstants.CONFIRM
@@ -389,6 +414,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.6.11 (build 90) · 26/12/2026\n");
+        sb.append("• Vibración táctil real al pulsar botones y días (18 ms), marcar ausencias/turnos (28 ms) y doble pulso al guardar.\n");
+        sb.append("• Actualizaciones OTA: al tocar la versión ahora busca también en segundo plano en GitHub aunque la app estuviera abierta, y se reduce el intervalo de chequeo al volver de segundo plano a 2 min.\n\n");
+
         sb.append("v0.6.10 (build 89) · 26/12/2026\n");
         sb.append("• El grupo de turno activo se muestra ahora en el botón superior («3T · AN ▾», «2T · BN ▾», etc.) en blanco limpio para verlo al instante, y la línea de versión queda despejada.\n\n");
 

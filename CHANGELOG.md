@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.6.11 (build 90) — 2026-12-26
+- **Vibración táctil real (`VIBRATE`):** añadido el permiso en `AndroidManifest.xml` y mejorados `hapticTick` (`18 ms`), `hapticTap` (`28 ms`) y `hapticConfirm` (doble pulso `22 / 32 ms`) usando `Vibrator` / `VibrationEffect` con fallback a `performHapticFeedback`.
+- **Detección OTA en caliente:** tocar `tv_version` lanza ahora una comprobación silenciosa en GitHub aunque no estuviera marcada como pendiente, y `RESUME_UPDATE_CHECK_INTERVAL_MS` baja de 5 min a 2 min.
+
 ## v0.6.10 (build 89) — 2026-12-26
 - El grupo de turno activo se muestra ahora directamente en el botón selector superior (`3T · AN ▾`, `2T · BN ▾`, etc.) en blanco limpio para verlo al instante, y la cabecera `tv_version` queda despejada (`v0.6.10 · Fase Beta · Gijón`).
 
