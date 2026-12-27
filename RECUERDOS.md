@@ -1,5 +1,13 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.4 (build 95) — Guía Rápida Interactiva (Spotlight) + Botón Videotutorial Web 720p (2026-12-27)
+- **Tour interactivo nativo 100 % offline (`OnboardingSpotlightOverlay.java`, `MainActivity.java`):**
+  - En instalaciones nuevas (`has_seen_onboarding_v1 == false` y sin changelog previo), salta un tour de **5 pasos** sobre los botones reales (`2T · AN ▾`, `card_calendar` / `HOY` magenta, `Editar Turno`, `Anuario`, `Guardar copia`), con recorte luminoso, scroll automático suave, tarjeta compacta blindada para `360px` y botón **`Saltar introducción`** (marca también `CURRENT_CHANGELOG_PROMPT_VERSION` para evitar solapar dos ventanas en el primer arranque).
+  - Cero librerías externas: el APK pasa de `6,991,097 B` a `6,998,173 B` (`+7 KB` totales).
+- **Fila discreta de ayuda al pie (`activity_main.xml`, `MainActivity.java`):**
+  - Debajo de `Guardar copia | Restaurar copia`, nueva fila `50 % / 50 %`: **`🧭 Guía rápida`** (repite el tour nativo offline en cualquier momento) | **`🎬 Videotutorial`** (abre `https://zeustata.github.io/calendario-turnos/tutorial.html` con el MP4 comprimido a `720×1280`, `2,59 MB`, `faststart`, actualizable sin recompilar la app).
+- **Versión y pruebas:** `app/build.gradle` (`versionCode 95`, `versionName "0.7.4"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.4"`, `CHANGELOG.md`, `testDebugUnitTest` + `assembleDebug` OK en local.
+
 ## ⭐ v0.7.3 (build 94) — Día HOY Magenta con Suspiro Luminoso + Copia Local Extensible + Ausencias en Anuario (2026-12-26)
 - **Día `HOY` en Magenta Neón + Suspiro Luminoso (`MainActivity.java`, `bg_wcell_border_today.xml`):**
   - Movido `HOY` de rojo coral (`#F43F5E`) a **Magenta Neón (`#D946EF` ↔ `#F5D0FE`)** para dejar el rojo (`#DC2626`) 100 % libre para futuros Refuerzos.

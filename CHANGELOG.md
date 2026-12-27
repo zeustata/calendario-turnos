@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.4 (build 95) — 2026-12-27
+- **Guía rápida interactiva en el primer arranque (`OnboardingSpotlightOverlay.java`, `MainActivity.java`):** tour nativo 100 % offline en 5 pasos que ilumina tus botones reales (`2T · AN ▾`, cuadrante + `HOY` magenta, `Editar Turno`, `Anuario`, `Guardar copia`) con botón **`Saltar introducción`** y scroll automático, añadiendo solo `+7 KB` al APK.
+- **Fila discreta de ayuda al pie (`activity_main.xml`, `MainActivity.java`):** debajo de `Guardar copia | Restaurar copia`, nuevos botones `50 % / 50 %` **`🧭 Guía rápida`** (repetir tour offline) y **`🎬 Videotutorial`** (abre el vídeo `720p` de 45 s alojado en `zeustata.github.io`, sin engordar el APK y actualizable sin recompilar).
+
 ## v0.7.3 (build 94) — 2026-12-26
 - **Día `HOY` en Magenta Neón con suspiro luminoso (`MainActivity.java`, `bg_wcell_border_today.xml`):** el borde de `HOY` pasa de rojo a Magenta Neón (`#D946EF` ↔ `#F5D0FE`) con animación suave de respiración luminosa en la app (pausada en segundo plano para cero gasto de batería) y borde Magenta a juego en el widget, dejando el rojo 100 % reservado para futuros Refuerzos.
 - **Copia de seguridad 100 % local extensible (`LocalBackupManager.java`, `activity_main.xml`, `MainActivity.java`, `file_paths.xml`):** nuevos botones discretos al pie (`📤 Guardar copia` | `📥 Restaurar copia`, 50 %/50 %) con formato `.json` versionado (`schemaVersion: 1`) que respalda el grupo activo y todas las claves `day_*` (ausencias, cambios de turno y preparado automáticamente para futuros refuerzos, prolongaciones y juicios), con guardado en el teléfono o envío por compartir y confirmación previa al restaurar.

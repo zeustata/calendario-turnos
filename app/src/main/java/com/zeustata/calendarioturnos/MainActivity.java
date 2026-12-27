@@ -88,7 +88,9 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.3";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.4";
+    private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
+    private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String SHIFT_M = "SHIFT_M";
@@ -204,7 +206,10 @@ public class MainActivity extends AppCompatActivity {
         tvVersion.postDelayed(() -> {
             if (!isFinishing() && !isDestroyed()) {
                 String seen = prefs.getString(KEY_LAST_CHANGELOG_VERSION, "");
-                if (!CURRENT_CHANGELOG_PROMPT_VERSION.equals(seen)) {
+                boolean seenOnboarding = prefs.getBoolean(KEY_ONBOARDING_SEEN, false);
+                if (!seenOnboarding && seen.isEmpty()) {
+                    launchOnboardingTour(true);
+                } else if (!CURRENT_CHANGELOG_PROMPT_VERSION.equals(seen)) {
                     showChangelogBottomSheet();
                 }
             }
@@ -287,6 +292,21 @@ public class MainActivity extends AppCompatActivity {
             btnImportBackup.setOnClickListener(v -> {
                 hapticTick(v);
                 launchOpenBackupDocument();
+            });
+        }
+
+        View btnQuickGuide = findViewById(R.id.btn_quick_guide);
+        if (btnQuickGuide != null) {
+            btnQuickGuide.setOnClickListener(v -> {
+                hapticTick(v);
+                launchOnboardingTour(false);
+            });
+        }
+        View btnVideoTutorial = findViewById(R.id.btn_video_tutorial);
+        if (btnVideoTutorial != null) {
+            btnVideoTutorial.setOnClickListener(v -> {
+                hapticTick(v);
+                openVideoTutorial();
             });
         }
 
@@ -457,6 +477,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.4 (build 95) · 27/12/2026\n");
+        sb.append("• Nueva Guía rápida interactiva (Spotlight) en el primer arranque con botón «Saltar introducción», señalando tus botones reales sin añadir peso al APK.\n");
+        sb.append("• Nueva fila discreta de ayuda al pie («🧭 Guía rápida» | «🎬 Videotutorial»): repite el tour offline cuando quieras o abre el videotutorial de 45 s en 720p sin engordar la app.\n\n");
+
         sb.append("v0.7.3 (build 94) · 26/12/2026\n");
         sb.append("• Nuevo día HOY en Magenta Neón con suspiro luminoso propio del marco (y marco Magenta a juego en el widget), dejando el rojo 100 % reservado para futuros Refuerzos.\n");
         sb.append("• Copia de seguridad 100 % local extensible al pie (Guardar / Restaurar copia .json): salva tu grupo, ausencias y cambios de turno (y preparada automáticamente para futuros refuerzos, prolongaciones y juicios).\n");
@@ -2665,5 +2689,64 @@ public class MainActivity extends AppCompatActivity {
             if (bs != null) bs.setBackgroundColor(Color.TRANSPARENT);
         }
         dialog.show();
+    }
+
+    private void launchOnboardingTour(boolean markChangelogSeen) {
+        android.view.ViewGroup host = findViewById(R.id.root_container);
+        android.widget.ScrollView scroll = findViewById(R.id.root_scroll);
+        if (host == null) return;
+
+        java.util.List<OnboardingSpotlightOverlay.Step> steps = new java.util.ArrayList<>();
+        steps.add(new OnboardingSpotlightOverlay.Step(
+                btnGroupSelector,
+                "Elige tu turno y letra",
+                "Toca aquí arriba para cambiar entre 2 Turnos (24 días) y 3 Turnos (36 días) y seleccionar tu grupo.",
+                Color.parseColor("#38BDF8")
+        ));
+        steps.add(new OnboardingSpotlightOverlay.Step(
+                findViewById(R.id.card_calendar),
+                "Tu cuadrante mensual",
+                "Colores de Mañana, Tarde, Noche y Descanso, festivos con ★ y el día HOY resaltado en magenta. Desliza para cambiar de mes.",
+                Color.parseColor("#E879F9")
+        ));
+        steps.add(new OnboardingSpotlightOverlay.Step(
+                btnEditAbsences,
+                "Cambios de turno y ausencias",
+                "Toca cualquier día o pulsa Editar Turno para cambiar un turno con un compañero o marcar V, AP, BL, B o L (los puntos se tachan solos).",
+                Color.parseColor("#FB923C")
+        ));
+        steps.add(new OnboardingSpotlightOverlay.Step(
+                findViewById(R.id.btn_annual_view),
+                "Anuario completo y PDF A4",
+                "Consulta tu año entero de un vistazo con ausencias coloreadas y expórtalo a PDF A4 para imprimir o compartir.",
+                Color.parseColor("#FACC15")
+        ));
+        steps.add(new OnboardingSpotlightOverlay.Step(
+                findViewById(R.id.btn_export_backup),
+                "Pluses, copia local y widget",
+                "Aquí abajo tienes tu resumen de pluses, tu copia local en JSON y, justo debajo, el acceso al Videotutorial. ¡Y no olvides el widget 4×4!",
+                Color.parseColor("#4ADE80")
+        ));
+
+        OnboardingSpotlightOverlay.show(host, scroll, steps, () -> {
+            SharedPreferences.Editor ed = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                    .putBoolean(KEY_ONBOARDING_SEEN, true);
+            if (markChangelogSeen) {
+                ed.putString(KEY_LAST_CHANGELOG_VERSION, CURRENT_CHANGELOG_PROMPT_VERSION);
+            }
+            ed.apply();
+            if (scroll != null) {
+                scroll.smoothScrollTo(0, 0);
+            }
+        });
+    }
+
+    private void openVideoTutorial() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(TUTORIAL_VIDEO_URL));
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "No se pudo abrir el videotutorial. Comprueba tu navegador o conexión.", Toast.LENGTH_SHORT).show();
+        }
     }
 }
