@@ -1,11 +1,30 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.11 (build 102) — Bloqueo de Juicios en Turno `M` + Auto-limpieza + `ScrollView` — 2026-12-28
+- **`MainActivity.java`:** Deshabilitados y atenuados `JC`/`JH` cuando `getEffectiveShift(date) == ShiftType.M && dayAbsences.get(key) == null`. Auto-limpieza de `dayJuicios` al cambiar a `M` o al quitar una ausencia en un día de mañana (`applyDayEditTool()`). Añadido `ScrollView` en `showDayEditBottomSheet()`.
+
 ## ⭐ v0.7.10 (build 101) — Tarifas Oficiales de Juicios (`46,51 €` / `48,84 €` / `+8 h`) — 2026-12-28
 - **`MainActivity.java`:** Activado el cálculo automático de **`JC`** (`46,51 €` en 2026, `48,84 €` en 2027+) y **`JH`** (`+8 h`). Integrado en el detalle del día, total bruto y barra mensual (`#0284C7`), filas de `llPayRows` y ventana `showJuiciosBreakdownSheet()`.
 
-## 📌 Notas para Futuro Cálculo de Nómina Descargable (sin implementar aún) — 2026-12-28
+## 📌 Notas para Futuro Cálculo de Nómina Descargable y Motor de Refuerzos (sin implementar aún) — 2026-12-28
 - **Desfase de cobro en nómina:** las **tardes, noches, festivos y juicios** se devengan en el mes en curso pero **se cobran al mes siguiente** (por falta de tiempo para cerrar/actualizar la nómina del mismo mes).
-- **Actualización anual de tarifas (2028+):** tener en cuenta que a partir de **2028** los importes de festivos y demás conceptos volverán a cambiar (por inflación/acuerdos/IPC), por lo que cuando se implemente el módulo de nómina descargable convendrá tener las tarifas parametrizadas por año.
+- **Actualización anual de tarifas (2028+):** a partir de **2028** los importes de festivos y demás conceptos volverán a cambiar (por inflación/acuerdos/IPC), por lo que las tarifas deben quedar parametrizadas por año.
+- **Reglas oficiales de Refuerzos y Prolongaciones (info Adrián, 2026-12-28) — diseño futuro con selector `Hora inicio → Hora fin` (con minutos, cálculo al minuto exacto; solo activo para 2027+, bloqueado/sin cálculo en 2026):**
+  - **Tarifa base hora extra 2027:** **`17,17 €/h`**.
+    - **Prolongación (`PR`, obligada al acabar la jornada):** `1×` (**`17,17 €/h`**). *(Nota: hacer una jornada de horas extra a continuación de la jornada ordinaria NO cuenta como prolongación a efectos de cobro, solo a efectos de prioridad de convocatoria).*
+    - **Refuerzo Normal / Ordinario (`RN`):** `1,5×` (**`25,75 €/h`**).
+    - **Refuerzo Festivo (`RF`) y Especial Trascendencia (`RE`):** `2×` (**`34,34 €/h`**).
+  - **Cálculo por franja real (`Hora inicio → Hora fin`) cruzando medianoche (2027):** cada hora se valora según el día natural en que cae (`1,5×` laborable vs. `2×` sábado/domingo/festivo; o todo `2×` si es `RE`):
+    - Viernes noche `23:00–07:00`: `1 h × 1,5 + 7 h × 2 = 15,5 h equiv.`
+    - Sábado noche `23:00–07:00`: `8 h × 2 = 16,0 h equiv.`
+    - Domingo noche `23:00–07:00`: `1 h × 2 + 7 h × 1,5 = 12,5 h equiv.`
+  - **Variables en horas extra:** si el refuerzo es de **Tarde o Noche**, **sí se cobra la variable de turno** correspondiente; **NO se cobra la variable de festivo** (ya va incorporada en el `2×`).
+  - **Puntos generados (independiente del día de la semana):**
+    - **Prolongación (`PR`):** `≤ 30 min` = `0 p`; `31–60 min` = **`0,5 p`**; `> 60 min` = **`1,0 p`** (igual en `6×6`, `5×2` y `5×2-4×3`).
+    - **Jornada extraordinaria (`RN`/`RF`/`RE`, `> 4 h`):** **`2 p`** en `5×2-4×3` / `5×2`; en **`6×6`** pendiente confirmar el dígito exacto que se comió Adrián en el mensaje (probablemente `1 p` o `1,5 p`).
+  - **2 datos pendientes de confirmar con Adrián antes de programar euros/puntos de Refuerzos:**
+    1. Número exacto de puntos en **`6×6`** por jornada extraordinaria `> 4 h`.
+    2. Si la **variable de turno (Tarde/Noche)** en horas extra se cobra completa (ej. `> 4 h`) o proporcional a las horas.
 
 ## ⭐ v0.7.9 (build 100) — Fix Widget `4×4` (Ausencias en `wcell_shift` + `.commit()`) — 2026-12-28
 - **`MonthWidgetProvider.java`:** Las ausencias (`V`, `AP`, `BL`, `B`, `L`) ahora sustituyen directamente la letra del turno (`wcell_shift`) con su color y ocultan `wcell_abs` para evitar recortes en el widget `4×4`.

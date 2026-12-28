@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.10";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.11";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -492,6 +492,11 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.11 (build 102) · 28/12/2026\n");
+        sb.append("• Bloqueo de Juicios (JC / JH) en turno de Mañana (M) sin ausencia: los botones se deshabilitan y atenúan para evitar compensaciones que no corresponden.\n");
+        sb.append("• Si quitas una ausencia (AP, V, BL, B, L) o cambias a mano un día a Mañana (M), cualquier juicio guardado ese día se borra automáticamente.\n");
+        sb.append("• Añadido scroll vertical al menú de edición del día para evitar recortes en pantallas pequeñas u horizontales.\n\n");
+
         sb.append("v0.7.10 (build 101) · 28/12/2026\n");
         sb.append("• Tarifas oficiales de Juicios activas: JC (Juicio a cobrar) a 46,51 € en 2026 y 48,84 € desde 2027, y JH (Juicio horas) a +8 h de compensación.\n");
         sb.append("• Los importes de JC se suman automáticamente al total bruto y barra del mes, y tanto JC como JH aparecen desglosados en el detalle del día, el resumen inferior y la ventana «Juicios ⓘ».\n\n");
@@ -845,7 +850,9 @@ public class MainActivity extends AppCompatActivity {
             dayJuicios.remove(key);
             dayShiftOverrides.remove(key);
         } else if (isJuicioCode(toolCode)) {
-            if (toolCode.equals(dayJuicios.get(key))) {
+            if (getEffectiveShift(date) == ShiftType.M && dayAbsences.get(key) == null) {
+                dayJuicios.remove(key);
+            } else if (toolCode.equals(dayJuicios.get(key))) {
                 dayJuicios.remove(key);
             } else {
                 dayJuicios.put(key, toolCode);
@@ -858,8 +865,10 @@ public class MainActivity extends AppCompatActivity {
             }
         } else if (toolCode.startsWith("SHIFT_")) {
             ShiftType targetShift = ShiftType.L;
-            if (SHIFT_M.equals(toolCode)) targetShift = ShiftType.M;
-            else if (SHIFT_T.equals(toolCode)) targetShift = ShiftType.T;
+            if (SHIFT_M.equals(toolCode)) {
+                targetShift = ShiftType.M;
+                dayJuicios.remove(key);
+            } else if (SHIFT_T.equals(toolCode)) targetShift = ShiftType.T;
             else if (SHIFT_N.equals(toolCode)) targetShift = ShiftType.N;
             dayAbsences.remove(key);
             ShiftType base = ShiftCalendarEngine.getShift(date, currentGroup);
@@ -874,6 +883,9 @@ public class MainActivity extends AppCompatActivity {
                 dayAbsences.remove(key);
             } else {
                 dayAbsences.put(key, toolCode);
+            }
+            if (getEffectiveShift(date) == ShiftType.M && dayAbsences.get(key) == null) {
+                dayJuicios.remove(key);
             }
         }
         saveAbsences();
@@ -1047,9 +1059,12 @@ public class MainActivity extends AppCompatActivity {
             root.addView(rowRef);
         }
 
+        boolean isMorningDuty = (getEffectiveShift(date) == ShiftType.M && dayAbsences.get(date.toString()) == null);
         TextView tvSub4 = new TextView(this);
-        tvSub4.setText("JUICIOS (FUERA DE TURNO)");
-        tvSub4.setTextColor(Color.parseColor("#7DD3FC"));
+        tvSub4.setText(isMorningDuty
+                ? "JUICIOS · NO APLICABLE EN TURNO DE MAÑANA"
+                : "JUICIOS (FUERA DE TURNO)");
+        tvSub4.setTextColor(Color.parseColor(isMorningDuty ? "#94A3B8" : "#7DD3FC"));
         tvSub4.setTextSize(10.5f);
         tvSub4.setTypeface(null, Typeface.BOLD);
         LinearLayout.LayoutParams slp4 = new LinearLayout.LayoutParams(
@@ -1064,11 +1079,12 @@ public class MainActivity extends AppCompatActivity {
         String[] juiCodes = {JUI_COBRAR, JUI_HORAS};
         LinearLayout rowJui = new LinearLayout(this);
         rowJui.setOrientation(LinearLayout.HORIZONTAL);
+        if (isMorningDuty) rowJui.setAlpha(0.42f);
         rowJui.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         for (int cIdx = 0; cIdx < juiLabels.length; cIdx++) {
             final String code = juiCodes[cIdx];
-            boolean isSelected = code.equals(activeJui);
+            boolean isSelected = !isMorningDuty && code.equals(activeJui);
             TextView chip = new TextView(this);
             LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             if (cIdx == 0) clp.setMarginEnd((int) (6 * d));
@@ -1085,14 +1101,18 @@ public class MainActivity extends AppCompatActivity {
             cbg.setColor(Color.parseColor(isSelected ? "#0284C7" : "#330284C7"));
             cbg.setStroke((int) ((isSelected ? 1.5f : 1f) * d), Color.parseColor(isSelected ? "#7DD3FC" : "#800284C7"));
             chip.setBackground(cbg);
-            chip.setOnClickListener(v -> {
-                hapticConfirm(v);
-                applyDayEditTool(date, code);
-                renderHeroToday();
-                renderCalendarGrid();
-                renderDayDetail(date);
-                dialog.dismiss();
-            });
+            if (isMorningDuty) {
+                chip.setEnabled(false);
+            } else {
+                chip.setOnClickListener(v -> {
+                    hapticConfirm(v);
+                    applyDayEditTool(date, code);
+                    renderHeroToday();
+                    renderCalendarGrid();
+                    renderDayDetail(date);
+                    dialog.dismiss();
+                });
+            }
             rowJui.addView(chip);
         }
         root.addView(rowJui);
@@ -1123,7 +1143,10 @@ public class MainActivity extends AppCompatActivity {
         });
         root.addView(btnRestore);
 
-        dialog.setContentView(root);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.addView(root);
+        dialog.setContentView(scroll);
         dialog.show();
     }
 

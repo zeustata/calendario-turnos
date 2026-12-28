@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.11 (build 102) — 2026-12-28
+- **Bloqueo de Juicios en turno de Mañana (`M`) (`MainActivity.java`):** cuando el turno efectivo es `M` y no hay ausencia (`V`, `AP`, `BL`, `B`, `L`), los botones `JC` y `JH` se deshabilitan y atenúan en `showDayEditBottomSheet()`. Si cambias manualmente un día a `M` o quitas una ausencia dejando el día en `M`, el juicio se borra automáticamente en `applyDayEditTool()`.
+- **Scroll en menú de edición:** envuelto `showDayEditBottomSheet()` en un `ScrollView` para evitar recortes en pantallas pequeñas u horizontales.
+
 ## v0.7.10 (build 101) — 2026-12-28
 - **Tarifas oficiales de Juicios (`MainActivity.java`):** activado el cálculo automático para **`JC`** (Juicio a cobrar: **`46,51 €`** en 2026 y **`48,84 €`** a partir de 2027) y **`JH`** (Juicio horas: **`+8 h`** de compensación).
 - **Integración económica y desglose:** los importes de `JC` se suman al total bruto y a la barra del mes (`#0284C7`), se muestran por separado en el resumen inferior (`Juicios a cobrar` / `Juicios en horas`), en el detalle del día y en la ventana de **`Juicios ⓘ`** con nota de cobro al mes siguiente.
