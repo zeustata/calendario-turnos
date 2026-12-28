@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.5 (build 96) — 2026-12-28
+- **Refuerzos activados (`MainActivity.java`):** ya puedes marcar los 4 tipos de refuerzo en el editor del día en rojo **`#DC2626`**: **`RN`** (Normal), **`RF`** (Festivo), **`RE`** (Especial Trascendencia) y **`PR`** (Prolongación), sin importes de momento.
+- **Visualización limpia en calendario, detalle y resumen:** `RN`, `RF` y `RE` sustituyen la letra del turno con pastilla roja; **`PR`** convive junto a tu turno (`M`/`T`/`N`) con etiqueta roja pequeña. Se muestran en el detalle del día y en una nueva fila roja de conteo en el resumen del mes, y quedan respaldados automáticamente en la copia `.json` (`day_refuerzos_<grupo>`).
+
 ## v0.7.4 (build 95) — 2026-12-27
 - **Guía rápida interactiva en el primer arranque (`OnboardingSpotlightOverlay.java`, `MainActivity.java`):** tour nativo 100 % offline en 5 pasos que ilumina tus botones reales (`2T · AN ▾`, cuadrante + `HOY` magenta, `Editar Turno`, `Anuario`, `Guardar copia`) con botón **`Saltar introducción`** y scroll automático, añadiendo solo `+7 KB` al APK.
 - **Fila discreta de ayuda al pie (`activity_main.xml`, `MainActivity.java`):** debajo de `Guardar copia | Restaurar copia`, nuevos botones `50 % / 50 %` **`🧭 Guía rápida`** (repetir tour offline) y **`🎬 Videotutorial`** (abre el vídeo `720p` de 45 s alojado en `zeustata.github.io`, sin engordar el APK y actualizable sin recompilar).

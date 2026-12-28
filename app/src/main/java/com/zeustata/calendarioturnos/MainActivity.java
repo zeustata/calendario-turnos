@@ -88,11 +88,16 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.4";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.5";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
+    private static final String KEY_REFUERZOS = "day_refuerzos";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
+    private static final String REF_NORMAL = "RN";
+    private static final String REF_FESTIVO = "RF";
+    private static final String REF_ESP = "RE";
+    private static final String REF_PROLONG = "PR";
     private static final String SHIFT_M = "SHIFT_M";
     private static final String SHIFT_T = "SHIFT_T";
     private static final String SHIFT_N = "SHIFT_N";
@@ -152,6 +157,7 @@ public class MainActivity extends AppCompatActivity {
     private ScrollView rootScroll;
     private View todayCellView;
     private final Map<String, String> dayAbsences = new HashMap<>();
+    private final Map<String, String> dayRefuerzos = new HashMap<>();
     private final Map<String, ShiftType> dayShiftOverrides = new HashMap<>();
     private TextView btnShiftM, btnShiftT, btnShiftN, btnShiftD;
     private final List<ValueAnimator> activePulseAnimators = new ArrayList<>();
@@ -185,6 +191,7 @@ public class MainActivity extends AppCompatActivity {
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         currentGroup = ShiftGroup.fromId(prefs.getString(KEY_GROUP, ShiftGroup.AN_3TURNOS.id));
         loadAbsences(prefs);
+        loadRefuerzos(prefs);
         loadShiftOverrides(prefs);
         LocalDate today = LocalDate.now();
         currentMonth = YearMonth.from(today);
@@ -477,6 +484,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.5 (build 96) · 28/12/2026\n");
+        sb.append("• Activados los 4 tipos de Refuerzos en rojo (#DC2626): RN (Normal), RF (Festivo), RE (Especial Trascendencia) y PR (Prolongación).\n");
+        sb.append("• En el calendario, RN/RF/RE sustituyen la letra del turno; PR convive junto a tu turno (M/T/N) para no perderlo de vista. Incluidos en el detalle del día, en el resumen del mes y en la copia de seguridad local.\n\n");
+
         sb.append("v0.7.4 (build 95) · 27/12/2026\n");
         sb.append("• Nueva Guía rápida interactiva (Spotlight) en el primer arranque con botón «Saltar introducción», señalando tus botones reales sin añadir peso al APK.\n");
         sb.append("• Nueva fila discreta de ayuda al pie («🧭 Guía rápida» | «🎬 Videotutorial»): repite el tour offline cuando quieras o abre el videotutorial de 45 s en 720p sin engordar la app.\n\n");
@@ -591,6 +602,48 @@ public class MainActivity extends AppCompatActivity {
 
     private String getAbsencesPrefKey() {
         return KEY_ABSENCES + "_" + currentGroup.id;
+    }
+
+    private String getRefuerzosPrefKey() {
+        return KEY_REFUERZOS + "_" + currentGroup.id;
+    }
+
+    private void loadRefuerzos(SharedPreferences prefs) {
+        dayRefuerzos.clear();
+        String scopedKey = getRefuerzosPrefKey();
+        Set<String> saved = prefs.getStringSet(scopedKey, null);
+        if (saved != null) {
+            for (String entry : saved) {
+                int sep = entry.indexOf('|');
+                if (sep > 0 && sep < entry.length() - 1) {
+                    dayRefuerzos.put(entry.substring(0, sep), entry.substring(sep + 1));
+                }
+            }
+        }
+    }
+
+    private void saveRefuerzos() {
+        Set<String> serialized = new HashSet<>();
+        for (Map.Entry<String, String> e : dayRefuerzos.entrySet()) {
+            serialized.add(e.getKey() + "|" + e.getValue());
+        }
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putStringSet(getRefuerzosPrefKey(), serialized)
+                .apply();
+    }
+
+    private String getRefuerzoLabel(String code) {
+        if (REF_NORMAL.equals(code)) return "Refuerzo Normal";
+        if (REF_FESTIVO.equals(code)) return "Refuerzo Festivo";
+        if (REF_ESP.equals(code)) return "Especial Trascendencia";
+        if (REF_PROLONG.equals(code)) return "Prolongación";
+        return "Refuerzo";
+    }
+
+    private boolean isRefuerzoCode(String code) {
+        return REF_NORMAL.equals(code) || REF_FESTIVO.equals(code)
+                || REF_ESP.equals(code) || REF_PROLONG.equals(code);
     }
 
     private String getShiftOverridesPrefKey() {
@@ -709,7 +762,14 @@ public class MainActivity extends AppCompatActivity {
         String key = date.toString();
         if (ABS_CLEAR.equals(toolCode)) {
             dayAbsences.remove(key);
+            dayRefuerzos.remove(key);
             dayShiftOverrides.remove(key);
+        } else if (isRefuerzoCode(toolCode)) {
+            if (toolCode.equals(dayRefuerzos.get(key))) {
+                dayRefuerzos.remove(key);
+            } else {
+                dayRefuerzos.put(key, toolCode);
+            }
         } else if (toolCode.startsWith("SHIFT_")) {
             ShiftType targetShift = ShiftType.L;
             if (SHIFT_M.equals(toolCode)) targetShift = ShiftType.M;
@@ -731,6 +791,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         saveAbsences();
+        saveRefuerzos();
         saveShiftOverrides();
         renderStats();
     }
@@ -840,7 +901,7 @@ public class MainActivity extends AppCompatActivity {
         root.addView(rowAbs);
 
         TextView tvSub3 = new TextView(this);
-        tvSub3.setText("REFUERZOS · PRÓXIMAMENTE");
+        tvSub3.setText("REFUERZOS");
         tvSub3.setTextColor(Color.parseColor("#FCA5A5"));
         tvSub3.setTextSize(10.5f);
         tvSub3.setTypeface(null, Typeface.BOLD);
@@ -851,32 +912,49 @@ public class MainActivity extends AppCompatActivity {
         tvSub3.setLayoutParams(slp3);
         root.addView(tvSub3);
 
-        String[][] refRows = {
-                {"Normales", "Festivos"},
-                {"Esp. Trascendencia", "Prolongación"}
+        String activeRef = dayRefuerzos.get(date.toString());
+        String[][] refLabels = {
+                {"RN · Normal", "RF · Festivo"},
+                {"RE · Esp. Trasc.", "PR · Prolongación"}
         };
-        for (int rIdx = 0; rIdx < refRows.length; rIdx++) {
+        String[][] refCodes = {
+                {REF_NORMAL, REF_FESTIVO},
+                {REF_ESP, REF_PROLONG}
+        };
+        for (int rIdx = 0; rIdx < refLabels.length; rIdx++) {
             LinearLayout rowRef = new LinearLayout(this);
             rowRef.setOrientation(LinearLayout.HORIZONTAL);
-            rowRef.setAlpha(0.58f);
             LinearLayout.LayoutParams rRowLp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             if (rIdx > 0) rRowLp.topMargin = (int) (6 * d);
             rowRef.setLayoutParams(rRowLp);
-            for (int cIdx = 0; cIdx < refRows[rIdx].length; cIdx++) {
+            for (int cIdx = 0; cIdx < refLabels[rIdx].length; cIdx++) {
+                final String code = refCodes[rIdx][cIdx];
+                boolean isSelected = code.equals(activeRef);
                 TextView chip = new TextView(this);
                 LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
                 if (cIdx == 0) clp.setMarginEnd((int) (6 * d));
                 chip.setLayoutParams(clp);
                 chip.setGravity(Gravity.CENTER);
                 chip.setPadding(0, (int) (8 * d), 0, (int) (8 * d));
-                chip.setText(refRows[rIdx][cIdx]);
-                chip.setTextColor(Color.parseColor("#FECACA"));
+                chip.setText(refLabels[rIdx][cIdx]);
+                chip.setTextColor(isSelected ? Color.WHITE : Color.parseColor("#FECACA"));
                 chip.setTextSize(11.5f);
                 chip.setTypeface(null, Typeface.BOLD);
                 chip.setMaxLines(1);
-                chip.setBackgroundResource(R.drawable.bg_refuerzo_soon);
-                chip.setEnabled(false);
+                GradientDrawable cbg = new GradientDrawable();
+                cbg.setCornerRadius(10 * d);
+                cbg.setColor(Color.parseColor(isSelected ? "#DC2626" : "#33DC2626"));
+                cbg.setStroke((int) ((isSelected ? 1.5f : 1f) * d), Color.parseColor(isSelected ? "#FCA5A5" : "#80DC2626"));
+                chip.setBackground(cbg);
+                chip.setOnClickListener(v -> {
+                    hapticConfirm(v);
+                    applyDayEditTool(date, code);
+                    renderHeroToday();
+                    renderCalendarGrid();
+                    renderDayDetail(date);
+                    dialog.dismiss();
+                });
                 rowRef.addView(chip);
             }
             root.addView(rowRef);
@@ -1162,6 +1240,7 @@ public class MainActivity extends AppCompatActivity {
                         .putString(KEY_GROUP, currentGroup.id)
                         .apply();
                 loadAbsences(prefs);
+        loadRefuerzos(prefs);
                 loadShiftOverrides(prefs);
                 MonthWidgetProvider.refreshAll(this);
                 renderAll();
@@ -1616,7 +1695,49 @@ public class MainActivity extends AppCompatActivity {
                     tvShift.setLayoutParams(new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
                     tvShift.setGravity(Gravity.CENTER);
-                    if (hasAbsence) {
+                    String refuerzoCode = dayRefuerzos.get(date.toString());
+                    View shiftView;
+                    if (refuerzoCode != null && !REF_PROLONG.equals(refuerzoCode)) {
+                        tvShift.setText(refuerzoCode);
+                        tvShift.setTextSize(10f);
+                        tvShift.setTypeface(null, Typeface.BOLD);
+                        tvShift.setTextColor(Color.WHITE);
+                        tvShift.setPadding((int) (4 * density), (int) (0.5f * density), (int) (4 * density), (int) (0.5f * density));
+                        GradientDrawable refBg = new GradientDrawable();
+                        refBg.setCornerRadius(6 * density);
+                        refBg.setColor(Color.parseColor("#DC2626"));
+                        tvShift.setBackground(refBg);
+                        shiftView = tvShift;
+                    } else if (refuerzoCode != null && REF_PROLONG.equals(refuerzoCode)) {
+                        LinearLayout prRow = new LinearLayout(this);
+                        prRow.setOrientation(LinearLayout.HORIZONTAL);
+                        prRow.setGravity(Gravity.CENTER);
+                        prRow.setLayoutParams(new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                        tvShift.setText(shift.code);
+                        tvShift.setTextSize(11.5f);
+                        tvShift.setTypeface(null, Typeface.BOLD);
+                        tvShift.setTextColor(getShiftTextColor(shift));
+                        prRow.addView(tvShift);
+
+                        TextView tvPr = new TextView(this);
+                        LinearLayout.LayoutParams prLp = new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                        prLp.leftMargin = (int) (2 * density);
+                        tvPr.setLayoutParams(prLp);
+                        tvPr.setGravity(Gravity.CENTER);
+                        tvPr.setText(REF_PROLONG);
+                        tvPr.setTextSize(7.5f);
+                        tvPr.setTypeface(null, Typeface.BOLD);
+                        tvPr.setTextColor(Color.WHITE);
+                        tvPr.setPadding((int) (2.5f * density), (int) (0.5f * density), (int) (2.5f * density), (int) (0.5f * density));
+                        GradientDrawable prBg = new GradientDrawable();
+                        prBg.setCornerRadius(4 * density);
+                        prBg.setColor(Color.parseColor("#DC2626"));
+                        tvPr.setBackground(prBg);
+                        prRow.addView(tvPr);
+                        shiftView = prRow;
+                    } else if (hasAbsence) {
                         tvShift.setText(absenceCode);
                         tvShift.setTextSize(10f);
                         tvShift.setTypeface(null, Typeface.BOLD);
@@ -1626,11 +1747,13 @@ public class MainActivity extends AppCompatActivity {
                         absBg.setCornerRadius(6 * density);
                         absBg.setColor(getAbsenceColor(absenceCode));
                         tvShift.setBackground(absBg);
+                        shiftView = tvShift;
                     } else {
                         tvShift.setText(shift.code);
                         tvShift.setTextSize(13f);
                         tvShift.setTypeface(null, Typeface.BOLD);
                         tvShift.setTextColor(getShiftTextColor(shift));
+                        shiftView = tvShift;
                     }
 
                     if (tvBadge != null) {
@@ -1649,7 +1772,7 @@ public class MainActivity extends AppCompatActivity {
                     } else {
                         cell.addView(tvDay);
                     }
-                    cell.addView(tvShift);
+                    cell.addView(shiftView);
 
                     if (isToday) {
                         todayCellView = cell;
@@ -1820,6 +1943,10 @@ public class MainActivity extends AppCompatActivity {
         if (absenceCode != null) {
             sb.append("\n● Ausencia: ").append(getAbsenceLabel(absenceCode)).append(" (").append(absenceCode).append(")");
         }
+        String refuerzoCode = dayRefuerzos.get(date.toString());
+        if (refuerzoCode != null) {
+            sb.append("\n● Refuerzo: ").append(getRefuerzoLabel(refuerzoCode)).append(" (").append(refuerzoCode).append(")");
+        }
         if (holidayName != null) {
             sb.append("\n★ Festivo: ").append(holidayName);
         }
@@ -1902,6 +2029,26 @@ public class MainActivity extends AppCompatActivity {
                 }
             } else if (isDimmedHistoric) {
                 addPayRow(llPayRows, "#94A3B8", "ℹ️ Estimación orientativa · Histórico anterior", "", "#94A3B8");
+            }
+            int cRn = 0, cRf = 0, cRe = 0, cPr = 0;
+            String ymPrefix = currentMonth.toString() + "-";
+            for (Map.Entry<String, String> entry : dayRefuerzos.entrySet()) {
+                if (entry.getKey().startsWith(ymPrefix)) {
+                    String rc = entry.getValue();
+                    if (REF_NORMAL.equals(rc)) cRn++;
+                    else if (REF_FESTIVO.equals(rc)) cRf++;
+                    else if (REF_ESP.equals(rc)) cRe++;
+                    else if (REF_PROLONG.equals(rc)) cPr++;
+                }
+            }
+            int totalRef = cRn + cRf + cRe + cPr;
+            if (totalRef > 0) {
+                StringBuilder refSb = new StringBuilder();
+                if (cRn > 0) refSb.append(cRn).append(" RN");
+                if (cRf > 0) { if (refSb.length() > 0) refSb.append(" · "); refSb.append(cRf).append(" RF"); }
+                if (cRe > 0) { if (refSb.length() > 0) refSb.append(" · "); refSb.append(cRe).append(" RE"); }
+                if (cPr > 0) { if (refSb.length() > 0) refSb.append(" · "); refSb.append(cPr).append(" PR"); }
+                addPayRow(llPayRows, "#DC2626", "Refuerzos (" + refSb + ")", totalRef + (totalRef == 1 ? " día" : " días"), "#FCA5A5");
             }
         }
     }
@@ -2672,6 +2819,7 @@ public class MainActivity extends AppCompatActivity {
             LocalBackupManager.applyToPreferences(prefs, backup);
             currentGroup = ShiftGroup.fromId(prefs.getString(KEY_GROUP, ShiftGroup.AN_3TURNOS.id));
             loadAbsences(prefs);
+        loadRefuerzos(prefs);
             loadShiftOverrides(prefs);
             MonthWidgetProvider.refreshAll(this);
             renderAll();

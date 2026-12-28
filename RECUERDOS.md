@@ -1,5 +1,14 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.5 (build 96) — Refuerzos (RN, RF, RE, PR) en Rojo `#DC2626` — 2026-12-28
+- **Activados los 4 tipos de Refuerzo en `MainActivity.java` (sin importes todavía):**
+  - **`RN`** (Refuerzo Normal), **`RF`** (Refuerzo Festivo), **`RE`** (Especial Trascendencia) y **`PR`** (Prolongación), en rojo **`#DC2626`**.
+  - En el calendario: `RN`, `RF` y `RE` sustituyen la letra del turno con pastilla roja; **`PR`** convive junto al turno base (`M`/`T`/`N`) con etiqueta roja pequeña para no perder de vista el turno.
+  - Almacenamiento independiente en `day_refuerzos_<grupo>` (respaldado automáticamente por `LocalBackupManager` al usar el prefijo `day_`).
+  - Detalle del día (`renderDayDetail`): muestra `● Refuerzo: <nombre> (<code>)`.
+  - Resumen del mes (`renderStats`): añade fila roja con el desglose y total de días de refuerzo (`RN · RF · RE · PR`).
+- **Verificación local:** `.\gradlew.bat testDebugUnitTest assembleDebug` OK (exit 0, 38 s).
+
 ## ⭐ v0.7.4 (build 95) — Guía Rápida Interactiva (Spotlight) + Botón Videotutorial Web 720p (2026-12-27)
 - **Tour interactivo nativo 100 % offline (`OnboardingSpotlightOverlay.java`, `MainActivity.java`):**
   - En instalaciones nuevas (`has_seen_onboarding_v1 == false` y sin changelog previo), salta un tour de **5 pasos** sobre los botones reales (`2T · AN ▾`, `card_calendar` / `HOY` magenta, `Editar Turno`, `Anuario`, `Guardar copia`), con recorte luminoso, scroll automático suave, tarjeta compacta blindada para `360px` y botón **`Saltar introducción`** (marca también `CURRENT_CHANGELOG_PROMPT_VERSION` para evitar solapar dos ventanas en el primer arranque).
