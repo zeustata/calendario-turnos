@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.7 (build 98) — 2026-12-28
+- **Bloque KPI unificado también en 2026 (`MainActivity.java`):** `buildTriColorHolidayTile()` muestra siempre las 3 columnas **`Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ`**. En **2026**, la portada muestra el equivalente real (`sábados × 0,5 + domingos + festivos`) y al pulsar conserva el desglose y las tarifas de 2026.
+- **Límite inferior en enero de 2026:** `MIN_MONTH = YearMonth.of(2026, 1)` bloquea retroceder antes de enero de 2026 (tanto botón `‹` como gesto *swipe*) y atenúa/deshabilita `‹` al llegar al límite.
+
 ## v0.7.6 (build 97) — 2026-12-28
 - **Contador KPI `Refuerzos ⓘ` con desglose interactivo (`MainActivity.java`):** añadido junto a `Festivos ⓘ` y `Puntos ⓘ` (en `2026` como `Ref. ⓘ`) mostrando solo el total del mes en rojo `#F87171`; al pulsarlo abre `showRefuerzosBreakdownSheet()` con el desglose por tipo (`RN`, `RF`, `RE`, `PR`) y los días marcados.
 - **Fila económica simplificada:** en el resumen inferior (`llPayRows`), la fila pasa a mostrar **`Refuerzos (N)`** | **`Próximamente`**.

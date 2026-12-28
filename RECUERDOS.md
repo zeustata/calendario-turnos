@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.7 (build 98) — Bloque KPI Unificado en 2026 + Límite Enero 2026 — 2026-12-28
+- **`MainActivity.java`:** Unificada la fila `llKpiRow2` a **`Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ`** también en 2026 (`sábados × 0,5 + domingos + festivos` en portada, manteniendo desglose y tarifas de 2026).
+- Añadido `MIN_MONTH = YearMonth.of(2026, 1)` en `changeMonth()` (bloquea flecha `‹` y *swipe*, y atenúa/deshabilita `‹` en enero de 2026).
+
 ## ⭐ v0.7.6 (build 97) — KPI `Refuerzos ⓘ` + Desglose + Fila `Próximamente` — 2026-12-28
 - **`MainActivity.java`:** Añadido contador `Refuerzos ⓘ` (`Ref. ⓘ` en 2026) en `llKpiRow2` en rojo `#F87171` mostrando solo el total del mes; al pulsarlo abre `showRefuerzosBreakdownSheet()` con el desglose `RN / RF / RE / PR` y los días marcados.
 - Simplificada la fila en `llPayRows` a `Refuerzos (N)` | `Próximamente`.

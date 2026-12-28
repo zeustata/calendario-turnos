@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.6";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.7";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -484,6 +484,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.7 (build 98) · 28/12/2026\n");
+        sb.append("• Bloque unificado «Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ» también en 2026 (con el sábado valiendo 0,5 en portada y manteniendo reglas y tarifas de 2026 al abrir el desglose).\n");
+        sb.append("• Bloqueada la navegación anterior a enero de 2026 (flecha y gesto swipe) para conservar solo el histórico útil.\n\n");
+
         sb.append("v0.7.6 (build 97) · 28/12/2026\n");
         sb.append("• Nuevo contador «Refuerzos ⓘ» junto a Festivos y Puntos (en rojo #F87171) mostrando el total del mes; al pulsarlo se abre el desglose por tipo (RN, RF, RE, PR) y los días marcados.\n");
         sb.append("• En el resumen económico inferior, la fila de refuerzos queda limpia: «Refuerzos (N)» | «Próximamente».\n\n");
@@ -1120,8 +1124,15 @@ public class MainActivity extends AppCompatActivity {
         return Color.parseColor("#FFFFFF");
     }
 
+    private static final YearMonth MIN_MONTH = YearMonth.of(2026, 1);
+
     private void changeMonth(int delta) {
-        currentMonth = currentMonth.plusMonths(delta);
+        YearMonth next = currentMonth.plusMonths(delta);
+        if (next.isBefore(MIN_MONTH)) {
+            currentMonth = MIN_MONTH;
+            return;
+        }
+        currentMonth = next;
         renderAll();
     }
 
@@ -1303,6 +1314,12 @@ public class MainActivity extends AppCompatActivity {
         btnGroupSelector.setText(shortGroup + " ▾");
         updateVersionLine();
         tvMonthTitle.setText(MONTH_NAMES[currentMonth.getMonthValue() - 1] + " " + currentMonth.getYear());
+        View btnPrev = findViewById(R.id.btn_prev_month);
+        if (btnPrev != null) {
+            boolean canGoPrev = currentMonth.isAfter(MIN_MONTH);
+            btnPrev.setEnabled(canGoPrev);
+            btnPrev.setAlpha(canGoPrev ? 1f : 0.3f);
+        }
 
         renderHeroToday();
         renderCalendarGrid();
@@ -2460,30 +2477,18 @@ public class MainActivity extends AppCompatActivity {
         View.OnClickListener onPoints = v -> showPointsBreakdownSheet(pay);
         View.OnClickListener onRefuerzos = v -> showRefuerzosBreakdownSheet();
         int totalRef = getMonthRefuerzosTotal();
-        if (unified2027) {
-            double totalFestives = pay.effectiveSaturdays + pay.effectiveSundays + pay.effectiveHolidays;
-            return buildSegmentedKpiRow(
-                    new String[]{
-                            PayAndPointsEngine.formatCount(totalFestives),
-                            PayAndPointsEngine.formatPoints(pay.activePoints),
-                            String.valueOf(totalRef)
-                    },
-                    new String[]{"Festivos ⓘ", "Puntos ⓘ", "Refuerzos ⓘ"},
-                    new String[]{"#FB923C", "#FBBF24", "#F87171"},
-                    new View.OnClickListener[]{onFestives, onPoints, onRefuerzos}
-            );
-        }
+        double totalFestives = unified2027
+                ? (pay.effectiveSaturdays + pay.effectiveSundays + pay.effectiveHolidays)
+                : ((pay.effectiveSaturdays * 0.5) + pay.effectiveSundays + pay.effectiveHolidays);
         return buildSegmentedKpiRow(
                 new String[]{
-                        PayAndPointsEngine.formatCount(pay.effectiveSaturdays),
-                        PayAndPointsEngine.formatCount(pay.effectiveSundays),
-                        PayAndPointsEngine.formatCount(pay.effectiveHolidays),
+                        PayAndPointsEngine.formatCount(totalFestives),
                         PayAndPointsEngine.formatPoints(pay.activePoints),
                         String.valueOf(totalRef)
                 },
-                new String[]{"Sábados", "Domingos", "Festivos", "Puntos ⓘ", "Ref. ⓘ"},
-                new String[]{"#FF9100", "#FF1744", "#FDE047", "#FBBF24", "#F87171"},
-                new View.OnClickListener[]{onFestives, onFestives, onFestives, onPoints, onRefuerzos}
+                new String[]{"Festivos ⓘ", "Puntos ⓘ", "Refuerzos ⓘ"},
+                new String[]{"#FB923C", "#FBBF24", "#F87171"},
+                new View.OnClickListener[]{onFestives, onPoints, onRefuerzos}
         );
     }
 
