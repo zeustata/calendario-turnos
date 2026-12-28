@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.9 (build 100) — 2026-12-28
+- **Fix del widget mensual `4×4` (`MonthWidgetProvider.java`, `MainActivity.java`):** las ausencias (`V`, `AP`, `BL`, `B`, `L`) ahora **sustituyen directamente la letra del turno (`wcell_shift`)** con su color y ocultan `wcell_abs` para no recortarse en celdas pequeñas. Además, `saveAbsences()` usa `.commit()` antes de llamar a `MonthWidgetProvider.refreshAll(this)` para garantizar la actualización inmediata.
+
 ## v0.7.8 (build 99) — 2026-12-28
 - **Juicios fuera de turno (`MainActivity.java`):** nueva sección **`JUICIOS (FUERA DE TURNO)`** en el editor del día en azul **`#0284C7`**: **`JC · A cobrar`** y **`JH · Horas`**. Se muestran como pastilla compacta junto al turno base (`M`/`T`/`N`/`L`) y se respaldan automáticamente en `day_juicios_<grupo>`.
 - **KPI `Juicios ⓘ` y resumen:** la fila de KPIs queda en **`Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ | Juicios ⓘ`** (desglose por tipo y días al pulsar) y el resumen inferior añade **`Juicios (N)` | `Próximamente`**.

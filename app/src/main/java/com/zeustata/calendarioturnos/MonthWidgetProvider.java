@@ -227,16 +227,15 @@ public class MonthWidgetProvider extends AppWidgetProvider {
                     cell.setTextViewText(R.id.wcell_day, dayText);
                     cell.setTextColor(R.id.wcell_day, getDayNumberColor(shift, dow, isHoliday));
 
-                    cell.setTextViewText(R.id.wcell_shift, shift.code);
-                    cell.setTextColor(R.id.wcell_shift, getShiftTextColor(shift));
-
+                    cell.setViewVisibility(R.id.wcell_abs, View.GONE);
                     if (absCode != null) {
-                        cell.setViewVisibility(R.id.wcell_abs, View.VISIBLE);
-                        cell.setTextViewText(R.id.wcell_abs, absCode);
-                        cell.setInt(R.id.wcell_abs, "setBackgroundResource", getAbsenceBgRes(absCode));
-                        cell.setTextColor(R.id.wcell_abs, "V".equals(absCode) ? Color.parseColor("#0F172A") : Color.WHITE);
+                        cell.setTextViewText(R.id.wcell_shift, absCode);
+                        cell.setInt(R.id.wcell_shift, "setBackgroundResource", getAbsenceBgRes(absCode));
+                        cell.setTextColor(R.id.wcell_shift, "V".equals(absCode) ? Color.parseColor("#0F172A") : Color.WHITE);
                     } else {
-                        cell.setViewVisibility(R.id.wcell_abs, View.GONE);
+                        cell.setTextViewText(R.id.wcell_shift, shift.code);
+                        cell.setInt(R.id.wcell_shift, "setBackgroundResource", 0);
+                        cell.setTextColor(R.id.wcell_shift, getShiftTextColor(shift));
                     }
 
                     if (isToday) {

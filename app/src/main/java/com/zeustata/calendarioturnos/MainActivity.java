@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.8";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.9";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -489,6 +489,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.9 (build 100) · 28/12/2026\n");
+        sb.append("• Corregido el widget mensual 4×4: ahora las ausencias (V, AP, BL, B, L) sustituyen directamente la letra del turno con su color para evitar recortes y se guardan con escritura síncrona antes de refrescar el widget.\n\n");
+
         sb.append("v0.7.8 (build 99) · 28/12/2026\n");
         sb.append("• Añadidos los Juicios (fuera de turno) en azul (#0284C7): «JC · A cobrar» y «JH · Horas», manteniendo visible tu turno base con una pastilla compacta al lado.\n");
         sb.append("• Nuevo contador «Juicios ⓘ» en la fila de KPIs (Festivos | Puntos | Refuerzos | Juicios) con desglose al pulsar y fila «Juicios (N)» | «Próximamente» en el resumen inferior.\n\n");
@@ -759,7 +762,7 @@ public class MainActivity extends AppCompatActivity {
         getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit()
                 .putStringSet(getAbsencesPrefKey(), serialized)
-                .apply();
+                .commit();
         MonthWidgetProvider.refreshAll(this);
     }
 

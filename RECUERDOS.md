@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.9 (build 100) — Fix Widget `4×4` (Ausencias en `wcell_shift` + `.commit()`) — 2026-12-28
+- **`MonthWidgetProvider.java`:** Las ausencias (`V`, `AP`, `BL`, `B`, `L`) ahora sustituyen directamente la letra del turno (`wcell_shift`) con su color y ocultan `wcell_abs` para evitar recortes en el widget `4×4`.
+- **`MainActivity.java`:** Cambiado `.apply()` por `.commit()` en `saveAbsences()` antes de `MonthWidgetProvider.refreshAll(this)`.
+
 ## ⭐ v0.7.8 (build 99) — Juicios Fuera de Turno (`JC` / `JH`) + KPI `Juicios ⓘ` — 2026-12-28
 - **`MainActivity.java`:** Añadida sección `JUICIOS (FUERA DE TURNO)` en azul `#0284C7` (`JC · A cobrar`, `JH · Horas`), almacenamiento independiente `day_juicios_<grupo>` (auto-respaldado por `LocalBackupManager`), pastilla compacta junto al turno base en el calendario y detalle del día.
 - Fila KPI `llKpiRow2` actualizada a **`Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ | Juicios ⓘ`** (`showJuiciosBreakdownSheet()`), y fila económica `Juicios (N)` | `Próximamente` en `llPayRows`.
