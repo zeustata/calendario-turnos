@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.8 (build 99) — Juicios Fuera de Turno (`JC` / `JH`) + KPI `Juicios ⓘ` — 2026-12-28
+- **`MainActivity.java`:** Añadida sección `JUICIOS (FUERA DE TURNO)` en azul `#0284C7` (`JC · A cobrar`, `JH · Horas`), almacenamiento independiente `day_juicios_<grupo>` (auto-respaldado por `LocalBackupManager`), pastilla compacta junto al turno base en el calendario y detalle del día.
+- Fila KPI `llKpiRow2` actualizada a **`Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ | Juicios ⓘ`** (`showJuiciosBreakdownSheet()`), y fila económica `Juicios (N)` | `Próximamente` en `llPayRows`.
+
 ## ⭐ v0.7.7 (build 98) — Bloque KPI Unificado en 2026 + Límite Enero 2026 — 2026-12-28
 - **`MainActivity.java`:** Unificada la fila `llKpiRow2` a **`Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ`** también en 2026 (`sábados × 0,5 + domingos + festivos` en portada, manteniendo desglose y tarifas de 2026).
 - Añadido `MIN_MONTH = YearMonth.of(2026, 1)` en `changeMonth()` (bloquea flecha `‹` y *swipe*, y atenúa/deshabilita `‹` en enero de 2026).

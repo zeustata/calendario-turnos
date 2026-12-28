@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.8 (build 99) — 2026-12-28
+- **Juicios fuera de turno (`MainActivity.java`):** nueva sección **`JUICIOS (FUERA DE TURNO)`** en el editor del día en azul **`#0284C7`**: **`JC · A cobrar`** y **`JH · Horas`**. Se muestran como pastilla compacta junto al turno base (`M`/`T`/`N`/`L`) y se respaldan automáticamente en `day_juicios_<grupo>`.
+- **KPI `Juicios ⓘ` y resumen:** la fila de KPIs queda en **`Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ | Juicios ⓘ`** (desglose por tipo y días al pulsar) y el resumen inferior añade **`Juicios (N)` | `Próximamente`**.
+
 ## v0.7.7 (build 98) — 2026-12-28
 - **Bloque KPI unificado también en 2026 (`MainActivity.java`):** `buildTriColorHolidayTile()` muestra siempre las 3 columnas **`Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ`**. En **2026**, la portada muestra el equivalente real (`sábados × 0,5 + domingos + festivos`) y al pulsar conserva el desglose y las tarifas de 2026.
 - **Límite inferior en enero de 2026:** `MIN_MONTH = YearMonth.of(2026, 1)` bloquea retroceder antes de enero de 2026 (tanto botón `‹` como gesto *swipe*) y atenúa/deshabilita `‹` al llegar al límite.

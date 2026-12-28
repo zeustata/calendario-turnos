@@ -88,16 +88,19 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.7";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.8";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_REFUERZOS = "day_refuerzos";
+    private static final String KEY_JUICIOS = "day_juicios";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String REF_NORMAL = "RN";
     private static final String REF_FESTIVO = "RF";
     private static final String REF_ESP = "RE";
     private static final String REF_PROLONG = "PR";
+    private static final String JUI_COBRAR = "JC";
+    private static final String JUI_HORAS = "JH";
     private static final String SHIFT_M = "SHIFT_M";
     private static final String SHIFT_T = "SHIFT_T";
     private static final String SHIFT_N = "SHIFT_N";
@@ -158,6 +161,7 @@ public class MainActivity extends AppCompatActivity {
     private View todayCellView;
     private final Map<String, String> dayAbsences = new HashMap<>();
     private final Map<String, String> dayRefuerzos = new HashMap<>();
+    private final Map<String, String> dayJuicios = new HashMap<>();
     private final Map<String, ShiftType> dayShiftOverrides = new HashMap<>();
     private TextView btnShiftM, btnShiftT, btnShiftN, btnShiftD;
     private final List<ValueAnimator> activePulseAnimators = new ArrayList<>();
@@ -192,6 +196,7 @@ public class MainActivity extends AppCompatActivity {
         currentGroup = ShiftGroup.fromId(prefs.getString(KEY_GROUP, ShiftGroup.AN_3TURNOS.id));
         loadAbsences(prefs);
         loadRefuerzos(prefs);
+        loadJuicios(prefs);
         loadShiftOverrides(prefs);
         LocalDate today = LocalDate.now();
         currentMonth = YearMonth.from(today);
@@ -484,6 +489,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.8 (build 99) · 28/12/2026\n");
+        sb.append("• Añadidos los Juicios (fuera de turno) en azul (#0284C7): «JC · A cobrar» y «JH · Horas», manteniendo visible tu turno base con una pastilla compacta al lado.\n");
+        sb.append("• Nuevo contador «Juicios ⓘ» en la fila de KPIs (Festivos | Puntos | Refuerzos | Juicios) con desglose al pulsar y fila «Juicios (N)» | «Próximamente» en el resumen inferior.\n\n");
+
         sb.append("v0.7.7 (build 98) · 28/12/2026\n");
         sb.append("• Bloque unificado «Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ» también en 2026 (con el sábado valiendo 0,5 en portada y manteniendo reglas y tarifas de 2026 al abrir el desglose).\n");
         sb.append("• Bloqueada la navegación anterior a enero de 2026 (flecha y gesto swipe) para conservar solo el histórico útil.\n\n");
@@ -654,6 +663,45 @@ public class MainActivity extends AppCompatActivity {
                 || REF_ESP.equals(code) || REF_PROLONG.equals(code);
     }
 
+    private String getJuiciosPrefKey() {
+        return KEY_JUICIOS + "_" + currentGroup.id;
+    }
+
+    private void loadJuicios(SharedPreferences prefs) {
+        dayJuicios.clear();
+        String scopedKey = getJuiciosPrefKey();
+        Set<String> saved = prefs.getStringSet(scopedKey, null);
+        if (saved != null) {
+            for (String entry : saved) {
+                int sep = entry.indexOf('|');
+                if (sep > 0 && sep < entry.length() - 1) {
+                    dayJuicios.put(entry.substring(0, sep), entry.substring(sep + 1));
+                }
+            }
+        }
+    }
+
+    private void saveJuicios() {
+        Set<String> serialized = new HashSet<>();
+        for (Map.Entry<String, String> e : dayJuicios.entrySet()) {
+            serialized.add(e.getKey() + "|" + e.getValue());
+        }
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putStringSet(getJuiciosPrefKey(), serialized)
+                .apply();
+    }
+
+    private String getJuicioLabel(String code) {
+        if (JUI_COBRAR.equals(code)) return "Juicio a cobrar";
+        if (JUI_HORAS.equals(code)) return "Juicio horas";
+        return "Juicio";
+    }
+
+    private boolean isJuicioCode(String code) {
+        return JUI_COBRAR.equals(code) || JUI_HORAS.equals(code);
+    }
+
     private String getShiftOverridesPrefKey() {
         return KEY_SHIFT_OVERRIDES + "_" + currentGroup.id;
     }
@@ -771,7 +819,14 @@ public class MainActivity extends AppCompatActivity {
         if (ABS_CLEAR.equals(toolCode)) {
             dayAbsences.remove(key);
             dayRefuerzos.remove(key);
+            dayJuicios.remove(key);
             dayShiftOverrides.remove(key);
+        } else if (isJuicioCode(toolCode)) {
+            if (toolCode.equals(dayJuicios.get(key))) {
+                dayJuicios.remove(key);
+            } else {
+                dayJuicios.put(key, toolCode);
+            }
         } else if (isRefuerzoCode(toolCode)) {
             if (toolCode.equals(dayRefuerzos.get(key))) {
                 dayRefuerzos.remove(key);
@@ -800,6 +855,7 @@ public class MainActivity extends AppCompatActivity {
         }
         saveAbsences();
         saveRefuerzos();
+        saveJuicios();
         saveShiftOverrides();
         renderStats();
     }
@@ -967,6 +1023,56 @@ public class MainActivity extends AppCompatActivity {
             }
             root.addView(rowRef);
         }
+
+        TextView tvSub4 = new TextView(this);
+        tvSub4.setText("JUICIOS (FUERA DE TURNO)");
+        tvSub4.setTextColor(Color.parseColor("#7DD3FC"));
+        tvSub4.setTextSize(10.5f);
+        tvSub4.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams slp4 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp4.topMargin = (int) (12 * d);
+        slp4.bottomMargin = (int) (6 * d);
+        tvSub4.setLayoutParams(slp4);
+        root.addView(tvSub4);
+
+        String activeJui = dayJuicios.get(date.toString());
+        String[] juiLabels = {"JC · A cobrar", "JH · Horas"};
+        String[] juiCodes = {JUI_COBRAR, JUI_HORAS};
+        LinearLayout rowJui = new LinearLayout(this);
+        rowJui.setOrientation(LinearLayout.HORIZONTAL);
+        rowJui.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        for (int cIdx = 0; cIdx < juiLabels.length; cIdx++) {
+            final String code = juiCodes[cIdx];
+            boolean isSelected = code.equals(activeJui);
+            TextView chip = new TextView(this);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            if (cIdx == 0) clp.setMarginEnd((int) (6 * d));
+            chip.setLayoutParams(clp);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(0, (int) (8 * d), 0, (int) (8 * d));
+            chip.setText(juiLabels[cIdx]);
+            chip.setTextColor(isSelected ? Color.WHITE : Color.parseColor("#BAE6FD"));
+            chip.setTextSize(11.5f);
+            chip.setTypeface(null, Typeface.BOLD);
+            chip.setMaxLines(1);
+            GradientDrawable cbg = new GradientDrawable();
+            cbg.setCornerRadius(10 * d);
+            cbg.setColor(Color.parseColor(isSelected ? "#0284C7" : "#330284C7"));
+            cbg.setStroke((int) ((isSelected ? 1.5f : 1f) * d), Color.parseColor(isSelected ? "#7DD3FC" : "#800284C7"));
+            chip.setBackground(cbg);
+            chip.setOnClickListener(v -> {
+                hapticConfirm(v);
+                applyDayEditTool(date, code);
+                renderHeroToday();
+                renderCalendarGrid();
+                renderDayDetail(date);
+                dialog.dismiss();
+            });
+            rowJui.addView(chip);
+        }
+        root.addView(rowJui);
 
         TextView btnRestore = new TextView(this);
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
@@ -1256,6 +1362,7 @@ public class MainActivity extends AppCompatActivity {
                         .apply();
                 loadAbsences(prefs);
         loadRefuerzos(prefs);
+        loadJuicios(prefs);
                 loadShiftOverrides(prefs);
                 MonthWidgetProvider.refreshAll(this);
                 renderAll();
@@ -1793,6 +1900,33 @@ public class MainActivity extends AppCompatActivity {
                     } else {
                         cell.addView(tvDay);
                     }
+                    String juicioCode = dayJuicios.get(date.toString());
+                    if (juicioCode != null) {
+                        LinearLayout juiRow = new LinearLayout(this);
+                        juiRow.setOrientation(LinearLayout.HORIZONTAL);
+                        juiRow.setGravity(Gravity.CENTER);
+                        juiRow.setLayoutParams(new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+                        juiRow.addView(shiftView);
+
+                        TextView tvJui = new TextView(this);
+                        LinearLayout.LayoutParams jLp = new LinearLayout.LayoutParams(
+                                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                        jLp.leftMargin = (int) (2 * density);
+                        tvJui.setLayoutParams(jLp);
+                        tvJui.setGravity(Gravity.CENTER);
+                        tvJui.setText(juicioCode);
+                        tvJui.setTextSize(7.5f);
+                        tvJui.setTypeface(null, Typeface.BOLD);
+                        tvJui.setTextColor(Color.WHITE);
+                        tvJui.setPadding((int) (2.5f * density), (int) (0.5f * density), (int) (2.5f * density), (int) (0.5f * density));
+                        GradientDrawable jBg = new GradientDrawable();
+                        jBg.setCornerRadius(4 * density);
+                        jBg.setColor(Color.parseColor("#0284C7"));
+                        tvJui.setBackground(jBg);
+                        juiRow.addView(tvJui);
+                        shiftView = juiRow;
+                    }
                     cell.addView(shiftView);
 
                     if (isToday) {
@@ -1968,6 +2102,10 @@ public class MainActivity extends AppCompatActivity {
         if (refuerzoCode != null) {
             sb.append("\n● Refuerzo: ").append(getRefuerzoLabel(refuerzoCode)).append(" (").append(refuerzoCode).append(")");
         }
+        String juicioCode = dayJuicios.get(date.toString());
+        if (juicioCode != null) {
+            sb.append("\n● Juicio: ").append(getJuicioLabel(juicioCode)).append(" (").append(juicioCode).append(")");
+        }
         if (holidayName != null) {
             sb.append("\n★ Festivo: ").append(holidayName);
         }
@@ -2054,6 +2192,10 @@ public class MainActivity extends AppCompatActivity {
             int totalRef = getMonthRefuerzosTotal();
             if (totalRef > 0) {
                 addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ")", "Próximamente", "#FCA5A5");
+            }
+            int totalJui = getMonthJuiciosTotal();
+            if (totalJui > 0) {
+                addPayRow(llPayRows, "#0284C7", "Juicios (" + totalJui + ")", "Próximamente", "#7DD3FC");
             }
         }
     }
@@ -2472,11 +2614,63 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
+    private int getMonthJuiciosTotal() {
+        int count = 0;
+        String ymPrefix = currentMonth.toString() + "-";
+        for (String dateKey : dayJuicios.keySet()) {
+            if (dateKey.startsWith(ymPrefix)) count++;
+        }
+        return count;
+    }
+
+    private void showJuiciosBreakdownSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = getLayoutInflater().inflate(R.layout.bottom_sheet_rates, null);
+
+        TextView tvTitle = sheet.findViewById(R.id.tv_rates_title);
+        TextView tvBody = sheet.findViewById(R.id.tv_rates_body);
+        TextView tvNote = sheet.findViewById(R.id.tv_rates_note);
+
+        tvTitle.setText("Juicios · " + MONTH_NAMES[currentMonth.getMonthValue() - 1] + " " + currentMonth.getYear());
+
+        int cJc = 0, cJh = 0;
+        List<String> jcDays = new ArrayList<>();
+        List<String> jhDays = new ArrayList<>();
+        String ymPrefix = currentMonth.toString() + "-";
+        List<String> keys = new ArrayList<>(dayJuicios.keySet());
+        java.util.Collections.sort(keys);
+        for (String key : keys) {
+            if (!key.startsWith(ymPrefix)) continue;
+            String code = dayJuicios.get(key);
+            String dayStr = key.substring(8);
+            try { dayStr = String.valueOf(Integer.parseInt(dayStr)); } catch (Exception ignored) {}
+            if (JUI_COBRAR.equals(code)) { cJc++; jcDays.add(dayStr); }
+            else if (JUI_HORAS.equals(code)) { cJh++; jhDays.add(dayStr); }
+        }
+        int total = cJc + cJh;
+        StringBuilder sb = new StringBuilder();
+        if (total == 0) {
+            sb.append("No tienes juicios marcados en ").append(MONTH_NAMES[currentMonth.getMonthValue() - 1]).append(".\n");
+            sb.append("Toca cualquier día del calendario para añadir uno.");
+        } else {
+            sb.append("Total del mes: ").append(total).append(total == 1 ? " juicio\n\n" : " juicios\n\n");
+            if (cJc > 0) sb.append("• JC · Juicio a cobrar: ").append(cJc).append(" (días ").append(String.join(", ", jcDays)).append(")\n");
+            if (cJh > 0) sb.append("• JH · Juicio horas: ").append(cJh).append(" (días ").append(String.join(", ", jhDays)).append(")\n");
+        }
+        tvBody.setText(sb.toString());
+        tvNote.setText("Retribuciones y horas de compensación: próximamente.");
+
+        dialog.setContentView(sheet);
+        dialog.show();
+    }
+
     private View buildTriColorHolidayTile(PaySummary pay, boolean unified2027) {
         View.OnClickListener onFestives = v -> showFestivesBreakdownSheet(pay);
         View.OnClickListener onPoints = v -> showPointsBreakdownSheet(pay);
         View.OnClickListener onRefuerzos = v -> showRefuerzosBreakdownSheet();
+        View.OnClickListener onJuicios = v -> showJuiciosBreakdownSheet();
         int totalRef = getMonthRefuerzosTotal();
+        int totalJui = getMonthJuiciosTotal();
         double totalFestives = unified2027
                 ? (pay.effectiveSaturdays + pay.effectiveSundays + pay.effectiveHolidays)
                 : ((pay.effectiveSaturdays * 0.5) + pay.effectiveSundays + pay.effectiveHolidays);
@@ -2484,11 +2678,12 @@ public class MainActivity extends AppCompatActivity {
                 new String[]{
                         PayAndPointsEngine.formatCount(totalFestives),
                         PayAndPointsEngine.formatPoints(pay.activePoints),
-                        String.valueOf(totalRef)
+                        String.valueOf(totalRef),
+                        String.valueOf(totalJui)
                 },
-                new String[]{"Festivos ⓘ", "Puntos ⓘ", "Refuerzos ⓘ"},
-                new String[]{"#FB923C", "#FBBF24", "#F87171"},
-                new View.OnClickListener[]{onFestives, onPoints, onRefuerzos}
+                new String[]{"Festivos ⓘ", "Puntos ⓘ", "Refuerzos ⓘ", "Juicios ⓘ"},
+                new String[]{"#FB923C", "#FBBF24", "#F87171", "#38BDF8"},
+                new View.OnClickListener[]{onFestives, onPoints, onRefuerzos, onJuicios}
         );
     }
 
@@ -2873,6 +3068,7 @@ public class MainActivity extends AppCompatActivity {
             currentGroup = ShiftGroup.fromId(prefs.getString(KEY_GROUP, ShiftGroup.AN_3TURNOS.id));
             loadAbsences(prefs);
         loadRefuerzos(prefs);
+        loadJuicios(prefs);
             loadShiftOverrides(prefs);
             MonthWidgetProvider.refreshAll(this);
             renderAll();
