@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.9";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.10";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -101,6 +101,9 @@ public class MainActivity extends AppCompatActivity {
     private static final String REF_PROLONG = "PR";
     private static final String JUI_COBRAR = "JC";
     private static final String JUI_HORAS = "JH";
+    private static final double JUICIO_RATE_2026 = 46.51;
+    private static final double JUICIO_RATE_2027 = 48.84;
+    private static final int JUICIO_HOURS = 8;
     private static final String SHIFT_M = "SHIFT_M";
     private static final String SHIFT_T = "SHIFT_T";
     private static final String SHIFT_N = "SHIFT_N";
@@ -489,6 +492,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.10 (build 101) · 28/12/2026\n");
+        sb.append("• Tarifas oficiales de Juicios activas: JC (Juicio a cobrar) a 46,51 € en 2026 y 48,84 € desde 2027, y JH (Juicio horas) a +8 h de compensación.\n");
+        sb.append("• Los importes de JC se suman automáticamente al total bruto y barra del mes, y tanto JC como JH aparecen desglosados en el detalle del día, el resumen inferior y la ventana «Juicios ⓘ».\n\n");
+
         sb.append("v0.7.9 (build 100) · 28/12/2026\n");
         sb.append("• Corregido el widget mensual 4×4: ahora las ausencias (V, AP, BL, B, L) sustituyen directamente la letra del turno con su color para evitar recortes y se guardan con escritura síncrona antes de refrescar el widget.\n\n");
 
@@ -703,6 +710,19 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean isJuicioCode(String code) {
         return JUI_COBRAR.equals(code) || JUI_HORAS.equals(code);
+    }
+
+    private double getJuicioRateForYear(int year) {
+        return year >= 2027 ? JUICIO_RATE_2027 : JUICIO_RATE_2026;
+    }
+
+    private int countMonthJuiciosByCode(String targetCode) {
+        int count = 0;
+        String ymPrefix = currentMonth.toString() + "-";
+        for (Map.Entry<String, String> e : dayJuicios.entrySet()) {
+            if (e.getKey().startsWith(ymPrefix) && targetCode.equals(e.getValue())) count++;
+        }
+        return count;
     }
 
     private String getShiftOverridesPrefKey() {
@@ -2107,7 +2127,15 @@ public class MainActivity extends AppCompatActivity {
         }
         String juicioCode = dayJuicios.get(date.toString());
         if (juicioCode != null) {
-            sb.append("\n● Juicio: ").append(getJuicioLabel(juicioCode)).append(" (").append(juicioCode).append(")");
+            if (JUI_COBRAR.equals(juicioCode)) {
+                double jRate = getJuicioRateForYear(date.getYear());
+                sb.append("\n● Juicio: Juicio a cobrar (JC · +")
+                        .append(PayAndPointsEngine.formatEuros(jRate)).append(")");
+            } else if (JUI_HORAS.equals(juicioCode)) {
+                sb.append("\n● Juicio: Juicio horas (JH · +").append(JUICIO_HOURS).append(" h)");
+            } else {
+                sb.append("\n● Juicio: ").append(getJuicioLabel(juicioCode)).append(" (").append(juicioCode).append(")");
+            }
         }
         if (holidayName != null) {
             sb.append("\n★ Festivo: ").append(holidayName);
@@ -2156,13 +2184,22 @@ public class MainActivity extends AppCompatActivity {
         llKpiRow1.addView(buildMultiColorShiftsTile(s.mornings, s.afternoons, s.nights, s.offDays, currentGroup.isThreeShifts));
         llKpiRow2.addView(buildTriColorHolidayTile(pay, currentMonth.getYear() >= 2027));
 
-        tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(pay.totalGross));
+        int cJc = countMonthJuiciosByCode(JUI_COBRAR);
+        int cJh = countMonthJuiciosByCode(JUI_HORAS);
+        double juiciosAmount = cJc * getJuicioRateForYear(currentMonth.getYear());
+        int juiciosHours = cJh * JUICIO_HOURS;
+        double grandTotalGross = pay.totalGross + juiciosAmount;
+
+        tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(grandTotalGross));
 
         if (llPayBar != null) {
             llPayBar.removeAllViews();
-            double total = Math.max(0.01, pay.totalGross);
+            double total = Math.max(0.01, grandTotalGross);
             addPayBarSegment(llPayBar, (float) (pay.holidaysAmount / total), "#FB923C");
             addPayBarSegment(llPayBar, (float) (pay.shiftsAmount / total), "#4ADE80");
+            if (juiciosAmount > 0) {
+                addPayBarSegment(llPayBar, (float) (juiciosAmount / total), "#0284C7");
+            }
             if (currentMonth.getYear() >= 2027 && pay.isLinearPayoutMonth) {
                 addPayBarSegment(llPayBar, (float) (pay.linearPayoutAmount / total), "#38BDF8");
             }
@@ -2196,9 +2233,11 @@ public class MainActivity extends AppCompatActivity {
             if (totalRef > 0) {
                 addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ")", "Próximamente", "#FCA5A5");
             }
-            int totalJui = getMonthJuiciosTotal();
-            if (totalJui > 0) {
-                addPayRow(llPayRows, "#0284C7", "Juicios (" + totalJui + ")", "Próximamente", "#7DD3FC");
+            if (cJc > 0) {
+                addPayRow(llPayRows, "#0284C7", "Juicios a cobrar (" + cJc + ")", PayAndPointsEngine.formatEuros(juiciosAmount), "#7DD3FC");
+            }
+            if (cJh > 0) {
+                addPayRow(llPayRows, "#38BDF8", "Juicios en horas (" + cJh + ")", "+" + juiciosHours + " h", "#7DD3FC");
             }
         }
     }
@@ -2651,17 +2690,27 @@ public class MainActivity extends AppCompatActivity {
             else if (JUI_HORAS.equals(code)) { cJh++; jhDays.add(dayStr); }
         }
         int total = cJc + cJh;
+        double jRate = getJuicioRateForYear(currentMonth.getYear());
         StringBuilder sb = new StringBuilder();
         if (total == 0) {
             sb.append("No tienes juicios marcados en ").append(MONTH_NAMES[currentMonth.getMonthValue() - 1]).append(".\n");
             sb.append("Toca cualquier día del calendario para añadir uno.");
         } else {
             sb.append("Total del mes: ").append(total).append(total == 1 ? " juicio\n\n" : " juicios\n\n");
-            if (cJc > 0) sb.append("• JC · Juicio a cobrar: ").append(cJc).append(" (días ").append(String.join(", ", jcDays)).append(")\n");
-            if (cJh > 0) sb.append("• JH · Juicio horas: ").append(cJh).append(" (días ").append(String.join(", ", jhDays)).append(")\n");
+            if (cJc > 0) {
+                sb.append("• JC · Juicio a cobrar: ").append(cJc)
+                        .append(" (+").append(PayAndPointsEngine.formatEuros(cJc * jRate))
+                        .append(" · días ").append(String.join(", ", jcDays)).append(")\n");
+            }
+            if (cJh > 0) {
+                sb.append("• JH · Juicio horas: ").append(cJh)
+                        .append(" (+").append(cJh * JUICIO_HOURS)
+                        .append(" h · días ").append(String.join(", ", jhDays)).append(")\n");
+            }
         }
         tvBody.setText(sb.toString());
-        tvNote.setText("Retribuciones y horas de compensación: próximamente.");
+        tvNote.setText("Tarifa " + currentMonth.getYear() + ": " + PayAndPointsEngine.formatEuros(jRate)
+                + " por juicio o " + JUICIO_HOURS + " h de compensación (se cobra en la nómina del mes siguiente).");
 
         dialog.setContentView(sheet);
         dialog.show();

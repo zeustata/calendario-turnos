@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.10 (build 101) — 2026-12-28
+- **Tarifas oficiales de Juicios (`MainActivity.java`):** activado el cálculo automático para **`JC`** (Juicio a cobrar: **`46,51 €`** en 2026 y **`48,84 €`** a partir de 2027) y **`JH`** (Juicio horas: **`+8 h`** de compensación).
+- **Integración económica y desglose:** los importes de `JC` se suman al total bruto y a la barra del mes (`#0284C7`), se muestran por separado en el resumen inferior (`Juicios a cobrar` / `Juicios en horas`), en el detalle del día y en la ventana de **`Juicios ⓘ`** con nota de cobro al mes siguiente.
+
 ## v0.7.9 (build 100) — 2026-12-28
 - **Fix del widget mensual `4×4` (`MonthWidgetProvider.java`, `MainActivity.java`):** las ausencias (`V`, `AP`, `BL`, `B`, `L`) ahora **sustituyen directamente la letra del turno (`wcell_shift`)** con su color y ocultan `wcell_abs` para no recortarse en celdas pequeñas. Además, `saveAbsences()` usa `.commit()` antes de llamar a `MonthWidgetProvider.refreshAll(this)` para garantizar la actualización inmediata.
 

@@ -1,5 +1,12 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.10 (build 101) — Tarifas Oficiales de Juicios (`46,51 €` / `48,84 €` / `+8 h`) — 2026-12-28
+- **`MainActivity.java`:** Activado el cálculo automático de **`JC`** (`46,51 €` en 2026, `48,84 €` en 2027+) y **`JH`** (`+8 h`). Integrado en el detalle del día, total bruto y barra mensual (`#0284C7`), filas de `llPayRows` y ventana `showJuiciosBreakdownSheet()`.
+
+## 📌 Notas para Futuro Cálculo de Nómina Descargable (sin implementar aún) — 2026-12-28
+- **Desfase de cobro en nómina:** las **tardes, noches, festivos y juicios** se devengan en el mes en curso pero **se cobran al mes siguiente** (por falta de tiempo para cerrar/actualizar la nómina del mismo mes).
+- **Actualización anual de tarifas (2028+):** tener en cuenta que a partir de **2028** los importes de festivos y demás conceptos volverán a cambiar (por inflación/acuerdos/IPC), por lo que cuando se implemente el módulo de nómina descargable convendrá tener las tarifas parametrizadas por año.
+
 ## ⭐ v0.7.9 (build 100) — Fix Widget `4×4` (Ausencias en `wcell_shift` + `.commit()`) — 2026-12-28
 - **`MonthWidgetProvider.java`:** Las ausencias (`V`, `AP`, `BL`, `B`, `L`) ahora sustituyen directamente la letra del turno (`wcell_shift`) con su color y ocultan `wcell_abs` para evitar recortes en el widget `4×4`.
 - **`MainActivity.java`:** Cambiado `.apply()` por `.commit()` en `saveAbsences()` antes de `MonthWidgetProvider.refreshAll(this)`.
