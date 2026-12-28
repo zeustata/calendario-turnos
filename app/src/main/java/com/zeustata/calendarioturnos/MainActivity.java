@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.5";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.6";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -484,6 +484,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.6 (build 97) · 28/12/2026\n");
+        sb.append("• Nuevo contador «Refuerzos ⓘ» junto a Festivos y Puntos (en rojo #F87171) mostrando el total del mes; al pulsarlo se abre el desglose por tipo (RN, RF, RE, PR) y los días marcados.\n");
+        sb.append("• En el resumen económico inferior, la fila de refuerzos queda limpia: «Refuerzos (N)» | «Próximamente».\n\n");
+
         sb.append("v0.7.5 (build 96) · 28/12/2026\n");
         sb.append("• Activados los 4 tipos de Refuerzos en rojo (#DC2626): RN (Normal), RF (Festivo), RE (Especial Trascendencia) y PR (Prolongación).\n");
         sb.append("• En el calendario, RN/RF/RE sustituyen la letra del turno; PR convive junto a tu turno (M/T/N) para no perderlo de vista. Incluidos en el detalle del día, en el resumen del mes y en la copia de seguridad local.\n\n");
@@ -2030,25 +2034,9 @@ public class MainActivity extends AppCompatActivity {
             } else if (isDimmedHistoric) {
                 addPayRow(llPayRows, "#94A3B8", "ℹ️ Estimación orientativa · Histórico anterior", "", "#94A3B8");
             }
-            int cRn = 0, cRf = 0, cRe = 0, cPr = 0;
-            String ymPrefix = currentMonth.toString() + "-";
-            for (Map.Entry<String, String> entry : dayRefuerzos.entrySet()) {
-                if (entry.getKey().startsWith(ymPrefix)) {
-                    String rc = entry.getValue();
-                    if (REF_NORMAL.equals(rc)) cRn++;
-                    else if (REF_FESTIVO.equals(rc)) cRf++;
-                    else if (REF_ESP.equals(rc)) cRe++;
-                    else if (REF_PROLONG.equals(rc)) cPr++;
-                }
-            }
-            int totalRef = cRn + cRf + cRe + cPr;
+            int totalRef = getMonthRefuerzosTotal();
             if (totalRef > 0) {
-                StringBuilder refSb = new StringBuilder();
-                if (cRn > 0) refSb.append(cRn).append(" RN");
-                if (cRf > 0) { if (refSb.length() > 0) refSb.append(" · "); refSb.append(cRf).append(" RF"); }
-                if (cRe > 0) { if (refSb.length() > 0) refSb.append(" · "); refSb.append(cRe).append(" RE"); }
-                if (cPr > 0) { if (refSb.length() > 0) refSb.append(" · "); refSb.append(cPr).append(" PR"); }
-                addPayRow(llPayRows, "#DC2626", "Refuerzos (" + refSb + ")", totalRef + (totalRef == 1 ? " día" : " días"), "#FCA5A5");
+                addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ")", "Próximamente", "#FCA5A5");
             }
         }
     }
@@ -2411,19 +2399,78 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
+    private int getMonthRefuerzosTotal() {
+        int count = 0;
+        String ymPrefix = currentMonth.toString() + "-";
+        for (String dateKey : dayRefuerzos.keySet()) {
+            if (dateKey.startsWith(ymPrefix)) count++;
+        }
+        return count;
+    }
+
+    private void showRefuerzosBreakdownSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(this);
+        View sheet = getLayoutInflater().inflate(R.layout.bottom_sheet_rates, null);
+
+        TextView tvTitle = sheet.findViewById(R.id.tv_rates_title);
+        TextView tvBody = sheet.findViewById(R.id.tv_rates_body);
+        TextView tvNote = sheet.findViewById(R.id.tv_rates_note);
+
+        tvTitle.setText("Refuerzos · " + MONTH_NAMES[currentMonth.getMonthValue() - 1] + " " + currentMonth.getYear());
+
+        int cRn = 0, cRf = 0, cRe = 0, cPr = 0;
+        List<String> rnDays = new ArrayList<>();
+        List<String> rfDays = new ArrayList<>();
+        List<String> reDays = new ArrayList<>();
+        List<String> prDays = new ArrayList<>();
+        String ymPrefix = currentMonth.toString() + "-";
+        List<String> keys = new ArrayList<>(dayRefuerzos.keySet());
+        java.util.Collections.sort(keys);
+        for (String key : keys) {
+            if (!key.startsWith(ymPrefix)) continue;
+            String code = dayRefuerzos.get(key);
+            String dayStr = key.substring(8);
+            try { dayStr = String.valueOf(Integer.parseInt(dayStr)); } catch (Exception ignored) {}
+            if (REF_NORMAL.equals(code)) { cRn++; rnDays.add(dayStr); }
+            else if (REF_FESTIVO.equals(code)) { cRf++; rfDays.add(dayStr); }
+            else if (REF_ESP.equals(code)) { cRe++; reDays.add(dayStr); }
+            else if (REF_PROLONG.equals(code)) { cPr++; prDays.add(dayStr); }
+        }
+        int total = cRn + cRf + cRe + cPr;
+        StringBuilder sb = new StringBuilder();
+        if (total == 0) {
+            sb.append("No tienes refuerzos marcados en ").append(MONTH_NAMES[currentMonth.getMonthValue() - 1]).append(".\n");
+            sb.append("Toca cualquier día del calendario para añadir uno.");
+        } else {
+            sb.append("Total del mes: ").append(total).append(total == 1 ? " refuerzo\n\n" : " refuerzos\n\n");
+            if (cRn > 0) sb.append("• RN · Normal: ").append(cRn).append(" (días ").append(String.join(", ", rnDays)).append(")\n");
+            if (cRf > 0) sb.append("• RF · Festivo: ").append(cRf).append(" (días ").append(String.join(", ", rfDays)).append(")\n");
+            if (cRe > 0) sb.append("• RE · Esp. Trascendencia: ").append(cRe).append(" (días ").append(String.join(", ", reDays)).append(")\n");
+            if (cPr > 0) sb.append("• PR · Prolongación: ").append(cPr).append(" (días ").append(String.join(", ", prDays)).append(")\n");
+        }
+        tvBody.setText(sb.toString());
+        tvNote.setText("Importes económicos: próximamente.");
+
+        dialog.setContentView(sheet);
+        dialog.show();
+    }
+
     private View buildTriColorHolidayTile(PaySummary pay, boolean unified2027) {
         View.OnClickListener onFestives = v -> showFestivesBreakdownSheet(pay);
         View.OnClickListener onPoints = v -> showPointsBreakdownSheet(pay);
+        View.OnClickListener onRefuerzos = v -> showRefuerzosBreakdownSheet();
+        int totalRef = getMonthRefuerzosTotal();
         if (unified2027) {
             double totalFestives = pay.effectiveSaturdays + pay.effectiveSundays + pay.effectiveHolidays;
             return buildSegmentedKpiRow(
                     new String[]{
                             PayAndPointsEngine.formatCount(totalFestives),
-                            PayAndPointsEngine.formatPoints(pay.activePoints)
+                            PayAndPointsEngine.formatPoints(pay.activePoints),
+                            String.valueOf(totalRef)
                     },
-                    new String[]{"Festivos ⓘ", "Puntos ⓘ"},
-                    new String[]{"#FB923C", "#FBBF24"},
-                    new View.OnClickListener[]{onFestives, onPoints}
+                    new String[]{"Festivos ⓘ", "Puntos ⓘ", "Refuerzos ⓘ"},
+                    new String[]{"#FB923C", "#FBBF24", "#F87171"},
+                    new View.OnClickListener[]{onFestives, onPoints, onRefuerzos}
             );
         }
         return buildSegmentedKpiRow(
@@ -2431,11 +2478,12 @@ public class MainActivity extends AppCompatActivity {
                         PayAndPointsEngine.formatCount(pay.effectiveSaturdays),
                         PayAndPointsEngine.formatCount(pay.effectiveSundays),
                         PayAndPointsEngine.formatCount(pay.effectiveHolidays),
-                        PayAndPointsEngine.formatPoints(pay.activePoints)
+                        PayAndPointsEngine.formatPoints(pay.activePoints),
+                        String.valueOf(totalRef)
                 },
-                new String[]{"Sábados", "Domingos", "Festivos", "Puntos ⓘ"},
-                new String[]{"#FF9100", "#FF1744", "#FDE047", "#FBBF24"},
-                new View.OnClickListener[]{onFestives, onFestives, onFestives, onPoints}
+                new String[]{"Sábados", "Domingos", "Festivos", "Puntos ⓘ", "Ref. ⓘ"},
+                new String[]{"#FF9100", "#FF1744", "#FDE047", "#FBBF24", "#F87171"},
+                new View.OnClickListener[]{onFestives, onFestives, onFestives, onPoints, onRefuerzos}
         );
     }
 

@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.6 (build 97) — KPI `Refuerzos ⓘ` + Desglose + Fila `Próximamente` — 2026-12-28
+- **`MainActivity.java`:** Añadido contador `Refuerzos ⓘ` (`Ref. ⓘ` en 2026) en `llKpiRow2` en rojo `#F87171` mostrando solo el total del mes; al pulsarlo abre `showRefuerzosBreakdownSheet()` con el desglose `RN / RF / RE / PR` y los días marcados.
+- Simplificada la fila en `llPayRows` a `Refuerzos (N)` | `Próximamente`.
+
 ## ⭐ v0.7.5 (build 96) — Refuerzos (RN, RF, RE, PR) en Rojo `#DC2626` — 2026-12-28
 - **Activados los 4 tipos de Refuerzo en `MainActivity.java` (sin importes todavía):**
   - **`RN`** (Refuerzo Normal), **`RF`** (Refuerzo Festivo), **`RE`** (Especial Trascendencia) y **`PR`** (Prolongación), en rojo **`#DC2626`**.

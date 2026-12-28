@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.6 (build 97) — 2026-12-28
+- **Contador KPI `Refuerzos ⓘ` con desglose interactivo (`MainActivity.java`):** añadido junto a `Festivos ⓘ` y `Puntos ⓘ` (en `2026` como `Ref. ⓘ`) mostrando solo el total del mes en rojo `#F87171`; al pulsarlo abre `showRefuerzosBreakdownSheet()` con el desglose por tipo (`RN`, `RF`, `RE`, `PR`) y los días marcados.
+- **Fila económica simplificada:** en el resumen inferior (`llPayRows`), la fila pasa a mostrar **`Refuerzos (N)`** | **`Próximamente`**.
+
 ## v0.7.5 (build 96) — 2026-12-28
 - **Refuerzos activados (`MainActivity.java`):** ya puedes marcar los 4 tipos de refuerzo en el editor del día en rojo **`#DC2626`**: **`RN`** (Normal), **`RF`** (Festivo), **`RE`** (Especial Trascendencia) y **`PR`** (Prolongación), sin importes de momento.
 - **Visualización limpia en calendario, detalle y resumen:** `RN`, `RF` y `RE` sustituyen la letra del turno con pastilla roja; **`PR`** convive junto a tu turno (`M`/`T`/`N`) con etiqueta roja pequeña. Se muestran en el detalle del día y en una nueva fila roja de conteo en el resumen del mes, y quedan respaldados automáticamente en la copia `.json` (`day_refuerzos_<grupo>`).
