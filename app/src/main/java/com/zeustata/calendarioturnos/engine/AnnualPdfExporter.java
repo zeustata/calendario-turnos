@@ -284,7 +284,7 @@ public final class AnnualPdfExporter {
         p.setColor(Color.parseColor("#0F172A"));
         String summary = "TOTALES " + year + ":   Mañanas: " + ys.mornings
                 + "   ·   Tardes: " + ys.afternoons
-                + (group.isThreeShifts ? ("   ·   Noches: " + ys.nights) : "")
+                + ((group.isThreeShifts || ys.nights > 0) ? ("   ·   Noches: " + ys.nights) : "")
                 + "   ·   Descansos: " + ys.offDays;
         c.drawText(summary, 56f, footTop + 26f, p);
 

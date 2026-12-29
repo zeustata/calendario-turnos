@@ -125,6 +125,7 @@ public class MainActivity extends AppCompatActivity {
     private ShiftGroup currentGroup;
     private YearMonth currentMonth;
     private LocalDate selectedDate;
+    private LocalDate lastKnownToday;
     private boolean showYearStats = false;
     private boolean isEditingAbsences = false;
     private boolean hasPendingUpdate = false;
@@ -171,6 +172,7 @@ public class MainActivity extends AppCompatActivity {
     private final Map<String, ShiftType> dayShiftOverrides = new HashMap<>();
     private TextView btnShiftM, btnShiftT, btnShiftN, btnShiftD;
     private final List<ValueAnimator> activePulseAnimators = new ArrayList<>();
+    private final List<ValueAnimator> heroAnimators = new ArrayList<>();
     private ActivityResultLauncher<Intent> createBackupLauncher;
     private ActivityResultLauncher<Intent> openBackupLauncher;
 
@@ -206,6 +208,7 @@ public class MainActivity extends AppCompatActivity {
         loadJuicios(prefs);
         loadShiftOverrides(prefs);
         LocalDate today = LocalDate.now();
+        lastKnownToday = today;
         currentMonth = YearMonth.from(today);
         selectedDate = today;
 
@@ -380,6 +383,20 @@ public class MainActivity extends AppCompatActivity {
         for (ValueAnimator anim : activePulseAnimators) {
             if (anim.isPaused()) anim.resume();
         }
+        for (ValueAnimator anim : heroAnimators) {
+            if (anim.isPaused()) anim.resume();
+        }
+        LocalDate nowToday = LocalDate.now();
+        if (lastKnownToday != null && !nowToday.equals(lastKnownToday)) {
+            if (lastKnownToday.equals(selectedDate)) {
+                selectedDate = nowToday;
+            }
+            if (YearMonth.from(lastKnownToday).equals(currentMonth)) {
+                currentMonth = YearMonth.from(nowToday);
+            }
+            lastKnownToday = nowToday;
+            renderAll();
+        }
         MonthWidgetProvider.refreshAll(this);
         long now = System.currentTimeMillis();
         if (now - lastResumeUpdateCheckMs >= RESUME_UPDATE_CHECK_INTERVAL_MS) {
@@ -400,6 +417,9 @@ public class MainActivity extends AppCompatActivity {
             ambientParticles.stop();
         }
         for (ValueAnimator anim : activePulseAnimators) {
+            if (anim.isRunning() && !anim.isPaused()) anim.pause();
+        }
+        for (ValueAnimator anim : heroAnimators) {
             if (anim.isRunning() && !anim.isPaused()) anim.pause();
         }
         super.onPause();
@@ -496,6 +516,11 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.14 (build 105) · 29/12/2026\n");
+        sb.append("• Corregido el bucle al marcar o quitar Juicios (JC / JH) y el contador «sin horario» en Refuerzos ⓘ.\n");
+        sb.append("• Bloqueado horario de refuerzo inicio = fin (ya no computa 24 h) y añadido horario/importe o «⚠ Falta horario» al detalle del día.\n");
+        sb.append("• Limpiado el panel «Editar Turno» (retirado el bloque antiguo «Refuerzos · Próximamente»), límite mínimo 2026 también en Widget y Anuario, refresco automático tras medianoche y mejoras de sincronización del widget y PDF.\n\n");
+
         sb.append("v0.7.13 (build 104) · 29/12/2026\n");
         sb.append("• Nuevo motor de Refuerzos 2027+ (en pruebas) con cálculo al minuto exacto (1× PR, 1,5× laborable, 2× S/D/F y RE), tramos de nocturnidad (22:00–07:00) y festivo/medio festivo.\n");
         sb.append("• Selector simplificado a 3 botones: R · Refuerzo (RN/RF auto), RE · Esp. Trasc. y PR · Prolongación, con reloj directo Inicio → Fin al pulsar.\n");
@@ -881,7 +906,7 @@ public class MainActivity extends AppCompatActivity {
         getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit()
                 .putStringSet(getShiftOverridesPrefKey(), serialized)
-                .apply();
+                .commit();
         MonthWidgetProvider.refreshAll(this);
     }
 
@@ -960,6 +985,10 @@ public class MainActivity extends AppCompatActivity {
             int defEndM = saved != null ? saved[1] % 60 : sMin;
             android.app.TimePickerDialog endDlg = new android.app.TimePickerDialog(this, (p2, eHour, eMin) -> {
                 int endMin = eHour * 60 + eMin;
+                if (endMin == startMin) {
+                    Toast.makeText(this, "La hora de fin no puede ser igual a la de inicio.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 dayRefuerzoTimes.put(key,
                         com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(startMin)
                                 + "-" + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(endMin));
@@ -1225,12 +1254,19 @@ public class MainActivity extends AppCompatActivity {
                 int defH = range[1] >= 0 ? range[1] / 60 : (range[0] >= 0 ? ((range[0] / 60 + 8) % 24) : 23);
                 int defM = range[1] >= 0 ? range[1] % 60 : (range[0] >= 0 ? range[0] % 60 : 0);
                 new android.app.TimePickerDialog(this, (picker, hour, min) -> {
-                    range[1] = hour * 60 + min;
+                    int chosenEnd = hour * 60 + min;
+                    if (range[0] >= 0 && chosenEnd == range[0]) {
+                        Toast.makeText(this, "La hora de fin no puede ser igual a la de inicio.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    range[1] = chosenEnd;
                     if (range[0] >= 0) {
                         dayRefuerzoTimes.put(fKey,
                                 com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(range[0])
                                         + "-" + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(range[1]));
                         saveRefuerzoTimes();
+                        renderCalendarGrid();
+                        renderDayDetail(date);
                     }
                     updateRefPreview.run();
                     renderStats();
@@ -1241,13 +1277,20 @@ public class MainActivity extends AppCompatActivity {
                 int defH = range[0] >= 0 ? range[0] / 60 : 15;
                 int defM = range[0] >= 0 ? range[0] % 60 : 0;
                 new android.app.TimePickerDialog(this, (picker, hour, min) -> {
-                    range[0] = hour * 60 + min;
+                    int chosenStart = hour * 60 + min;
+                    if (range[1] >= 0 && chosenStart == range[1]) {
+                        Toast.makeText(this, "La hora de inicio no puede ser igual a la de fin.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    range[0] = chosenStart;
                     if (range[1] >= 0) {
                         dayRefuerzoTimes.put(fKey,
                                 com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(range[0])
                                         + "-" + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(range[1]));
                         saveRefuerzoTimes();
                         updateRefPreview.run();
+                        renderCalendarGrid();
+                        renderDayDetail(date);
                         renderStats();
                     } else {
                         updateRefPreview.run();
@@ -1310,15 +1353,11 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 chip.setOnClickListener(v -> {
                     hapticConfirm(v);
-                    boolean wasSame = code.equals(dayRefuerzos.get(date.toString()));
                     applyDayEditTool(date, code);
                     renderHeroToday();
                     renderCalendarGrid();
                     renderDayDetail(date);
                     dialog.dismiss();
-                    if (!wasSame) {
-                        showDayEditBottomSheet(date);
-                    }
                 });
             }
             rowJui.addView(chip);
@@ -1656,11 +1695,11 @@ public class MainActivity extends AppCompatActivity {
                 SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
                 prefs.edit()
                         .putString(KEY_GROUP, currentGroup.id)
-                        .apply();
+                        .commit();
                 loadAbsences(prefs);
-        loadRefuerzos(prefs);
-        loadRefuerzoTimes(prefs);
-        loadJuicios(prefs);
+                loadRefuerzos(prefs);
+                loadRefuerzoTimes(prefs);
+                loadJuicios(prefs);
                 loadShiftOverrides(prefs);
                 MonthWidgetProvider.refreshAll(this);
                 renderAll();
@@ -1868,6 +1907,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void startHeroLivingEffects() {
+        for (ValueAnimator anim : heroAnimators) {
+            anim.cancel();
+        }
+        heroAnimators.clear();
         if (heroLiveDot != null) {
             ObjectAnimator dotPulse = ObjectAnimator.ofPropertyValuesHolder(
                     heroLiveDot,
@@ -1879,6 +1922,7 @@ public class MainActivity extends AppCompatActivity {
             dotPulse.setRepeatMode(ValueAnimator.REVERSE);
             dotPulse.setRepeatCount(ValueAnimator.INFINITE);
             dotPulse.start();
+            heroAnimators.add(dotPulse);
         }
 
         if (tvHeroBadge != null) {
@@ -1891,6 +1935,7 @@ public class MainActivity extends AppCompatActivity {
             badgeBreath.setRepeatMode(ValueAnimator.REVERSE);
             badgeBreath.setRepeatCount(ValueAnimator.INFINITE);
             badgeBreath.start();
+            heroAnimators.add(badgeBreath);
         }
     }
 
@@ -2398,7 +2443,26 @@ public class MainActivity extends AppCompatActivity {
         }
         String refuerzoCode = dayRefuerzos.get(date.toString());
         if (refuerzoCode != null) {
-            sb.append("\n● Refuerzo: ").append(getRefuerzoLabel(refuerzoCode)).append(" (").append(refuerzoCode).append(")");
+            String refDisp = isAutoRefuerzo(refuerzoCode) ? REF_AUTO : refuerzoCode;
+            sb.append("\n● Refuerzo: ").append(getRefuerzoLabel(refuerzoCode)).append(" (").append(refDisp).append(")");
+            int[] rng = getRefuerzoTimeRange(date.toString());
+            if (rng == null) {
+                sb.append(" · ⚠ Falta horario");
+            } else {
+                String rangeStr = com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(rng[0])
+                        + "–" + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(rng[1]);
+                com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result rc =
+                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(date, refuerzoCode, rng[0], rng[1]);
+                if (rc.active) {
+                    sb.append(" · ").append(rangeStr)
+                            .append(" (").append(com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.totalMinutes))
+                            .append(" · ").append(PayAndPointsEngine.formatEuros(rc.totalAmount))
+                            .append(rc.points > 0 ? " · " + PayAndPointsEngine.formatPoints(rc.points) : "")
+                            .append(")");
+                } else {
+                    sb.append(" · ").append(rangeStr);
+                }
+            }
         }
         String juicioCode = dayJuicios.get(date.toString());
         if (juicioCode != null) {
@@ -2753,11 +2817,15 @@ public class MainActivity extends AppCompatActivity {
         root.addView(btnExport);
 
         Runnable renderYear = () -> {
-            int y = activeYear[0];
+            int y = Math.max(MIN_MONTH.getYear(), activeYear[0]);
+            activeYear[0] = y;
+            boolean canPrevYear = y > MIN_MONTH.getYear();
+            btnPrevY.setEnabled(canPrevYear);
+            btnPrevY.setAlpha(canPrevYear ? 1f : 0.3f);
             tvTitle.setText("ANUARIO " + y);
             ShiftStats ys = ShiftCalendarEngine.computeYearStats(y, currentGroup, dayShiftOverrides);
             tvSub.setText(currentGroup.displayName + "  ·  M: " + ys.mornings + " · T: " + ys.afternoons
-                    + (currentGroup.isThreeShifts ? (" · N: " + ys.nights) : "") + " · D: " + ys.offDays);
+                    + ((currentGroup.isThreeShifts || ys.nights > 0) ? (" · N: " + ys.nights) : "") + " · D: " + ys.offDays);
 
             monthsContainer.removeAllViews();
             String[] dows = {"L", "M", "X", "J", "V", "S", "D"};
@@ -2861,7 +2929,12 @@ public class MainActivity extends AppCompatActivity {
             }
         };
 
-        btnPrevY.setOnClickListener(v -> { activeYear[0]--; renderYear.run(); });
+        btnPrevY.setOnClickListener(v -> {
+            if (activeYear[0] > MIN_MONTH.getYear()) {
+                activeYear[0]--;
+                renderYear.run();
+            }
+        });
         btnNextY.setOnClickListener(v -> { activeYear[0]++; renderYear.run(); });
         renderYear.run();
 
@@ -2973,6 +3046,7 @@ public class MainActivity extends AppCompatActivity {
                 int[] rng = getRefuerzoTimeRange(key);
 
                 if (rng == null) {
+                    missingTime++;
                     appendSectionHeader(sb, "DÍA " + dayStr + " · " + displayCode, cRef);
                     appendRateRow(sb, "• Estado: ", "Falta horario", cLabel, cPts);
                     continue;

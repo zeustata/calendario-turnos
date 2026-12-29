@@ -136,7 +136,10 @@ public final class RefuerzoCalculator {
         }
         int start = Math.max(0, Math.min(1439, startMinutes));
         int end = Math.max(0, Math.min(1439, endMinutes));
-        if (end <= start) {
+        if (end == start) {
+            return new Result(false, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, "", 0.0, "", 0.0);
+        }
+        if (end < start) {
             end += 1440;
         }
         int totalMinutes = end - start;

@@ -1,5 +1,16 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.14 (build 105) — 2026-12-29
+- **Corrección de bugs en Juicios y Refuerzos (`MainActivity.java`, `RefuerzoCalculator.java`, `RefuerzoCalculatorTest.java`):**
+  - Eliminado el bucle que reabría el menú del día al marcar o desmarcar `JC` / `JH`.
+  - Corregido el contador `missingTime` en `Refuerzos ⓘ` cuando hay refuerzos con y sin horario en el mismo mes.
+  - Bloqueada la franja con `inicio == fin` (antes se convertía en 24 h; ahora devuelve inactivo `0 min` / `0 €` y muestra aviso en los relojes).
+  - El detalle del día (`renderDayDetail`) ahora muestra el horario, duración, importe y puntos del refuerzo (o `⚠ Falta horario`), y editar `Inicio:` / `Fin:` refresca también la cuadrícula y el detalle.
+- **Limpieza y sincronización (`activity_main.xml`, `MonthWidgetProvider.java`, `AnnualPdfExporter.java`, `LocalBackupManager.java`, `GijonHolidaysEngine.java`):**
+  - Eliminado el bloque antiguo deshabilitado *"Refuerzos · Próximamente"* en el panel desplegable `Editar Turno`, sustituido por una nota discreta indicando mantener pulsado un día para Refuerzos o Juicios.
+  - Refresco automático de `HOY` y Hero al volver de segundo plano tras medianoche, y pausa/reanudación de las animaciones del Hero (`heroAnimators`) en `onPause()` / `onResume()`.
+  - Aplicado el límite mínimo de `2026` también al Widget `4×4` y al Anuario en pantalla; `.commit()` antes de `MonthWidgetProvider.refreshAll()` en cambios de turno, grupo y restauración de copia; contador `Noches` visible en 2T si `nights > 0` en Anuario y PDF; evitado traslado duplicado de `1 ene` / `25 dic` cuando caen en domingo.
+
 ## v0.7.13 (build 104) — 2026-12-29
 - **Motor de Refuerzos 2027+ (en pruebas) (`RefuerzoCalculator.java`, `RefuerzoCalculatorTest.java`):** cálculo al minuto exacto (`17,17 €/h` base: `PR 1×`, `R` laborable `1,5×` / S-D-F `2×` con cruce de medianoche, `RE 2×`), protocolo de nocturnidad (`22:00–07:00`: `< 1 h = 8,32 €`, `1–5 h = 16,63 €`, `≥ 5 h = 33,27 €`) y festivo (`1–5 h = 25,59 €`, `≥ 5 h = 51,19 €`), y puntos (`PR`: `≤ 30 m = 0`, `31–60 m = 0,5`, `> 60 m = 1,0`; `R/RE`: `> 4 h = 1,0 p` en `6×6`).
 - **Selector simplificado y flujo directo de relojes (`MainActivity.java`):** unificados `RN`/`RF` en un único botón **`R · Refuerzo (RN / RF auto)`** + **`RE`** y **`PR`** debajo; al elegir un refuerzo salta automáticamente el reloj de **Hora de inicio** y luego **Hora de fin**, guardando y volviendo directo a la pantalla principal (sin horario inventado por defecto).

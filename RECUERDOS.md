@@ -1,5 +1,19 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.14 (build 105) — Auditoría Técnica y Corrección de Bugs (sin tocar reglas de negocio) — 2026-12-29
+- **Bugs de Juicios y Refuerzos (`MainActivity.java`, `RefuerzoCalculator.java`, `RefuerzoCalculatorTest.java`):**
+  - Eliminado el bucle de reapertura del bottom sheet en `JC` / `JH` (comparaba erróneamente contra `dayRefuerzos`).
+  - Incrementado `missingTime++` en `showRefuerzosBreakdownSheet()` cuando `rng == null`.
+  - Bloqueado `start == end` en `RefuerzoCalculator.calculate()` (devuelve inactivo `0 min` en vez de `1440 min`, cubierto por `testEqualStartAndEndReturnsInactiveZero`) y en los `TimePickerDialog` con `Toast`.
+  - Enriquecido `renderDayDetail()` con horario, duración, importe y puntos del refuerzo (o `⚠ Falta horario`), y añadido refresco de cuadrícula y detalle al editar `Inicio:` / `Fin:`.
+- **Limpieza de UI, Widget, Anuario/PDF y Festivos (`activity_main.xml`, `MonthWidgetProvider.java`, `AnnualPdfExporter.java`, `LocalBackupManager.java`, `GijonHolidaysEngine.java`):**
+  - Retirado el bloque obsoleto *"Refuerzos · Próximamente"* (4 botones desactivados) de `ll_absence_editor` (`Editar Turno`) y sustituido por nota de 1 línea.
+  - Refresco automático de `HOY` al cruzar medianoche en `onResume()` (`lastKnownToday`) y pausa/reanudación de `heroAnimators` en `onPause()` / `onResume()`.
+  - Límite mínimo `2026` aplicado también a `MonthWidgetProvider` (`MIN_MONTH`) y `showAnnualCalendarDialog()`.
+  - Uso de `.commit()` antes de `MonthWidgetProvider.refreshAll()` en `saveShiftOverrides()`, cambio de grupo y `LocalBackupManager.applyToPreferences()`.
+  - Conteo de `Noches` visible en grupos 2T con `ys.nights > 0` en `AnnualPdfExporter` y Anuario en pantalla; evitado traslado duplicado de lunes tras `1 ene` / `25 dic` en domingo en `GijonHolidaysEngine`.
+- **Versión y auto-prompt (Ley 13):** `versionCode 105`, `versionName "0.7.14"`, `CURRENT_CHANGELOG_PROMPT_VERSION` mantenido en `"0.7.13"` (auto-prompt silencioso por ser paquete de correcciones).
+
 ## ⭐ v0.7.13 (build 104) — Motor de Refuerzos (2027+, en pruebas) + 4 Desgloses KPI con Colores — 2026-12-29
 - **Protocolo de variables en refuerzos (captura oficial + criterio Lendo 2026-12-29, desglosado para fácil corrección):**
   - **Nocturnidad (`22:00–07:00`):** `≥ 5 h` = `33,27 €` (completa), `1 h` a `< 5 h` = `16,63 €` (media), `< 1 h` = `8,32 €` (`1/4`).

@@ -39,6 +39,7 @@ public class MonthWidgetProvider extends AppWidgetProvider {
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String KEY_WIDGET_MONTH_PREFIX = "widget_month_";
+    private static final YearMonth MIN_MONTH = YearMonth.of(2026, 1);
 
     private static final String[] MONTH_NAMES = {
             "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -93,6 +94,9 @@ public class MonthWidgetProvider extends AppWidgetProvider {
             } else {
                 YearMonth current = getWidgetMonth(prefs, appWidgetId);
                 target = ACTION_PREV_MONTH.equals(action) ? current.minusMonths(1) : current.plusMonths(1);
+                if (target.isBefore(MIN_MONTH)) {
+                    target = MIN_MONTH;
+                }
             }
             // Si el usuario está en el mes en curso, eliminar la clave fija para que avance solo al cambiar de mes
             SharedPreferences.Editor ed = prefs.edit();
@@ -119,10 +123,12 @@ public class MonthWidgetProvider extends AppWidgetProvider {
         String raw = prefs.getString(KEY_WIDGET_MONTH_PREFIX + appWidgetId, null);
         if (raw != null) {
             try {
-                return YearMonth.parse(raw);
+                YearMonth parsed = YearMonth.parse(raw);
+                return parsed.isBefore(MIN_MONTH) ? MIN_MONTH : parsed;
             } catch (Exception ignored) {}
         }
-        return YearMonth.now();
+        YearMonth now = YearMonth.now();
+        return now.isBefore(MIN_MONTH) ? MIN_MONTH : now;
     }
 
     private static Map<String, String> loadAbsences(SharedPreferences prefs, ShiftGroup group) {

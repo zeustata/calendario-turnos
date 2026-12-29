@@ -272,7 +272,7 @@ public final class LocalBackupManager {
                 ed.putLong(k, (Long) v);
             }
         }
-        ed.apply();
+        ed.commit();
     }
 
     private static boolean isValidAbsenceEntry(String entry) {

@@ -104,4 +104,14 @@ public class RefuerzoCalculatorTest {
                 LocalDate.of(2027, 1, 11), RefuerzoCalculator.CODE_PROLONG, 15 * 60, 16 * 60 + 15);
         assertEquals(1.0, p75.points, 0.001);
     }
+
+    @Test
+    public void testEqualStartAndEndReturnsInactiveZero() {
+        RefuerzoCalculator.Result r = RefuerzoCalculator.calculate(
+                LocalDate.of(2027, 1, 11), RefuerzoCalculator.CODE_AUTO, 15 * 60, 15 * 60);
+        assertFalse(r.active);
+        assertEquals(0, r.totalMinutes);
+        assertEquals(0.0, r.totalAmount, 0.001);
+        assertEquals(0.0, r.points, 0.001);
+    }
 }

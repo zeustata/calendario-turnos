@@ -78,11 +78,11 @@ public final class GijonHolidaysEngine {
             return FIXED_HOLIDAYS.get(key);
         }
 
-        // Traslado legal de domingo festivo fijo al lunes siguiente
+        // Traslado legal de domingo festivo fijo al lunes siguiente (excluyendo dobles festivos 1 ene / 25 dic)
         if (date.getDayOfWeek() == DayOfWeek.MONDAY) {
             LocalDate prevSunday = date.minusDays(1);
             String sunKey = prevSunday.getDayOfMonth() + "-" + prevSunday.getMonthValue();
-            if (FIXED_HOLIDAYS.containsKey(sunKey)) {
+            if (!isDoubleHoliday(prevSunday) && FIXED_HOLIDAYS.containsKey(sunKey)) {
                 return FIXED_HOLIDAYS.get(sunKey) + " (traslado)";
             }
         }
