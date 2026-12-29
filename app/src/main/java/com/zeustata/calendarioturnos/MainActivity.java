@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.11";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.12";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";

@@ -1,5 +1,8 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.12 (build 103) — 2026-12-29
+- **Panel «Ver más» ordenado y con colores (`MainActivity.java`):** reestructurado en 4 bloques con cabecera y precios en negrita a color (**Turnos y festivos**, **Productividad por puntos**, **Refuerzos (2027)** y **Juicios fuera de turno**), con ajuste para que todas las filas queden en una sola línea en móvil.
+
 ## v0.7.11 (build 102) — 2026-12-28
 - **Bloqueo de Juicios en turno de Mañana (`M`) (`MainActivity.java`):** cuando el turno efectivo es `M` y no hay ausencia (`V`, `AP`, `BL`, `B`, `L`), los botones `JC` y `JH` se deshabilitan y atenúan en `showDayEditBottomSheet()`. Si cambias manualmente un día a `M` o quitas una ausencia dejando el día en `M`, el juicio se borra automáticamente en `applyDayEditTool()`.
 - **Scroll en menú de edición:** envuelto `showDayEditBottomSheet()` en un `ScrollView` para evitar recortes en pantallas pequeñas u horizontales.
