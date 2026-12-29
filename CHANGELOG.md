@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.13 (build 104) — 2026-12-29
+- **Motor de Refuerzos 2027+ (en pruebas) (`RefuerzoCalculator.java`, `RefuerzoCalculatorTest.java`):** cálculo al minuto exacto (`17,17 €/h` base: `PR 1×`, `R` laborable `1,5×` / S-D-F `2×` con cruce de medianoche, `RE 2×`), protocolo de nocturnidad (`22:00–07:00`: `< 1 h = 8,32 €`, `1–5 h = 16,63 €`, `≥ 5 h = 33,27 €`) y festivo (`1–5 h = 25,59 €`, `≥ 5 h = 51,19 €`), y puntos (`PR`: `≤ 30 m = 0`, `31–60 m = 0,5`, `> 60 m = 1,0`; `R/RE`: `> 4 h = 1,0 p` en `6×6`).
+- **Selector simplificado y flujo directo de relojes (`MainActivity.java`):** unificados `RN`/`RF` en un único botón **`R · Refuerzo (RN / RF auto)`** + **`RE`** y **`PR`** debajo; al elegir un refuerzo salta automáticamente el reloj de **Hora de inicio** y luego **Hora de fin**, guardando y volviendo directo a la pantalla principal (sin horario inventado por defecto).
+- **4 desgloses KPI unificados con colores (`MainActivity.java`):** `Festivos ⓘ`, `Puntos ⓘ`, `Refuerzos ⓘ` (desglose detallado día por día) y `Juicios ⓘ` siguen ahora el mismo formato por bloques y colores que «Ver más». En el resumen inferior, `Refuerzos (N) (en pruebas)` muestra el importe limpio sin mezclar puntos.
+
 ## v0.7.12 (build 103) — 2026-12-29
 - **Panel «Ver más» ordenado y con colores (`MainActivity.java`):** reestructurado en 4 bloques con cabecera y precios en negrita a color (**Turnos y festivos**, **Productividad por puntos**, **Refuerzos (2027)** y **Juicios fuera de turno**), con ajuste para que todas las filas queden en una sola línea en móvil.
 

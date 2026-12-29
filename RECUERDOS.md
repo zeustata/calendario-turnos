@@ -1,5 +1,12 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.13 (build 104) — Motor de Refuerzos (2027+, en pruebas) + 4 Desgloses KPI con Colores — 2026-12-29
+- **Protocolo de variables en refuerzos (captura oficial + criterio Lendo 2026-12-29, desglosado para fácil corrección):**
+  - **Nocturnidad (`22:00–07:00`):** `≥ 5 h` = `33,27 €` (completa), `1 h` a `< 5 h` = `16,63 €` (media), `< 1 h` = `8,32 €` (`1/4`).
+  - **Festivo (S/D/Festivo):** `≥ 5 h` = `51,19 €` (festivo completo), `1 h` a `< 5 h` = `25,59 €` (medio festivo), `< 1 h` = `0 €`.
+- **`RefuerzoCalculator.java` + `RefuerzoCalculatorTest.java`:** Motor puro Java al minuto exacto, activo solo para `2027+` (`17,17 €/h` base: `PR 1×`, `R/RN/RF` por día natural cruzando medianoche `1,5×`/`2×`, `RE 2×`), desglosando minutos a `1×`/`1,5×`/`2×`, nocturnidad, festivo y puntos (`PR`: `≤ 30 min = 0`, `31–60 = 0,5`, `> 60 = 1,0`; `R/RE`: `> 240 min = 1,0 p` en `6×6`).
+- **`MainActivity.java`:** Añadido `day_refuerzo_times_<grupo>` (respaldado automáticamente por `LocalBackupManager`), simplificado el selector de refuerzos a **3 botones** (**`R · Refuerzo (RN / RF auto)`** al 100 % en fila 1 + **`RE · Esp. Trasc.` | `PR · Prolongación`** al 50 % en fila 2), flujo directo de relojes (`promptRefuerzoTimePickers`: Inicio → Fin → cierra y refresca la principal), etiqueta `Refuerzos (N) (en pruebas)` sin puntos en `llPayRows`, y unificados los **4 paneles KPI** (`Festivos ⓘ`, `Puntos ⓘ`, `Refuerzos ⓘ`, `Juicios ⓘ`) al estilo por bloques con cabeceras y cifras en negrita a color (`SpannableStringBuilder`).
+
 ## ⭐ Panel «Ver más» con Refuerzos (2027), Juicios y Formato por Bloques — 2026-12-29
 - **`MainActivity.java` (`showRatesBottomSheet()`):** Reestructurado el texto de tarifas brutas en 4 bloques con cabecera y precios en negrita a color (`SpannableStringBuilder` + `appendRateRow()`): **Turnos y festivos** (`#38BDF8`), **Productividad por puntos** (`#FACC15`), **Refuerzos (2027)** (`#F87171`: `RN 25,75 €/h`, `RF/RE 34,34 €/h`, `PR 17,17 €/h`) y **Juicios fuera de turno** (`#60A5FA`: `JC 46,51 €` en 2026 / `48,84 €` en 2027+, `JH +8 h`). Ajustadas `Prolong.` y `Esp. trascendencia (RE)` para que todas las filas queden en una sola línea en móvil.
 
@@ -24,10 +31,9 @@
   - **Variables en horas extra:** si el refuerzo es de **Tarde o Noche**, **sí se cobra la variable de turno** correspondiente; **NO se cobra la variable de festivo** (ya va incorporada en el `2×`).
   - **Puntos generados (independiente del día de la semana):**
     - **Prolongación (`PR`):** `≤ 30 min` = `0 p`; `31–60 min` = **`0,5 p`**; `> 60 min` = **`1,0 p`** (igual en `6×6`, `5×2` y `5×2-4×3`).
-    - **Jornada extraordinaria (`RN`/`RF`/`RE`, `> 4 h`):** **`2 p`** en `5×2-4×3` / `5×2`; en **`6×6`** pendiente confirmar el dígito exacto que se comió Adrián en el mensaje (probablemente `1 p` o `1,5 p`).
-  - **2 datos pendientes de confirmar con Adrián antes de programar euros/puntos de Refuerzos:**
-    1. Número exacto de puntos en **`6×6`** por jornada extraordinaria `> 4 h`.
-    2. Si la **variable de turno (Tarde/Noche)** en horas extra se cobra completa (ej. `> 4 h`) o proporcional a las horas.
+    - **Jornada extraordinaria (`RN`/`RF`/`RE`, `> 4 h`):** **`1 p`** en **`6×6`** (confirmado en Punto 3.1) y **`2 p`** en `5×2-4×3` / `5×2` (pendientes de crear).
+  - **Única duda pendiente de confirmar con Adrián antes de programar euros/puntos de Refuerzos:**
+    1. Si la **variable de turno (Plus de Tarde `16,63 €` / Noche `33,27 €`)** en horas extra se cobra **completa** (ej. haciendo un refuerzo de 4 h de tarde se cobran los `16,63 €` enteros) o **proporcional** a las horas trabajadas (`8,31 €`).
 
 ## ⭐ v0.7.9 (build 100) — Fix Widget `4×4` (Ausencias en `wcell_shift` + `.commit()`) — 2026-12-28
 - **`MonthWidgetProvider.java`:** Las ausencias (`V`, `AP`, `BL`, `B`, `L`) ahora sustituyen directamente la letra del turno (`wcell_shift`) con su color y ocultan `wcell_abs` para evitar recortes en el widget `4×4`.

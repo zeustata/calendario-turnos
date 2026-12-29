@@ -88,13 +88,15 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.12";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.13";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
     private static final String KEY_REFUERZOS = "day_refuerzos";
+    private static final String KEY_REFUERZO_TIMES = "day_refuerzo_times";
     private static final String KEY_JUICIOS = "day_juicios";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
+    private static final String REF_AUTO = "R";
     private static final String REF_NORMAL = "RN";
     private static final String REF_FESTIVO = "RF";
     private static final String REF_ESP = "RE";
@@ -164,6 +166,7 @@ public class MainActivity extends AppCompatActivity {
     private View todayCellView;
     private final Map<String, String> dayAbsences = new HashMap<>();
     private final Map<String, String> dayRefuerzos = new HashMap<>();
+    private final Map<String, String> dayRefuerzoTimes = new HashMap<>();
     private final Map<String, String> dayJuicios = new HashMap<>();
     private final Map<String, ShiftType> dayShiftOverrides = new HashMap<>();
     private TextView btnShiftM, btnShiftT, btnShiftN, btnShiftD;
@@ -199,6 +202,7 @@ public class MainActivity extends AppCompatActivity {
         currentGroup = ShiftGroup.fromId(prefs.getString(KEY_GROUP, ShiftGroup.AN_3TURNOS.id));
         loadAbsences(prefs);
         loadRefuerzos(prefs);
+        loadRefuerzoTimes(prefs);
         loadJuicios(prefs);
         loadShiftOverrides(prefs);
         LocalDate today = LocalDate.now();
@@ -492,6 +496,14 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.13 (build 104) · 29/12/2026\n");
+        sb.append("• Nuevo motor de Refuerzos 2027+ (en pruebas) con cálculo al minuto exacto (1× PR, 1,5× laborable, 2× S/D/F y RE), tramos de nocturnidad (22:00–07:00) y festivo/medio festivo.\n");
+        sb.append("• Selector simplificado a 3 botones: R · Refuerzo (RN/RF auto), RE · Esp. Trasc. y PR · Prolongación, con reloj directo Inicio → Fin al pulsar.\n");
+        sb.append("• Unificados los 4 desgloses KPI (Festivos, Puntos, Refuerzos y Juicios) con bloques ordenados, cabeceras y cifras en color.\n\n");
+
+        sb.append("v0.7.12 (build 103) · 29/12/2026\n");
+        sb.append("• Panel «Ver más» reestructurado en 4 bloques con colores: Turnos y festivos, Productividad por puntos, Refuerzos (2027) y Juicios fuera de turno.\n\n");
+
         sb.append("v0.7.11 (build 102) · 28/12/2026\n");
         sb.append("• Bloqueo de Juicios (JC / JH) en turno de Mañana (M) sin ausencia: los botones se deshabilitan y atenúan para evitar compensaciones que no corresponden.\n");
         sb.append("• Si quitas una ausencia (AP, V, BL, B, L) o cambias a mano un día a Mañana (M), cualquier juicio guardado ese día se borra automáticamente.\n");
@@ -654,6 +666,39 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private String getRefuerzoTimesPrefKey() {
+        return KEY_REFUERZO_TIMES + "_" + currentGroup.id;
+    }
+
+    private void loadRefuerzoTimes(SharedPreferences prefs) {
+        dayRefuerzoTimes.clear();
+        String scopedKey = getRefuerzoTimesPrefKey();
+        Set<String> saved = prefs.getStringSet(scopedKey, null);
+        if (saved != null) {
+            for (String entry : saved) {
+                int sep = entry.indexOf('|');
+                if (sep > 0 && sep < entry.length() - 1) {
+                    dayRefuerzoTimes.put(entry.substring(0, sep), entry.substring(sep + 1));
+                }
+            }
+        }
+    }
+
+    private void saveRefuerzoTimes() {
+        Set<String> serialized = new HashSet<>();
+        for (Map.Entry<String, String> e : dayRefuerzoTimes.entrySet()) {
+            serialized.add(e.getKey() + "|" + e.getValue());
+        }
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putStringSet(getRefuerzoTimesPrefKey(), serialized)
+                .apply();
+    }
+
+    private int[] getRefuerzoTimeRange(String dateKey) {
+        return com.zeustata.calendarioturnos.engine.RefuerzoCalculator.parseTimeRange(dayRefuerzoTimes.get(dateKey));
+    }
+
     private void saveRefuerzos() {
         Set<String> serialized = new HashSet<>();
         for (Map.Entry<String, String> e : dayRefuerzos.entrySet()) {
@@ -665,17 +710,19 @@ public class MainActivity extends AppCompatActivity {
                 .apply();
     }
 
+    private boolean isAutoRefuerzo(String code) {
+        return REF_AUTO.equals(code) || REF_NORMAL.equals(code) || REF_FESTIVO.equals(code);
+    }
+
     private String getRefuerzoLabel(String code) {
-        if (REF_NORMAL.equals(code)) return "Refuerzo Normal";
-        if (REF_FESTIVO.equals(code)) return "Refuerzo Festivo";
+        if (isAutoRefuerzo(code)) return "Refuerzo (RN/RF auto)";
         if (REF_ESP.equals(code)) return "Especial Trascendencia";
         if (REF_PROLONG.equals(code)) return "Prolongación";
         return "Refuerzo";
     }
 
     private boolean isRefuerzoCode(String code) {
-        return REF_NORMAL.equals(code) || REF_FESTIVO.equals(code)
-                || REF_ESP.equals(code) || REF_PROLONG.equals(code);
+        return isAutoRefuerzo(code) || REF_ESP.equals(code) || REF_PROLONG.equals(code);
     }
 
     private String getJuiciosPrefKey() {
@@ -847,6 +894,7 @@ public class MainActivity extends AppCompatActivity {
         if (ABS_CLEAR.equals(toolCode)) {
             dayAbsences.remove(key);
             dayRefuerzos.remove(key);
+            dayRefuerzoTimes.remove(key);
             dayJuicios.remove(key);
             dayShiftOverrides.remove(key);
         } else if (isJuicioCode(toolCode)) {
@@ -858,8 +906,12 @@ public class MainActivity extends AppCompatActivity {
                 dayJuicios.put(key, toolCode);
             }
         } else if (isRefuerzoCode(toolCode)) {
-            if (toolCode.equals(dayRefuerzos.get(key))) {
+            String currentRef = dayRefuerzos.get(key);
+            boolean sameSelection = toolCode.equals(currentRef)
+                    || (REF_AUTO.equals(toolCode) && isAutoRefuerzo(currentRef));
+            if (sameSelection) {
                 dayRefuerzos.remove(key);
+                dayRefuerzoTimes.remove(key);
             } else {
                 dayRefuerzos.put(key, toolCode);
             }
@@ -890,9 +942,38 @@ public class MainActivity extends AppCompatActivity {
         }
         saveAbsences();
         saveRefuerzos();
+        saveRefuerzoTimes();
         saveJuicios();
         saveShiftOverrides();
         renderStats();
+    }
+
+    private void promptRefuerzoTimePickers(LocalDate date) {
+        final String key = date.toString();
+        int[] saved = getRefuerzoTimeRange(key);
+        int defStartH = saved != null ? saved[0] / 60 : 15;
+        int defStartM = saved != null ? saved[0] % 60 : 0;
+
+        android.app.TimePickerDialog startDlg = new android.app.TimePickerDialog(this, (picker, sHour, sMin) -> {
+            int startMin = sHour * 60 + sMin;
+            int defEndH = saved != null ? saved[1] / 60 : ((sHour + 8) % 24);
+            int defEndM = saved != null ? saved[1] % 60 : sMin;
+            android.app.TimePickerDialog endDlg = new android.app.TimePickerDialog(this, (p2, eHour, eMin) -> {
+                int endMin = eHour * 60 + eMin;
+                dayRefuerzoTimes.put(key,
+                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(startMin)
+                                + "-" + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(endMin));
+                saveRefuerzoTimes();
+                renderHeroToday();
+                renderCalendarGrid();
+                renderDayDetail(date);
+                renderStats();
+            }, defEndH, defEndM, true);
+            endDlg.setTitle("Hora de fin del refuerzo");
+            endDlg.show();
+        }, defStartH, defStartM, true);
+        startDlg.setTitle("Hora de inicio del refuerzo");
+        startDlg.show();
     }
 
     private void showDayEditBottomSheet(LocalDate date) {
@@ -1013,11 +1094,11 @@ public class MainActivity extends AppCompatActivity {
 
         String activeRef = dayRefuerzos.get(date.toString());
         String[][] refLabels = {
-                {"RN · Normal", "RF · Festivo"},
+                {"R · Refuerzo (RN / RF auto)"},
                 {"RE · Esp. Trasc.", "PR · Prolongación"}
         };
         String[][] refCodes = {
-                {REF_NORMAL, REF_FESTIVO},
+                {REF_AUTO},
                 {REF_ESP, REF_PROLONG}
         };
         for (int rIdx = 0; rIdx < refLabels.length; rIdx++) {
@@ -1029,10 +1110,11 @@ public class MainActivity extends AppCompatActivity {
             rowRef.setLayoutParams(rRowLp);
             for (int cIdx = 0; cIdx < refLabels[rIdx].length; cIdx++) {
                 final String code = refCodes[rIdx][cIdx];
-                boolean isSelected = code.equals(activeRef);
+                boolean isSelected = code.equals(activeRef)
+                        || (REF_AUTO.equals(code) && isAutoRefuerzo(activeRef));
                 TextView chip = new TextView(this);
                 LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-                if (cIdx == 0) clp.setMarginEnd((int) (6 * d));
+                if (cIdx == 0 && refLabels[rIdx].length > 1) clp.setMarginEnd((int) (6 * d));
                 chip.setLayoutParams(clp);
                 chip.setGravity(Gravity.CENTER);
                 chip.setPadding(0, (int) (8 * d), 0, (int) (8 * d));
@@ -1048,15 +1130,137 @@ public class MainActivity extends AppCompatActivity {
                 chip.setBackground(cbg);
                 chip.setOnClickListener(v -> {
                     hapticConfirm(v);
+                    String prev = dayRefuerzos.get(date.toString());
+                    boolean wasSame = code.equals(prev) || (REF_AUTO.equals(code) && isAutoRefuerzo(prev));
                     applyDayEditTool(date, code);
                     renderHeroToday();
                     renderCalendarGrid();
                     renderDayDetail(date);
                     dialog.dismiss();
+                    if (!wasSame) {
+                        promptRefuerzoTimePickers(date);
+                    }
                 });
                 rowRef.addView(chip);
             }
             root.addView(rowRef);
+        }
+
+        if (activeRef != null) {
+            final String fKey = date.toString();
+            final String fCode = activeRef;
+            final int[] savedRange = getRefuerzoTimeRange(fKey);
+            final int[] range = savedRange != null ? new int[]{savedRange[0], savedRange[1]} : new int[]{-1, -1};
+
+            LinearLayout rowTime = new LinearLayout(this);
+            rowTime.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams tRowLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            tRowLp.topMargin = (int) (8 * d);
+            rowTime.setLayoutParams(tRowLp);
+
+            TextView btnStart = new TextView(this);
+            LinearLayout.LayoutParams bslp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            bslp.setMarginEnd((int) (6 * d));
+            btnStart.setLayoutParams(bslp);
+            btnStart.setGravity(Gravity.CENTER);
+            btnStart.setPadding(0, (int) (7 * d), 0, (int) (7 * d));
+            btnStart.setTextColor(Color.parseColor("#FEE2E2"));
+            btnStart.setTextSize(11.5f);
+            btnStart.setTypeface(null, Typeface.BOLD);
+            GradientDrawable bsBg = new GradientDrawable();
+            bsBg.setCornerRadius(10 * d);
+            bsBg.setColor(Color.parseColor("#26FFFFFF"));
+            bsBg.setStroke((int) d, Color.parseColor("#80DC2626"));
+            btnStart.setBackground(bsBg);
+
+            TextView btnEnd = new TextView(this);
+            LinearLayout.LayoutParams belp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            btnEnd.setLayoutParams(belp);
+            btnEnd.setGravity(Gravity.CENTER);
+            btnEnd.setPadding(0, (int) (7 * d), 0, (int) (7 * d));
+            btnEnd.setTextColor(Color.parseColor("#FEE2E2"));
+            btnEnd.setTextSize(11.5f);
+            btnEnd.setTypeface(null, Typeface.BOLD);
+            GradientDrawable beBg = new GradientDrawable();
+            beBg.setCornerRadius(10 * d);
+            beBg.setColor(Color.parseColor("#26FFFFFF"));
+            beBg.setStroke((int) d, Color.parseColor("#80DC2626"));
+            btnEnd.setBackground(beBg);
+
+            TextView tvRefCalc = new TextView(this);
+            tvRefCalc.setTextColor(Color.parseColor("#FCA5A5"));
+            tvRefCalc.setTextSize(10.5f);
+            LinearLayout.LayoutParams rcLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            rcLp.topMargin = (int) (4 * d);
+            tvRefCalc.setLayoutParams(rcLp);
+
+            Runnable updateRefPreview = () -> {
+                btnStart.setText("Inicio: " + (range[0] >= 0 ? com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(range[0]) : "--:--"));
+                btnEnd.setText("Fin: " + (range[1] >= 0 ? com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(range[1]) : "--:--"));
+                if (range[0] < 0 || range[1] < 0) {
+                    tvRefCalc.setText("Indica hora de inicio y fin para calcular importe y puntos.");
+                    return;
+                }
+                com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result calc =
+                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(date, fCode, range[0], range[1]);
+                if (!calc.active) {
+                    tvRefCalc.setText("2026: sin cálculo económico (activo desde 2027).");
+                } else {
+                    StringBuilder extras = new StringBuilder();
+                    if (calc.nightVariableAmount > 0) extras.append(" + ").append(calc.nightVariableLabel);
+                    if (calc.festiveVariableAmount > 0) extras.append(" + ").append(calc.festiveVariableLabel);
+                    tvRefCalc.setText(String.format(java.util.Locale.getDefault(),
+                            "%s · %s%s · %.1f p",
+                            com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(calc.totalMinutes),
+                            PayAndPointsEngine.formatEuros(calc.totalAmount),
+                            extras.toString(),
+                            calc.points));
+                }
+            };
+            updateRefPreview.run();
+
+            Runnable openEndPicker = () -> {
+                int defH = range[1] >= 0 ? range[1] / 60 : (range[0] >= 0 ? ((range[0] / 60 + 8) % 24) : 23);
+                int defM = range[1] >= 0 ? range[1] % 60 : (range[0] >= 0 ? range[0] % 60 : 0);
+                new android.app.TimePickerDialog(this, (picker, hour, min) -> {
+                    range[1] = hour * 60 + min;
+                    if (range[0] >= 0) {
+                        dayRefuerzoTimes.put(fKey,
+                                com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(range[0])
+                                        + "-" + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(range[1]));
+                        saveRefuerzoTimes();
+                    }
+                    updateRefPreview.run();
+                    renderStats();
+                }, defH, defM, true).show();
+            };
+
+            btnStart.setOnClickListener(v -> {
+                int defH = range[0] >= 0 ? range[0] / 60 : 15;
+                int defM = range[0] >= 0 ? range[0] % 60 : 0;
+                new android.app.TimePickerDialog(this, (picker, hour, min) -> {
+                    range[0] = hour * 60 + min;
+                    if (range[1] >= 0) {
+                        dayRefuerzoTimes.put(fKey,
+                                com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(range[0])
+                                        + "-" + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(range[1]));
+                        saveRefuerzoTimes();
+                        updateRefPreview.run();
+                        renderStats();
+                    } else {
+                        updateRefPreview.run();
+                        openEndPicker.run();
+                    }
+                }, defH, defM, true).show();
+            });
+            btnEnd.setOnClickListener(v -> openEndPicker.run());
+
+            rowTime.addView(btnStart);
+            rowTime.addView(btnEnd);
+            root.addView(rowTime);
+            root.addView(tvRefCalc);
         }
 
         boolean isMorningDuty = (getEffectiveShift(date) == ShiftType.M && dayAbsences.get(date.toString()) == null);
@@ -1106,11 +1310,15 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 chip.setOnClickListener(v -> {
                     hapticConfirm(v);
+                    boolean wasSame = code.equals(dayRefuerzos.get(date.toString()));
                     applyDayEditTool(date, code);
                     renderHeroToday();
                     renderCalendarGrid();
                     renderDayDetail(date);
                     dialog.dismiss();
+                    if (!wasSame) {
+                        showDayEditBottomSheet(date);
+                    }
                 });
             }
             rowJui.addView(chip);
@@ -1406,6 +1614,15 @@ public class MainActivity extends AppCompatActivity {
         dialog.show();
     }
 
+    private static void appendSectionHeader(SpannableStringBuilder sb, String text, int color) {
+        if (sb.length() > 0) sb.append("\n");
+        int start = sb.length();
+        sb.append(text).append("\n");
+        sb.setSpan(new ForegroundColorSpan(color), start, sb.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), start, sb.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new android.text.style.RelativeSizeSpan(0.92f), start, sb.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+
     private static void appendRateRow(SpannableStringBuilder sb, String label, String value, int labelColor, int valueColor) {
         int lStart = sb.length();
         sb.append(label);
@@ -1442,6 +1659,7 @@ public class MainActivity extends AppCompatActivity {
                         .apply();
                 loadAbsences(prefs);
         loadRefuerzos(prefs);
+        loadRefuerzoTimes(prefs);
         loadJuicios(prefs);
                 loadShiftOverrides(prefs);
                 MonthWidgetProvider.refreshAll(this);
@@ -1906,7 +2124,7 @@ public class MainActivity extends AppCompatActivity {
                     String refuerzoCode = dayRefuerzos.get(date.toString());
                     View shiftView;
                     if (refuerzoCode != null && !REF_PROLONG.equals(refuerzoCode)) {
-                        tvShift.setText(refuerzoCode);
+                        tvShift.setText(isAutoRefuerzo(refuerzoCode) ? REF_AUTO : refuerzoCode);
                         tvShift.setTextSize(10f);
                         tvShift.setTypeface(null, Typeface.BOLD);
                         tvShift.setTextColor(Color.WHITE);
@@ -2288,7 +2506,39 @@ public class MainActivity extends AppCompatActivity {
             }
             int totalRef = getMonthRefuerzosTotal();
             if (totalRef > 0) {
-                addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ")", "Próximamente", "#FCA5A5");
+                double refEuros = 0.0;
+                double refPts = 0.0;
+                int withTime = 0;
+                int missingTime = 0;
+                boolean is2027Plus = currentMonth.getYear() >= com.zeustata.calendarioturnos.engine.RefuerzoCalculator.MIN_ACTIVE_YEAR;
+                String ymP = currentMonth.toString() + "-";
+                for (Map.Entry<String, String> e : dayRefuerzos.entrySet()) {
+                    if (!e.getKey().startsWith(ymP)) continue;
+                    int[] rng = getRefuerzoTimeRange(e.getKey());
+                    if (rng == null) {
+                        missingTime++;
+                        continue;
+                    }
+                    try {
+                        LocalDate rd = LocalDate.parse(e.getKey());
+                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result rc =
+                                com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, e.getValue(), rng[0], rng[1]);
+                        if (rc.active) {
+                            withTime++;
+                            refEuros += rc.totalAmount;
+                            refPts += rc.points;
+                        }
+                    } catch (Exception ignored) {}
+                }
+                if (!is2027Plus) {
+                    addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ") (en pruebas)", "Sin cálculo (2026)", "#FCA5A5");
+                } else if (withTime == 0) {
+                    addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ") (en pruebas)", "Falta horario", "#FCA5A5");
+                } else {
+                    String val = PayAndPointsEngine.formatEuros(refEuros)
+                            + (missingTime > 0 ? " (+" + missingTime + " sin hora)" : "");
+                    addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ") (en pruebas)", val, "#FCA5A5");
+                }
             }
             if (cJc > 0) {
                 addPayRow(llPayRows, "#0284C7", "Juicios a cobrar (" + cJc + ")", PayAndPointsEngine.formatEuros(juiciosAmount), "#7DD3FC");
@@ -2379,26 +2629,33 @@ public class MainActivity extends AppCompatActivity {
         tvTitle.setText("Desglose de Festivos · " + monthName);
 
         double totalFestives = pay.effectiveSaturdays + pay.effectiveSundays + pay.effectiveHolidays;
-        StringBuilder sb = new StringBuilder();
-        sb.append("RESUMEN DEL MES:\n");
-        sb.append("• Sábados (incl. viernes noche): ").append(PayAndPointsEngine.formatCount(pay.effectiveSaturdays)).append("\n");
-        sb.append("• Domingos (incl. sáb. noche / dom. ½): ").append(PayAndPointsEngine.formatCount(pay.effectiveSundays)).append("\n");
-        sb.append("• Festivos / Dobles / Patrón: ").append(PayAndPointsEngine.formatCount(pay.effectiveHolidays)).append("\n");
-        sb.append("• Total Festivos: ").append(PayAndPointsEngine.formatCount(totalFestives))
-                .append("  (").append(PayAndPointsEngine.formatEuros(pay.holidaysAmount)).append(")\n");
-        sb.append("• Puntos activos: ").append(PayAndPointsEngine.formatPoints(pay.activePoints))
-                .append("  (").append(PayAndPointsEngine.formatEuros(pay.pointsAmount)).append(")\n\n");
+        int cLabel = Color.parseColor("#CBD5E1");
+        int cMuted = Color.parseColor("#94A3B8");
+        int cFest = Color.parseColor("#38BDF8");
+        int cPts = Color.parseColor("#FACC15");
 
-        sb.append("DÍAS QUE SUMAN:\n");
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        appendSectionHeader(sb, "RESUMEN DEL MES", cFest);
+        appendRateRow(sb, "• Sábados (incl. viernes noche): ", PayAndPointsEngine.formatCount(pay.effectiveSaturdays), cLabel, cFest);
+        appendRateRow(sb, "• Domingos (incl. sáb. / dom. ½): ", PayAndPointsEngine.formatCount(pay.effectiveSundays), cLabel, cFest);
+        appendRateRow(sb, "• Festivos / Dobles / Patrón: ", PayAndPointsEngine.formatCount(pay.effectiveHolidays), cLabel, cFest);
+        appendRateRow(sb, "• Total Festivos: ", PayAndPointsEngine.formatCount(totalFestives) + " (" + PayAndPointsEngine.formatEuros(pay.holidaysAmount) + ")", cLabel, cFest);
+        appendRateRow(sb, "• Puntos activos: ", PayAndPointsEngine.formatPoints(pay.activePoints) + " (" + PayAndPointsEngine.formatEuros(pay.pointsAmount) + ")", cLabel, cPts);
+
+        appendSectionHeader(sb, "DÍAS QUE SUMAN", cFest);
         if (pay.festiveBreakdown.isEmpty()) {
-            sb.append("Ningún día festivo trabajado este mes.");
+            appendRateRow(sb, "", "Ningún día festivo trabajado este mes.", cMuted, cMuted);
         } else {
-            for (int i = 0; i < pay.festiveBreakdown.size(); i++) {
-                if (i > 0) sb.append("\n");
-                sb.append(pay.festiveBreakdown.get(i));
+            for (String line : pay.festiveBreakdown) {
+                int colon = line.indexOf(':');
+                if (colon > 0) {
+                    appendRateRow(sb, line.substring(0, colon + 1) + " ", line.substring(colon + 1).trim(), cLabel, cFest);
+                } else {
+                    appendRateRow(sb, "• ", line, cMuted, cLabel);
+                }
             }
         }
-        tvBody.setText(sb.toString());
+        tvBody.setText(sb);
         tvNote.setText("Incluye noches víspera (7 h festivas = 1,0), noches salientes (1 h = 0,5) y dobles festivos (25 dic / 1 ene = 2,0).");
 
         dialog.setContentView(sheet);
@@ -2623,30 +2880,34 @@ public class MainActivity extends AppCompatActivity {
         String monthName = MONTH_NAMES[currentMonth.getMonthValue() - 1] + " " + currentMonth.getYear();
         tvTitle.setText("Desglose de Puntos · " + monthName);
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("• Puntos generados este mes: ").append(PayAndPointsEngine.formatPoints(pay.activePoints))
-                .append("  (").append(PayAndPointsEngine.formatEuros(pay.pointsAmount)).append(")\n");
+        int cLabel = Color.parseColor("#CBD5E1");
+        int cMuted = Color.parseColor("#94A3B8");
+        int cPts = Color.parseColor("#FACC15");
+        int cSky = Color.parseColor("#38BDF8");
+
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        appendSectionHeader(sb, "RESUMEN DE PUNTOS", cPts);
+        appendRateRow(sb, "• Generados este mes: ",
+                PayAndPointsEngine.formatPoints(pay.activePoints) + " (" + PayAndPointsEngine.formatEuros(pay.pointsAmount) + ")", cLabel, cPts);
         if (currentMonth.getYear() >= 2027) {
-            String[] qMonths = {"", "Ene–Mar · cobro en Abril", "Abr–Jun · cobro en Julio", "Jul–Sep · cobro en Octubre", "Oct–Dic · cobro en Enero"};
-            sb.append("• Acumulado T").append(pay.currentQuarter).append(" (").append(qMonths[pay.currentQuarter]).append("): ")
-                    .append(PayAndPointsEngine.formatPoints(pay.quarterAccumulatedPoints))
-                    .append("  (").append(PayAndPointsEngine.formatEuros(pay.quarterAccumulatedAmount)).append(")\n");
+            String[] qMonths = {"", "Ene–Mar · Abril", "Abr–Jun · Julio", "Jul–Sep · Octubre", "Oct–Dic · Enero"};
+            appendRateRow(sb, "• Acumulado T" + pay.currentQuarter + " (" + qMonths[pay.currentQuarter] + "): ",
+                    PayAndPointsEngine.formatPoints(pay.quarterAccumulatedPoints) + " (" + PayAndPointsEngine.formatEuros(pay.quarterAccumulatedAmount) + ")", cLabel, cSky);
             if (pay.isPayoutMonth) {
-                sb.append("• Cobro este mes (").append(pay.payoutQuarterLabel).append("): ")
-                        .append(PayAndPointsEngine.formatPoints(pay.payoutPoints))
-                        .append("  (").append(PayAndPointsEngine.formatEuros(pay.payoutAmount)).append(")\n");
+                appendRateRow(sb, "• Cobro este mes (" + pay.payoutQuarterLabel + "): ",
+                        PayAndPointsEngine.formatPoints(pay.payoutPoints) + " (" + PayAndPointsEngine.formatEuros(pay.payoutAmount) + ")", cLabel, cPts);
             }
         }
-        sb.append("• Valor por punto: ").append(PayAndPointsEngine.formatEuros(PayAndPointsEngine.RATE_PER_POINT)).append("\n\n");
+        appendRateRow(sb, "• Valor por punto: ", PayAndPointsEngine.formatEuros(PayAndPointsEngine.RATE_PER_POINT), cLabel, cPts);
         if (pay.totalPossiblePoints <= 0) {
+            appendSectionHeader(sb, "ESTADO", cMuted);
             if (currentMonth.getYear() < 2027) {
-                sb.append("La productividad por puntos entra en vigor el 01/01/2027.\nNavega a 2027 para ver los puntos oficiales cargados para los 10 grupos.");
+                appendRateRow(sb, "", "Entra en vigor el 01/01/2027 (navega a 2027 para ver los 10 grupos).", cMuted, cMuted);
             } else {
-                sb.append("Calendario oficial de puntos de ").append(currentMonth.getYear())
-                        .append(" pendiente de publicación.\nLa máquina trimestral ya está lista para calcularlo automáticamente.");
+                appendRateRow(sb, "", "Calendario oficial de " + currentMonth.getYear() + " pendiente de publicación.", cMuted, cMuted);
             }
         }
-        tvBody.setText(sb.toString());
+        tvBody.setText(sb);
         tvNote.setText("Productividad trimestral desde 01/01/2027 (cobro en Abr, Jul, Oct y Ene desde 2028). El 29-S (Patrón) no puntúa.");
 
         dialog.setContentView(sheet);
@@ -2676,40 +2937,111 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Refuerzos · " + MONTH_NAMES[currentMonth.getMonthValue() - 1] + " " + currentMonth.getYear());
 
-        int cRn = 0, cRf = 0, cRe = 0, cPr = 0;
-        List<String> rnDays = new ArrayList<>();
-        List<String> rfDays = new ArrayList<>();
-        List<String> reDays = new ArrayList<>();
-        List<String> prDays = new ArrayList<>();
         String ymPrefix = currentMonth.toString() + "-";
         List<String> keys = new ArrayList<>(dayRefuerzos.keySet());
         java.util.Collections.sort(keys);
+        List<String> monthKeys = new ArrayList<>();
         for (String key : keys) {
-            if (!key.startsWith(ymPrefix)) continue;
-            String code = dayRefuerzos.get(key);
-            String dayStr = key.substring(8);
-            try { dayStr = String.valueOf(Integer.parseInt(dayStr)); } catch (Exception ignored) {}
-            if (REF_NORMAL.equals(code)) { cRn++; rnDays.add(dayStr); }
-            else if (REF_FESTIVO.equals(code)) { cRf++; rfDays.add(dayStr); }
-            else if (REF_ESP.equals(code)) { cRe++; reDays.add(dayStr); }
-            else if (REF_PROLONG.equals(code)) { cPr++; prDays.add(dayStr); }
+            if (key.startsWith(ymPrefix)) monthKeys.add(key);
         }
-        int total = cRn + cRf + cRe + cPr;
-        StringBuilder sb = new StringBuilder();
+        int total = monthKeys.size();
+        boolean is2027Plus = currentMonth.getYear() >= com.zeustata.calendarioturnos.engine.RefuerzoCalculator.MIN_ACTIVE_YEAR;
+        double totalEuros = 0.0;
+        double totalPts = 0.0;
+        int withTime = 0;
+        int missingTime = 0;
+
+        int cLabel = Color.parseColor("#CBD5E1");
+        int cMuted = Color.parseColor("#94A3B8");
+        int cRef = Color.parseColor("#F87171");
+        int cNight = Color.parseColor("#A78BFA");
+        int cFest = Color.parseColor("#38BDF8");
+        int cPts = Color.parseColor("#FACC15");
+
+        SpannableStringBuilder sb = new SpannableStringBuilder();
         if (total == 0) {
-            sb.append("No tienes refuerzos marcados en ").append(MONTH_NAMES[currentMonth.getMonthValue() - 1]).append(".\n");
-            sb.append("Toca cualquier día del calendario para añadir uno.");
+            appendSectionHeader(sb, "SIN REFUERZOS", cMuted);
+            appendRateRow(sb, "", "No tienes refuerzos marcados en " + MONTH_NAMES[currentMonth.getMonthValue() - 1] + ".", cMuted, cMuted);
+            appendRateRow(sb, "", "Toca cualquier día del calendario para añadir uno.", cMuted, cLabel);
         } else {
-            sb.append("Total del mes: ").append(total).append(total == 1 ? " refuerzo\n\n" : " refuerzos\n\n");
-            if (cRn > 0) sb.append("• RN · Normal: ").append(cRn).append(" (días ").append(String.join(", ", rnDays)).append(")\n");
-            if (cRf > 0) sb.append("• RF · Festivo: ").append(cRf).append(" (días ").append(String.join(", ", rfDays)).append(")\n");
-            if (cRe > 0) sb.append("• RE · Esp. Trascendencia: ").append(cRe).append(" (días ").append(String.join(", ", reDays)).append(")\n");
-            if (cPr > 0) sb.append("• PR · Prolongación: ").append(cPr).append(" (días ").append(String.join(", ", prDays)).append(")\n");
+            appendSectionHeader(sb, "RESUMEN (" + total + (total == 1 ? " REFUERZO)" : " REFUERZOS)"), cRef);
+            for (String key : monthKeys) {
+                String code = dayRefuerzos.get(key);
+                String displayCode = isAutoRefuerzo(code) ? REF_AUTO : code;
+                String dayStr = key.substring(8);
+                try { dayStr = String.valueOf(Integer.parseInt(dayStr)); } catch (Exception ignored) {}
+                int[] rng = getRefuerzoTimeRange(key);
+
+                if (rng == null) {
+                    appendSectionHeader(sb, "DÍA " + dayStr + " · " + displayCode, cRef);
+                    appendRateRow(sb, "• Estado: ", "Falta horario", cLabel, cPts);
+                    continue;
+                }
+                String rangeStr = com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(rng[0])
+                        + "–" + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(rng[1]);
+                if (!is2027Plus) {
+                    appendSectionHeader(sb, "DÍA " + dayStr + " · " + displayCode + " (" + rangeStr + ")", cRef);
+                    appendRateRow(sb, "• Estado: ", "Sin cálculo en 2026", cLabel, cMuted);
+                    continue;
+                }
+                try {
+                    LocalDate rd = LocalDate.parse(key);
+                    com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result rc =
+                            com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, code, rng[0], rng[1]);
+                    withTime++;
+                    totalEuros += rc.totalAmount;
+                    totalPts += rc.points;
+
+                    appendSectionHeader(sb, "DÍA " + dayStr + " · " + displayCode + " (" + rangeStr + " · "
+                            + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.totalMinutes) + ")", cRef);
+
+                    List<String> hourParts = new ArrayList<>();
+                    if (rc.minutesAt10 > 0) hourParts.add(com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.minutesAt10) + " × 1");
+                    if (rc.minutesAt15 > 0) hourParts.add(com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.minutesAt15) + " × 1,5");
+                    if (rc.minutesAt20 > 0) hourParts.add(com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.minutesAt20) + " × 2");
+                    appendRateRow(sb, "• Horas (" + String.join(" + ", hourParts) + "): ",
+                            PayAndPointsEngine.formatEuros(rc.hoursAmount), cLabel, cRef);
+
+                    if (rc.nightVariableAmount > 0) {
+                        appendRateRow(sb, "• " + rc.nightVariableLabel + " ("
+                                + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.nightMinutes) + "): ",
+                                "+" + PayAndPointsEngine.formatEuros(rc.nightVariableAmount), cLabel, cNight);
+                    }
+                    if (rc.festiveVariableAmount > 0) {
+                        appendRateRow(sb, "• " + rc.festiveVariableLabel + " ("
+                                + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.festiveMinutes) + "): ",
+                                "+" + PayAndPointsEngine.formatEuros(rc.festiveVariableAmount), cLabel, cFest);
+                    }
+                    appendRateRow(sb, "• Subtotal día: ",
+                            PayAndPointsEngine.formatEuros(rc.totalAmount)
+                                    + String.format(java.util.Locale.getDefault(), " · %.1f p", rc.points),
+                            cLabel, cPts);
+                } catch (Exception ignored) {
+                    appendSectionHeader(sb, "DÍA " + dayStr + " · " + displayCode + " (" + rangeStr + ")", cRef);
+                }
+            }
         }
-        tvBody.setText(sb.toString());
-        tvNote.setText("Importes económicos: próximamente.");
+        tvBody.setText(sb);
+        if (is2027Plus && total > 0) {
+            if (withTime == 0) {
+                tvNote.setText("Falta indicar horario en los refuerzos del mes para calcular importe y puntos.");
+            } else {
+                String tail = missingTime > 0 ? " · " + missingTime + " sin horario" : "";
+                tvNote.setText(String.format(java.util.Locale.getDefault(),
+                        "Total bruto 2027+ (en pruebas): %s · %.1f puntos%s.",
+                        PayAndPointsEngine.formatEuros(totalEuros), totalPts, tail));
+            }
+        } else if (!is2027Plus) {
+            tvNote.setText("Cálculo económico de refuerzos activo a partir de 2027.");
+        } else {
+            tvNote.setText("Pulsa cualquier día y selecciona un refuerzo para indicar su horario.");
+        }
 
         dialog.setContentView(sheet);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().findViewById(com.google.android.material.R.id.design_bottom_sheet)
+                    .setBackgroundColor(Color.TRANSPARENT);
+        }
         dialog.show();
     }
 
@@ -2748,28 +3080,38 @@ public class MainActivity extends AppCompatActivity {
         }
         int total = cJc + cJh;
         double jRate = getJuicioRateForYear(currentMonth.getYear());
-        StringBuilder sb = new StringBuilder();
+        int cLabel = Color.parseColor("#CBD5E1");
+        int cMuted = Color.parseColor("#94A3B8");
+        int cJui = Color.parseColor("#60A5FA");
+        int cSky = Color.parseColor("#38BDF8");
+
+        SpannableStringBuilder sb = new SpannableStringBuilder();
         if (total == 0) {
-            sb.append("No tienes juicios marcados en ").append(MONTH_NAMES[currentMonth.getMonthValue() - 1]).append(".\n");
-            sb.append("Toca cualquier día del calendario para añadir uno.");
+            appendSectionHeader(sb, "SIN JUICIOS", cMuted);
+            appendRateRow(sb, "", "No tienes juicios marcados en " + MONTH_NAMES[currentMonth.getMonthValue() - 1] + ".", cMuted, cMuted);
+            appendRateRow(sb, "", "Toca cualquier día del calendario para añadir uno.", cMuted, cLabel);
         } else {
-            sb.append("Total del mes: ").append(total).append(total == 1 ? " juicio\n\n" : " juicios\n\n");
+            appendSectionHeader(sb, "RESUMEN (" + total + (total == 1 ? " JUICIO)" : " JUICIOS)"), cJui);
             if (cJc > 0) {
-                sb.append("• JC · Juicio a cobrar: ").append(cJc)
-                        .append(" (+").append(PayAndPointsEngine.formatEuros(cJc * jRate))
-                        .append(" · días ").append(String.join(", ", jcDays)).append(")\n");
+                appendRateRow(sb, "• JC · A cobrar (" + cJc + "): ",
+                        "+" + PayAndPointsEngine.formatEuros(cJc * jRate), cLabel, cJui);
+                appendRateRow(sb, "   Días: ", String.join(", ", jcDays), cMuted, cLabel);
             }
             if (cJh > 0) {
-                sb.append("• JH · Juicio horas: ").append(cJh)
-                        .append(" (+").append(cJh * JUICIO_HOURS)
-                        .append(" h · días ").append(String.join(", ", jhDays)).append(")\n");
+                appendRateRow(sb, "• JH · En horas (" + cJh + "): ",
+                        "+" + (cJh * JUICIO_HOURS) + " h", cLabel, cSky);
+                appendRateRow(sb, "   Días: ", String.join(", ", jhDays), cMuted, cLabel);
             }
         }
-        tvBody.setText(sb.toString());
+        tvBody.setText(sb);
         tvNote.setText("Tarifa " + currentMonth.getYear() + ": " + PayAndPointsEngine.formatEuros(jRate)
                 + " por juicio o " + JUICIO_HOURS + " h de compensación (se cobra en la nómina del mes siguiente).");
 
         dialog.setContentView(sheet);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().findViewById(com.google.android.material.R.id.design_bottom_sheet)
+                    .setBackgroundColor(Color.TRANSPARENT);
+        }
         dialog.show();
     }
 
@@ -3177,6 +3519,7 @@ public class MainActivity extends AppCompatActivity {
             currentGroup = ShiftGroup.fromId(prefs.getString(KEY_GROUP, ShiftGroup.AN_3TURNOS.id));
             loadAbsences(prefs);
         loadRefuerzos(prefs);
+        loadRefuerzoTimes(prefs);
         loadJuicios(prefs);
             loadShiftOverrides(prefs);
             MonthWidgetProvider.refreshAll(this);
