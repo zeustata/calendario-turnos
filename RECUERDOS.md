@@ -1,5 +1,12 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.15 (build 106) — Refuerzos 2027+: Solo Turnicidad (Noche / Tarde), Sin Festividad — 2026-12-29
+- **Confirmación oficial de Adrián (2026-12-29):** en servicios extraordinarios (refuerzos) **NO se cobra la variable de festivo** (ya va aplicada en el `2×`), sí se cobra la **turnicidad (noche o tarde)**.
+- **`RefuerzoCalculator.java` + `RefuerzoCalculatorTest.java` + `MainActivity.java`:**
+  - Eliminada `festiveVariableAmount` (`0 €` siempre en refuerzos; ejemplo sábado `23:00–07:00`: `16 h × 17,17 € = 274,72 € + 33,27 € = 307,99 €`).
+  - Añadido **Plus de tarde (`15:00–22:00`)**: `≥ 5 h = 16,63 €`, `1 h a < 5 h = 8,32 €`, `< 1 h = 4,16 €`; si pisa tarde y noche, se aplica una sola turnicidad (la de mayor importe; en empate, la de más minutos). Mostrado en el editor y en `Refuerzos ⓘ` en verde `#4ADE80`.
+  - Actualizado `app/build.gradle` (`versionCode 106`, `versionName "0.7.15"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.15"`, `CHANGELOG.md` y tests unitarios.
+
 ## ⭐ v0.7.14 (build 105) — Auditoría Técnica y Corrección de Bugs (sin tocar reglas de negocio) — 2026-12-29
 - **Bugs de Juicios y Refuerzos (`MainActivity.java`, `RefuerzoCalculator.java`, `RefuerzoCalculatorTest.java`):**
   - Eliminado el bucle de reapertura del bottom sheet en `JC` / `JH` (comparaba erróneamente contra `dayRefuerzos`).

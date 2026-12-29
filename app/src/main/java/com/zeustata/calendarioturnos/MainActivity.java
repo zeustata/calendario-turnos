@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.13";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.15";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -516,6 +516,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.15 (build 106) · 29/12/2026\n");
+        sb.append("• Refuerzos (2027+): eliminado el plus de festividad (ya va incluido en el 2×) y añadido el plus de tarde (15:00–22:00: 16,63 € / 8,32 € / 4,16 €) junto a la nocturnidad (se aplica la turnicidad mayor si pisa ambas franjas).\n\n");
+
         sb.append("v0.7.14 (build 105) · 29/12/2026\n");
         sb.append("• Corregido el bucle al marcar o quitar Juicios (JC / JH) y el contador «sin horario» en Refuerzos ⓘ.\n");
         sb.append("• Bloqueado horario de refuerzo inicio = fin (ya no computa 24 h) y añadido horario/importe o «⚠ Falta horario» al detalle del día.\n");
@@ -1239,6 +1242,7 @@ public class MainActivity extends AppCompatActivity {
                 } else {
                     StringBuilder extras = new StringBuilder();
                     if (calc.nightVariableAmount > 0) extras.append(" + ").append(calc.nightVariableLabel);
+                    if (calc.afternoonVariableAmount > 0) extras.append(" + ").append(calc.afternoonVariableLabel);
                     if (calc.festiveVariableAmount > 0) extras.append(" + ").append(calc.festiveVariableLabel);
                     tvRefCalc.setText(String.format(java.util.Locale.getDefault(),
                             "%s · %s%s · %.1f p",
@@ -3080,6 +3084,11 @@ public class MainActivity extends AppCompatActivity {
                         appendRateRow(sb, "• " + rc.nightVariableLabel + " ("
                                 + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.nightMinutes) + "): ",
                                 "+" + PayAndPointsEngine.formatEuros(rc.nightVariableAmount), cLabel, cNight);
+                    }
+                    if (rc.afternoonVariableAmount > 0) {
+                        appendRateRow(sb, "• " + rc.afternoonVariableLabel + " ("
+                                + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.afternoonMinutes) + "): ",
+                                "+" + PayAndPointsEngine.formatEuros(rc.afternoonVariableAmount), cLabel, Color.parseColor("#4ADE80"));
                     }
                     if (rc.festiveVariableAmount > 0) {
                         appendRateRow(sb, "• " + rc.festiveVariableLabel + " ("

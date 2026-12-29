@@ -8,9 +8,11 @@ import java.util.Locale;
  * Motor de cálculo de Refuerzos y Prolongaciones (2027+).
  * En 2026 y años anteriores no se calculan importes ni puntos.
  *
- * Protocolo de variables en refuerzos (RN/RF/RE, excluye PR):
+ * Protocolo de variables en refuerzos (R/RN/RF/RE, excluye PR):
+ * - En servicios extraordinarios se cobra turnicidad (Noche o Tarde), NO festividad (ya incluida en el 2×).
  * - Nocturnidad (22:00-07:00): >= 5 h -> 33,27 € | 1 h a < 5 h -> 16,63 € | < 1 h -> 8,32 €
- * - Festivo (S/D/Festivo): >= 5 h -> 51,19 € | 1 h a < 5 h -> 25,59 € | < 1 h -> 0 €
+ * - Plus de tarde (15:00-22:00): >= 5 h -> 16,63 € | 1 h a < 5 h -> 8,32 € | < 1 h -> 4,16 €
+ * - Si un refuerzo pisa ambas franjas, se aplica la turnicidad de mayor importe (en empate, la de más minutos).
  */
 public final class RefuerzoCalculator {
 
@@ -26,8 +28,9 @@ public final class RefuerzoCalculator {
     public static final double NIGHT_FULL_2027 = 33.27;
     public static final double NIGHT_HALF_2027 = 16.63;
     public static final double NIGHT_UNDER_1H_2027 = 8.32;
-    public static final double FESTIVE_FULL_2027 = 51.19;
-    public static final double FESTIVE_HALF_2027 = 25.59;
+    public static final double AFTERNOON_FULL_2027 = 16.63;
+    public static final double AFTERNOON_HALF_2027 = 8.32;
+    public static final double AFTERNOON_UNDER_1H_2027 = 4.16;
 
     private RefuerzoCalculator() {
     }
@@ -39,11 +42,14 @@ public final class RefuerzoCalculator {
         public final int minutesAt15;
         public final int minutesAt20;
         public final int nightMinutes;
+        public final int afternoonMinutes;
         public final int festiveMinutes;
         public final double equivalentHours;
         public final double hoursAmount;
         public final double nightVariableAmount;
         public final String nightVariableLabel;
+        public final double afternoonVariableAmount;
+        public final String afternoonVariableLabel;
         public final double festiveVariableAmount;
         public final String festiveVariableLabel;
         public final double totalAmount;
@@ -55,11 +61,14 @@ public final class RefuerzoCalculator {
                int minutesAt15,
                int minutesAt20,
                int nightMinutes,
+               int afternoonMinutes,
                int festiveMinutes,
                double equivalentHours,
                double hoursAmount,
                double nightVariableAmount,
                String nightVariableLabel,
+               double afternoonVariableAmount,
+               String afternoonVariableLabel,
                double festiveVariableAmount,
                String festiveVariableLabel,
                double points) {
@@ -69,14 +78,17 @@ public final class RefuerzoCalculator {
             this.minutesAt15 = minutesAt15;
             this.minutesAt20 = minutesAt20;
             this.nightMinutes = nightMinutes;
+            this.afternoonMinutes = afternoonMinutes;
             this.festiveMinutes = festiveMinutes;
             this.equivalentHours = equivalentHours;
             this.hoursAmount = hoursAmount;
             this.nightVariableAmount = nightVariableAmount;
             this.nightVariableLabel = nightVariableLabel;
+            this.afternoonVariableAmount = afternoonVariableAmount;
+            this.afternoonVariableLabel = afternoonVariableLabel;
             this.festiveVariableAmount = festiveVariableAmount;
             this.festiveVariableLabel = festiveVariableLabel;
-            this.totalAmount = hoursAmount + nightVariableAmount + festiveVariableAmount;
+            this.totalAmount = hoursAmount + nightVariableAmount + afternoonVariableAmount + festiveVariableAmount;
             this.points = points;
         }
     }
@@ -132,12 +144,12 @@ public final class RefuerzoCalculator {
 
     public static Result calculate(LocalDate date, String code, int startMinutes, int endMinutes) {
         if (date == null || code == null || date.getYear() < MIN_ACTIVE_YEAR) {
-            return new Result(false, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, "", 0.0, "", 0.0);
+            return new Result(false, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, "", 0.0, "", 0.0, "", 0.0);
         }
         int start = Math.max(0, Math.min(1439, startMinutes));
         int end = Math.max(0, Math.min(1439, endMinutes));
         if (end == start) {
-            return new Result(false, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, "", 0.0, "", 0.0);
+            return new Result(false, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, "", 0.0, "", 0.0, "", 0.0);
         }
         if (end < start) {
             end += 1440;
@@ -148,6 +160,7 @@ public final class RefuerzoCalculator {
         int min15 = 0;
         int min20 = 0;
         int nightMin = 0;
+        int afternoonMin = 0;
         int festiveMin = 0;
 
         boolean isProlong = CODE_PROLONG.equals(code);
@@ -172,6 +185,8 @@ public final class RefuerzoCalculator {
             if (!isProlong) {
                 if (hour >= 22 || hour < 7) {
                     nightMin++;
+                } else if (hour >= 15) {
+                    afternoonMin++;
                 }
                 if (specialDay) {
                     festiveMin++;
@@ -197,17 +212,35 @@ public final class RefuerzoCalculator {
             }
         }
 
-        double festiveVar = 0.0;
-        String festiveLabel = "";
-        if (!isProlong && festiveMin >= 60) {
-            if (festiveMin >= 300) {
-                festiveVar = FESTIVE_FULL_2027;
-                festiveLabel = "Festivo";
+        double afternoonVar = 0.0;
+        String afternoonLabel = "";
+        if (!isProlong && afternoonMin > 0) {
+            if (afternoonMin >= 300) {
+                afternoonVar = AFTERNOON_FULL_2027;
+                afternoonLabel = "Plus de tarde";
+            } else if (afternoonMin >= 60) {
+                afternoonVar = AFTERNOON_HALF_2027;
+                afternoonLabel = "Medio plus de tarde";
             } else {
-                festiveVar = FESTIVE_HALF_2027;
-                festiveLabel = "Medio festivo";
+                afternoonVar = AFTERNOON_UNDER_1H_2027;
+                afternoonLabel = "Plus de tarde <1 h";
             }
         }
+
+        // Si un refuerzo pisa tarde y noche, se cobra una sola turnicidad (la mayor; en empate, la de más minutos)
+        if (nightVar > 0 && afternoonVar > 0) {
+            if (afternoonVar > nightVar || (Math.abs(afternoonVar - nightVar) < 0.001 && afternoonMin > nightMin)) {
+                nightVar = 0.0;
+                nightLabel = "";
+            } else {
+                afternoonVar = 0.0;
+                afternoonLabel = "";
+            }
+        }
+
+        // En servicios extraordinarios NO se cobra variable de festivo (ya va incluida en el 2x)
+        double festiveVar = 0.0;
+        String festiveLabel = "";
 
         double points;
         if (isProlong) {
@@ -220,7 +253,7 @@ public final class RefuerzoCalculator {
         }
 
         return new Result(
-                true, totalMinutes, min10, min15, min20, nightMin, festiveMin,
-                equivHours, hoursAmount, nightVar, nightLabel, festiveVar, festiveLabel, points);
+                true, totalMinutes, min10, min15, min20, nightMin, afternoonMin, festiveMin,
+                equivHours, hoursAmount, nightVar, nightLabel, afternoonVar, afternoonLabel, festiveVar, festiveLabel, points);
     }
 }

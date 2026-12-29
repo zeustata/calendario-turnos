@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.15 (build 106) — 2026-12-29
+- **Refuerzos 2027+ — Turnicidad sin festividad (`RefuerzoCalculator.java`, `RefuerzoCalculatorTest.java`, `MainActivity.java`):**
+  - Eliminada la variable de festividad (`51,19 €` / `25,59 €`) en refuerzos por ir ya incluida en el multiplicador `2×` (confirmado por Adrián).
+  - Añadido el **Plus de tarde (`15:00–22:00`)**: `≥ 5 h = 16,63 €`, `1 h a < 5 h = 8,32 €`, `< 1 h = 4,16 €`, manteniéndose la nocturnidad (`22:00–07:00`) y aplicando una sola turnicidad (la mayor; en empate, la de más minutos) si el refuerzo cruza ambas franjas.
+
 ## v0.7.14 (build 105) — 2026-12-29
 - **Corrección de bugs en Juicios y Refuerzos (`MainActivity.java`, `RefuerzoCalculator.java`, `RefuerzoCalculatorTest.java`):**
   - Eliminado el bucle que reabría el menú del día al marcar o desmarcar `JC` / `JH`.
