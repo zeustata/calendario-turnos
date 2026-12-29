@@ -13,6 +13,10 @@
   - Uso de `.commit()` antes de `MonthWidgetProvider.refreshAll()` en `saveShiftOverrides()`, cambio de grupo y `LocalBackupManager.applyToPreferences()`.
   - Conteo de `Noches` visible en grupos 2T con `ys.nights > 0` en `AnnualPdfExporter` y Anuario en pantalla; evitado traslado duplicado de lunes tras `1 ene` / `25 dic` en domingo en `GijonHolidaysEngine`.
 - **Versión y auto-prompt (Ley 13):** `versionCode 105`, `versionName "0.7.14"`, `CURRENT_CHANGELOG_PROMPT_VERSION` mantenido en `"0.7.13"` (auto-prompt silencioso por ser paquete de correcciones).
+- **Pendiente para siguiente iteración (decisiones de reglas de negocio, sin bugs técnicos activos en `v0.7.14`):**
+  1. **Prolongación (`PR`) en Descanso (`D`) o con Ausencia (`V`/`BL`/`B`/`AP`/`L`):** decidir bloqueo y auto-limpieza (actualmente permite marcar `PR` sin jornada trabajada).
+  2. **Refuerzo (`R` / `RE`) + Ausencia el mismo día (y convivencia sobre turno ordinario `M`/`T`/`N`):** decidir si `R`/`RE` es incompatible con ausencias y si en día laborable debe convivir junto a la letra del turno en vez de ocultarla.
+  3. **Motor de Refuerzos 2027 (confirmación oficial con Adrián):** cerrar criterio definitivo de variables (festivo vs. tarde/noche) y activar la suma de euros y puntos de refuerzos al total mensual, barra económica y KPI `Puntos ⓘ` / trimestre.
 
 ## ⭐ v0.7.13 (build 104) — Motor de Refuerzos (2027+, en pruebas) + 4 Desgloses KPI con Colores — 2026-12-29
 - **Protocolo de variables en refuerzos (captura oficial + criterio Lendo 2026-12-29, desglosado para fácil corrección):**
