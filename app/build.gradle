@@ -10,8 +10,8 @@ android {
         applicationId 'com.zeustata.calendarioturnos'
         minSdk 26
         targetSdk 36
-        versionCode 106
-        versionName "0.7.15"
+        versionCode 107
+        versionName "0.7.16"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 

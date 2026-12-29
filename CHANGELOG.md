@@ -1,5 +1,11 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.16 (build 107) — 2026-12-29
+- **Nuevo Widget 4×4 estilo cristal transparente (`MonthWidgetProvider.java`, `widget_month.xml`, `bg_widget_root*.xml`, `bg_wcell_*.xml`):**
+  - Borde exterior y separador tricolor luminoso (Blanco → Azul cielo → Dorado) con fondo cristal translúcido (~30 %) dinámico según el turno de HOY (`M`, `T`, `N`, `D`), pastillas de cristal y mini-escudo de Policía Local de Gijón en cabecera.
+  - Relleno de la cuadrícula 6×7 con los días reales del mes anterior y siguiente en tono tenue (`bg_wcell_adjacent.xml`) para evitar esquinas vacías.
+  - Celdas con degradado diagonal y borde fino cristal, más soporte en vivo para Refuerzos (`R`, `RE`, `PR`), Juicios (`JC`, `JH`) y Patrón 29-S dorado (`MainActivity.saveRefuerzos()` y `saveJuicios()` sincronizan con `.commit()` + `refreshAll`).
+
 ## v0.7.15 (build 106) — 2026-12-29
 - **Refuerzos 2027+ — Turnicidad sin festividad (`RefuerzoCalculator.java`, `RefuerzoCalculatorTest.java`, `MainActivity.java`):**
   - Eliminada la variable de festividad (`51,19 €` / `25,59 €`) en refuerzos por ir ya incluida en el multiplicador `2×` (confirmado por Adrián).

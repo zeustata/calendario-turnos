@@ -37,6 +37,8 @@ public class MonthWidgetProvider extends AppWidgetProvider {
     private static final String PREFS_NAME = "calendario_turnos_prefs";
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_ABSENCES = "day_absences_map";
+    private static final String KEY_REFUERZOS = "day_refuerzos";
+    private static final String KEY_JUICIOS = "day_juicios";
     private static final String KEY_SHIFT_OVERRIDES = "day_shift_overrides";
     private static final String KEY_WIDGET_MONTH_PREFIX = "widget_month_";
     private static final YearMonth MIN_MONTH = YearMonth.of(2026, 1);
@@ -131,9 +133,9 @@ public class MonthWidgetProvider extends AppWidgetProvider {
         return now.isBefore(MIN_MONTH) ? MIN_MONTH : now;
     }
 
-    private static Map<String, String> loadAbsences(SharedPreferences prefs, ShiftGroup group) {
+    private static Map<String, String> loadStringMap(SharedPreferences prefs, String baseKey, ShiftGroup group) {
         Map<String, String> map = new HashMap<>();
-        Set<String> saved = prefs.getStringSet(KEY_ABSENCES + "_" + group.id, null);
+        Set<String> saved = prefs.getStringSet(baseKey + "_" + group.id, null);
         if (saved != null) {
             for (String entry : saved) {
                 int sep = entry.indexOf('|');
@@ -143,6 +145,10 @@ public class MonthWidgetProvider extends AppWidgetProvider {
             }
         }
         return map;
+    }
+
+    private static Map<String, String> loadAbsences(SharedPreferences prefs, ShiftGroup group) {
+        return loadStringMap(prefs, KEY_ABSENCES, group);
     }
 
     private static Map<String, ShiftType> loadShiftOverrides(SharedPreferences prefs, ShiftGroup group) {
@@ -179,9 +185,14 @@ public class MonthWidgetProvider extends AppWidgetProvider {
         YearMonth ym = getWidgetMonth(prefs, appWidgetId);
         LocalDate today = LocalDate.now();
         Map<String, String> absences = loadAbsences(prefs, group);
+        Map<String, String> refuerzos = loadStringMap(prefs, KEY_REFUERZOS, group);
+        Map<String, String> juicios = loadStringMap(prefs, KEY_JUICIOS, group);
         Map<String, ShiftType> overrides = loadShiftOverrides(prefs, group);
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_month);
+
+        ShiftType todayShift = ShiftCalendarEngine.getEffectiveShift(today, group, overrides);
+        views.setInt(R.id.widget_root, "setBackgroundResource", getRootBgRes(todayShift));
 
         String shortGroup = group.displayName
                 .replace("2 Turnos · ", "2T · ")
@@ -211,37 +222,63 @@ public class MonthWidgetProvider extends AppWidgetProvider {
                 RemoteViews cell = new RemoteViews(context.getPackageName(), R.layout.widget_month_cell);
 
                 if (dayNum < 1 || dayNum > daysInMonth) {
-                    cell.setViewVisibility(R.id.wcell_bg, View.INVISIBLE);
-                    cell.setViewVisibility(R.id.wcell_day, View.INVISIBLE);
-                    cell.setViewVisibility(R.id.wcell_shift, View.INVISIBLE);
+                    LocalDate adjDate = ym.atDay(1).plusDays(dayNum - 1);
+                    ShiftType adjShift = ShiftCalendarEngine.getEffectiveShift(adjDate, group, overrides);
+                    cell.setViewVisibility(R.id.wcell_bg, View.VISIBLE);
+                    cell.setImageViewResource(R.id.wcell_bg, R.drawable.bg_wcell_adjacent);
+                    cell.setViewVisibility(R.id.wcell_day, View.VISIBLE);
+                    cell.setTextViewText(R.id.wcell_day, String.valueOf(adjDate.getDayOfMonth()));
+                    cell.setTextColor(R.id.wcell_day, Color.parseColor("#80CBD5E1"));
+                    cell.setViewVisibility(R.id.wcell_shift, View.VISIBLE);
+                    cell.setTextViewText(R.id.wcell_shift, adjShift.code);
+                    cell.setInt(R.id.wcell_shift, "setBackgroundResource", 0);
+                    cell.setTextColor(R.id.wcell_shift, Color.parseColor("#66E2E8F0"));
                     cell.setViewVisibility(R.id.wcell_abs, View.GONE);
                     cell.setViewVisibility(R.id.wcell_border, View.GONE);
                 } else {
                     LocalDate date = ym.atDay(dayNum);
                     ShiftType shift = ShiftCalendarEngine.getEffectiveShift(date, group, overrides);
                     String absCode = absences.get(date.toString());
+                    String refCode = refuerzos.get(date.toString());
+                    String juiCode = juicios.get(date.toString());
                     boolean isToday = date.equals(today);
+                    boolean isPatron = GijonHolidaysEngine.isPatronDay(date);
                     String holidayName = GijonHolidaysEngine.getHolidayName(date);
                     boolean isHoliday = holidayName != null;
                     boolean isDoubleHol = isHoliday && GijonHolidaysEngine.isDoubleHoliday(date);
                     DayOfWeek dow = date.getDayOfWeek();
 
                     cell.setViewVisibility(R.id.wcell_bg, View.VISIBLE);
-                    cell.setImageViewResource(R.id.wcell_bg, getShiftBgRes(shift));
+                    cell.setImageViewResource(R.id.wcell_bg, isPatron ? R.drawable.bg_wcell_patron : getShiftBgRes(shift));
 
-                    String dayText = dayNum + (isDoubleHol ? "★★" : (isHoliday ? "★" : ""));
+                    String dayText = dayNum + (isPatron ? "★" : (isDoubleHol ? "★★" : (isHoliday ? "★" : "")));
                     cell.setTextViewText(R.id.wcell_day, dayText);
-                    cell.setTextColor(R.id.wcell_day, getDayNumberColor(shift, dow, isHoliday));
+                    cell.setTextColor(R.id.wcell_day, isPatron
+                            ? Color.parseColor("#FEF08A")
+                            : getDayNumberColor(shift, dow, isHoliday));
 
                     cell.setViewVisibility(R.id.wcell_abs, View.GONE);
-                    if (absCode != null) {
+                    if (refCode != null && !"PR".equals(refCode)) {
+                        String refLabel = ("RN".equals(refCode) || "RF".equals(refCode)) ? "R" : refCode;
+                        cell.setTextViewText(R.id.wcell_shift, refLabel);
+                        cell.setInt(R.id.wcell_shift, "setBackgroundResource", R.drawable.bg_wcell_ref);
+                        cell.setTextColor(R.id.wcell_shift, Color.WHITE);
+                    } else if (absCode != null) {
                         cell.setTextViewText(R.id.wcell_shift, absCode);
                         cell.setInt(R.id.wcell_shift, "setBackgroundResource", getAbsenceBgRes(absCode));
                         cell.setTextColor(R.id.wcell_shift, "V".equals(absCode) ? Color.parseColor("#0F172A") : Color.WHITE);
+                    } else if ("PR".equals(refCode)) {
+                        cell.setTextViewText(R.id.wcell_shift, shift.code + "+PR");
+                        cell.setInt(R.id.wcell_shift, "setBackgroundResource", R.drawable.bg_wcell_ref);
+                        cell.setTextColor(R.id.wcell_shift, Color.WHITE);
+                    } else if (juiCode != null) {
+                        cell.setTextViewText(R.id.wcell_shift, shift.code + "·" + juiCode);
+                        cell.setInt(R.id.wcell_shift, "setBackgroundResource", R.drawable.bg_wcell_jui);
+                        cell.setTextColor(R.id.wcell_shift, Color.WHITE);
                     } else {
                         cell.setTextViewText(R.id.wcell_shift, shift.code);
                         cell.setInt(R.id.wcell_shift, "setBackgroundResource", 0);
-                        cell.setTextColor(R.id.wcell_shift, getShiftTextColor(shift));
+                        cell.setTextColor(R.id.wcell_shift, isPatron ? Color.WHITE : getShiftTextColor(shift));
                     }
 
                     if (isToday) {
@@ -259,6 +296,15 @@ public class MonthWidgetProvider extends AppWidgetProvider {
         }
 
         mgr.updateAppWidget(appWidgetId, views);
+    }
+
+    private static int getRootBgRes(ShiftType shift) {
+        switch (shift) {
+            case M: return R.drawable.bg_widget_root_m;
+            case T: return R.drawable.bg_widget_root_t;
+            case N: return R.drawable.bg_widget_root_n;
+            default: return R.drawable.bg_widget_root;
+        }
     }
 
     private static int getShiftBgRes(ShiftType shift) {

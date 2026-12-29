@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.15";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.16";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -516,6 +516,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.16 (build 107) · 29/12/2026\n");
+        sb.append("• Nuevo Widget 4×4 estilo cristal transparente (hermano de MeteoAstur): borde exterior y separador tricolor luminoso (Blanco → Azul → Dorado), fondo cristal translúcido (~30 %) dinámico según tu turno de HOY y mini-escudo de Policía Local de Gijón en cabecera.\n");
+        sb.append("• Cuadrícula 6×7 completa rellenando los huecos con los días reales del mes anterior y siguiente en tono tenue, celdas con degradado cristal y soporte en vivo para Refuerzos (R / RE / PR), Juicios (JC / JH) y Patrón 29-S dorado.\n\n");
+
         sb.append("v0.7.15 (build 106) · 29/12/2026\n");
         sb.append("• Refuerzos (2027+): eliminado el plus de festividad (ya va incluido en el 2×) y añadido el plus de tarde (15:00–22:00: 16,63 € / 8,32 € / 4,16 €) junto a la nocturnidad (se aplica la turnicidad mayor si pisa ambas franjas).\n\n");
 
@@ -735,7 +739,8 @@ public class MainActivity extends AppCompatActivity {
         getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit()
                 .putStringSet(getRefuerzosPrefKey(), serialized)
-                .apply();
+                .commit();
+        MonthWidgetProvider.refreshAll(this);
     }
 
     private boolean isAutoRefuerzo(String code) {
@@ -779,7 +784,8 @@ public class MainActivity extends AppCompatActivity {
         getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit()
                 .putStringSet(getJuiciosPrefKey(), serialized)
-                .apply();
+                .commit();
+        MonthWidgetProvider.refreshAll(this);
     }
 
     private String getJuicioLabel(String code) {

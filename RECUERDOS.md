@@ -1,5 +1,15 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.16 (build 107) — Widget 4×4 Cristal Transparente Tricolor + Relleno 6×7 + Refuerzos/Juicios — 2026-12-29
+- **Estética hermana de MeteoAstur Lode (`widget_month.xml`, `bg_widget_root*.xml`, `bg_widget_divider_tricolor.xml`, `bg_widget_nav_btn.xml`):**
+  - Borde exterior tricolor luminoso (`1,5 dp`: Blanco → `#38BDF8` → `#FACC15`), separador tricolor (`1 dp`), fondo cristal translúcido (~30 %) teñido dinámicamente según el turno efectivo de `HOY` (`M`/`T`/`N`/`D`), mini-escudo de Policía Local de Gijón en cabecera y pastillas cristal.
+- **Cuadrícula 6×7 completa y celdas mejoradas (`MonthWidgetProvider.java`, `bg_wcell_*.xml`, `MainActivity.java`):**
+  - Las casillas antes del día 1 y después del fin de mes muestran los días reales del mes anterior y siguiente con su turno en tono tenue (`bg_wcell_adjacent.xml`).
+  - Celdas con degradado diagonal + borde fino cristal, soporte para **Refuerzos (`R`, `RE`, `PR`)**, **Juicios (`JC`, `JH`)** y **Patrón 29-S dorado (`bg_wcell_patron.xml`)**, sincronizados al instante desde `saveRefuerzos()` y `saveJuicios()` con `.commit()` + `MonthWidgetProvider.refreshAll()`.
+- **Nota de investigación — Feedback Rubén Zapico (2026-12-29, sin tocar aún):**
+  - Zapico señaló: *"Creo q hace mal el cálculo d horas extras o prolongación. Y debería añadirte un punto más en ambos casos."*
+  - Causas identificadas: (1) probó antes de `v0.7.15` (cuando aún sumaba festivo encima del `2×`), (2) los puntos de `RefuerzoCalculator` (`rc.points`) y sus euros todavía no se suman al KPI superior `Puntos ⓘ`, ni al acumulado trimestral ni al total bruto mensual (`tvPayTotal`), y (3) pendiente confirmar con Zapico qué ejemplo concreto probó en `PR` (prolongación `1×` = `17,17 €/h` vs. horas extra `1,5×`/`2×`).
+
 ## ⭐ v0.7.15 (build 106) — Refuerzos 2027+: Solo Turnicidad (Noche / Tarde), Sin Festividad — 2026-12-29
 - **Confirmación oficial de Adrián (2026-12-29):** en servicios extraordinarios (refuerzos) **NO se cobra la variable de festivo** (ya va aplicada en el `2×`), sí se cobra la **turnicidad (noche o tarde)**.
 - **`RefuerzoCalculator.java` + `RefuerzoCalculatorTest.java` + `MainActivity.java`:**
