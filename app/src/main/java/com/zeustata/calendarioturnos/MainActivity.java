@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.16";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.17";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -516,6 +516,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.17 (build 108) · 29/12/2026\n");
+        sb.append("• Puntos de Refuerzos (>4 h = 1 p) y Prolongaciones (31–60 m = 0,5 p · >60 m = 1 p) conectados al KPI «Puntos ⓘ», al acumulado trimestral y al cobro de Productividad Variable, con desglose separado entre Cuadrante y Refuerzos/Prolong.\n\n");
+
         sb.append("v0.7.16 (build 107) · 29/12/2026\n");
         sb.append("• Nuevo Widget 4×4 estilo cristal transparente (hermano de MeteoAstur): borde exterior y separador tricolor luminoso (Blanco → Azul → Dorado), fondo cristal translúcido (~30 %) dinámico según tu turno de HOY y mini-escudo de Policía Local de Gijón en cabecera.\n");
         sb.append("• Cuadrícula 6×7 completa rellenando los huecos con los días reales del mes anterior y siguiente en tono tenue, celdas con degradado cristal y soporte en vivo para Refuerzos (R / RE / PR), Juicios (JC / JH) y Patrón 29-S dorado.\n\n");
@@ -2518,6 +2521,27 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private double sumRefuerzoPointsRange(LocalDate start, LocalDate end) {
+        if (end.getYear() < com.zeustata.calendarioturnos.engine.RefuerzoCalculator.MIN_ACTIVE_YEAR) {
+            return 0.0;
+        }
+        double sum = 0.0;
+        for (Map.Entry<String, String> e : dayRefuerzos.entrySet()) {
+            try {
+                LocalDate rd = LocalDate.parse(e.getKey());
+                if (rd.isBefore(start) || rd.isAfter(end)) continue;
+                int[] rng = getRefuerzoTimeRange(e.getKey());
+                if (rng == null) continue;
+                com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result rc =
+                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, e.getValue(), rng[0], rng[1]);
+                if (rc.active && rc.points > 0) {
+                    sum += rc.points;
+                }
+            } catch (Exception ignored) {}
+        }
+        return sum;
+    }
+
     private void renderStats() {
         tvStatsTitle.setText("Resumen de " + MONTH_NAMES[currentMonth.getMonthValue() - 1]);
         ShiftStats s = ShiftCalendarEngine.computeMonthStats(
@@ -2525,6 +2549,45 @@ public class MainActivity extends AppCompatActivity {
 
         PaySummary pay = PayAndPointsEngine.computeMonthPay(
                 currentMonth.getYear(), currentMonth.getMonthValue(), currentGroup, dayAbsences.keySet(), dayShiftOverrides);
+
+        if (currentMonth.getYear() >= com.zeustata.calendarioturnos.engine.RefuerzoCalculator.MIN_ACTIVE_YEAR) {
+            int year = currentMonth.getYear();
+            int month = currentMonth.getMonthValue();
+            double monthRefPts = sumRefuerzoPointsRange(currentMonth.atDay(1), currentMonth.atEndOfMonth());
+            if (monthRefPts > 0) {
+                pay.activePoints += monthRefPts;
+                pay.totalPossiblePoints += monthRefPts;
+                pay.pointsAmount = pay.activePoints * PayAndPointsEngine.RATE_PER_POINT;
+            }
+            int qStartMonth = (pay.currentQuarter - 1) * 3 + 1;
+            double qRefPts = sumRefuerzoPointsRange(
+                    LocalDate.of(year, qStartMonth, 1),
+                    YearMonth.of(year, qStartMonth + 2).atEndOfMonth());
+            if (qRefPts > 0) {
+                pay.quarterAccumulatedPoints += qRefPts;
+                pay.quarterAccumulatedAmount = pay.quarterAccumulatedPoints * PayAndPointsEngine.RATE_PER_POINT;
+            }
+            if (pay.isPayoutMonth) {
+                double payoutRefPts = 0.0;
+                if (month == 4 || month == 7 || month == 10) {
+                    int prevQ = (month == 4) ? 1 : (month == 7 ? 2 : 3);
+                    int sM = (prevQ - 1) * 3 + 1;
+                    payoutRefPts = sumRefuerzoPointsRange(
+                            LocalDate.of(year, sM, 1),
+                            YearMonth.of(year, sM + 2).atEndOfMonth());
+                } else if (month == 1 && year >= 2028) {
+                    int prevYear = year - 1;
+                    payoutRefPts = sumRefuerzoPointsRange(
+                            LocalDate.of(prevYear, 10, 1),
+                            LocalDate.of(prevYear, 12, 31));
+                }
+                if (payoutRefPts > 0) {
+                    pay.payoutPoints += payoutRefPts;
+                    pay.payoutAmount = pay.payoutPoints * PayAndPointsEngine.RATE_PER_POINT;
+                    pay.totalGross += payoutRefPts * PayAndPointsEngine.RATE_PER_POINT;
+                }
+            }
+        }
 
         llKpiRow1.removeAllViews();
         llKpiRow2.removeAllViews();
@@ -2967,11 +3030,23 @@ public class MainActivity extends AppCompatActivity {
         int cMuted = Color.parseColor("#94A3B8");
         int cPts = Color.parseColor("#FACC15");
         int cSky = Color.parseColor("#38BDF8");
+        int cRef = Color.parseColor("#F87171");
+
+        double monthRefPts = (currentMonth.getYear() >= com.zeustata.calendarioturnos.engine.RefuerzoCalculator.MIN_ACTIVE_YEAR)
+                ? sumRefuerzoPointsRange(currentMonth.atDay(1), currentMonth.atEndOfMonth())
+                : 0.0;
+        double monthQuadPts = Math.max(0.0, pay.activePoints - monthRefPts);
 
         SpannableStringBuilder sb = new SpannableStringBuilder();
         appendSectionHeader(sb, "RESUMEN DE PUNTOS", cPts);
         appendRateRow(sb, "• Generados este mes: ",
                 PayAndPointsEngine.formatPoints(pay.activePoints) + " (" + PayAndPointsEngine.formatEuros(pay.pointsAmount) + ")", cLabel, cPts);
+        if (monthRefPts > 0) {
+            appendRateRow(sb, "   · Cuadrante: ",
+                    PayAndPointsEngine.formatPoints(monthQuadPts) + " (" + PayAndPointsEngine.formatEuros(monthQuadPts * PayAndPointsEngine.RATE_PER_POINT) + ")", cMuted, cLabel);
+            appendRateRow(sb, "   · Refuerzos / prolong.: ",
+                    "+" + PayAndPointsEngine.formatPoints(monthRefPts) + " (" + PayAndPointsEngine.formatEuros(monthRefPts * PayAndPointsEngine.RATE_PER_POINT) + ")", cMuted, cRef);
+        }
         if (currentMonth.getYear() >= 2027) {
             String[] qMonths = {"", "Ene–Mar · Abril", "Abr–Jun · Julio", "Jul–Sep · Octubre", "Oct–Dic · Enero"};
             appendRateRow(sb, "• Acumulado T" + pay.currentQuarter + " (" + qMonths[pay.currentQuarter] + "): ",

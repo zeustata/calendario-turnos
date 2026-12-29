@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.17 (build 108) — 2026-12-29
+- **Puntos de Refuerzos y Prolongaciones integrados (`MainActivity.java`):**
+  - Los puntos generados por Refuerzos (`> 4 h = 1,0 p`) y Prolongaciones (`31–60 min = 0,5 p`, `> 60 min = 1,0 p`) en 2027+ se suman ahora automáticamente al KPI **`Puntos ⓘ`**, al acumulado del trimestre y al cobro de **Productividad Variable** (Abr / Jul / Oct / Ene).
+  - La ventana **`Puntos ⓘ`** desglosa por separado los puntos de *Cuadrante* y los de *Refuerzos / prolong.* cuando hay alguno registrado.
+
 ## v0.7.16 (build 107) — 2026-12-29
 - **Nuevo Widget 4×4 estilo cristal transparente (`MonthWidgetProvider.java`, `widget_month.xml`, `bg_widget_root*.xml`, `bg_wcell_*.xml`):**
   - Borde exterior y separador tricolor luminoso (Blanco → Azul cielo → Dorado) con fondo cristal translúcido (~30 %) dinámico según el turno de HOY (`M`, `T`, `N`, `D`), pastillas de cristal y mini-escudo de Policía Local de Gijón en cabecera.

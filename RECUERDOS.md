@@ -1,5 +1,12 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.17 (build 108) — Puntos de Refuerzos y Prolongaciones Conectados a `Puntos ⓘ` y Trimestre — 2026-12-29
+- **`MainActivity.java`:**
+  - Añadido `sumRefuerzoPointsRange(start, end)` para sumar los puntos activos (`RefuerzoCalculator`) de refuerzos (`> 4 h = 1,0 p`) y prolongaciones (`31–60 min = 0,5 p`, `> 60 min = 1,0 p`) en 2027+.
+  - Integrados en `renderStats()` dentro de `pay.activePoints`, `pay.pointsAmount`, `pay.quarterAccumulatedPoints`/`Amount` y `pay.payoutPoints`/`Amount`/`totalGross` en meses de cobro (Abr/Jul/Oct/Ene).
+  - En `showPointsBreakdownSheet()`, desglosados en líneas propias `Cuadrante` vs. `Refuerzos / prolong.` cuando `monthRefPts > 0`.
+  - Actualizado `app/build.gradle` (`versionCode 108`, `versionName "0.7.17"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.17"` y `CHANGELOG.md`.
+
 ## ⭐ v0.7.16 (build 107) — Widget 4×4 Cristal Transparente Tricolor + Relleno 6×7 + Refuerzos/Juicios — 2026-12-29
 - **Estética hermana de MeteoAstur Lode (`widget_month.xml`, `bg_widget_root*.xml`, `bg_widget_divider_tricolor.xml`, `bg_widget_nav_btn.xml`):**
   - Borde exterior tricolor luminoso (`1,5 dp`: Blanco → `#38BDF8` → `#FACC15`), separador tricolor (`1 dp`), fondo cristal translúcido (~30 %) teñido dinámicamente según el turno efectivo de `HOY` (`M`/`T`/`N`/`D`), mini-escudo de Policía Local de Gijón en cabecera y pastillas cristal.
