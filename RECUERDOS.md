@@ -6,6 +6,9 @@
   - Integrados en `renderStats()` dentro de `pay.activePoints`, `pay.pointsAmount`, `pay.quarterAccumulatedPoints`/`Amount` y `pay.payoutPoints`/`Amount`/`totalGross` en meses de cobro (Abr/Jul/Oct/Ene).
   - En `showPointsBreakdownSheet()`, desglosados en líneas propias `Cuadrante` vs. `Refuerzos / prolong.` cuando `monthRefPts > 0`.
   - Actualizado `app/build.gradle` (`versionCode 108`, `versionName "0.7.17"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.17"` y `CHANGELOG.md`.
+- **Estado y pendientes al cierre de sesión (2026-12-29 · `v0.7.17`):**
+  - **Resuelto hoy:** bugs técnicos (`v0.7.14`), turnicidad Noche/Tarde sin festividad en refuerzos (`v0.7.15`), widget `4×4` cristal transparente tricolor + relleno `6×7` (`v0.7.16`) y suma de puntos de refuerzos/prolongaciones en `Puntos ⓘ` y trimestre (`v0.7.17`).
+  - **Pendiente de confirmación/decisión:** (1) feedback de Zapico y Adrián sobre euros de Prolongación (`PR`) y activar suma de euros de refuerzos al total mensual (`tvPayTotal`); (2) reglas de compatibilidad (`PR` en Descanso/Ausencia y `R`/`RE` con Ausencias o turno ordinario).
 
 ## ⭐ v0.7.16 (build 107) — Widget 4×4 Cristal Transparente Tricolor + Relleno 6×7 + Refuerzos/Juicios — 2026-12-29
 - **Estética hermana de MeteoAstur Lode (`widget_month.xml`, `bg_widget_root*.xml`, `bg_widget_divider_tricolor.xml`, `bg_widget_nav_btn.xml`):**
