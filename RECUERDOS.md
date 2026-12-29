@@ -1,5 +1,8 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ Panel «Ver más» con Refuerzos (2027), Juicios y Formato por Bloques — 2026-12-29
+- **`MainActivity.java` (`showRatesBottomSheet()`):** Reestructurado el texto de tarifas brutas en 4 bloques con cabecera y precios en negrita a color (`SpannableStringBuilder` + `appendRateRow()`): **Turnos y festivos** (`#38BDF8`), **Productividad por puntos** (`#FACC15`), **Refuerzos (2027)** (`#F87171`: `RN 25,75 €/h`, `RF/RE 34,34 €/h`, `PR 17,17 €/h`) y **Juicios fuera de turno** (`#60A5FA`: `JC 46,51 €` en 2026 / `48,84 €` en 2027+, `JH +8 h`). Ajustadas `Prolong.` y `Esp. trascendencia (RE)` para que todas las filas queden en una sola línea en móvil.
+
 ## ⭐ v0.7.11 (build 102) — Bloqueo de Juicios en Turno `M` + Auto-limpieza + `ScrollView` — 2026-12-28
 - **`MainActivity.java`:** Deshabilitados y atenuados `JC`/`JH` cuando `getEffectiveShift(date) == ShiftType.M && dayAbsences.get(key) == null`. Auto-limpieza de `dayJuicios` al cambiar a `M` o al quitar una ausencia en un día de mañana (`applyDayEditTool()`). Añadido `ScrollView` en `showDayEditBottomSheet()`.
 

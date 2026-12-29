@@ -1350,23 +1350,47 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Productividades brutas · " + r.year);
         String satLabel = r.saturdayRate >= r.holidayRate ? "festivo completo" : "medio festivo";
-        StringBuilder body = new StringBuilder();
-        body.append("• Festivo / Domingo: ").append(PayAndPointsEngine.formatEuros(r.holidayRate)).append("\n");
-        body.append("• Sábado (").append(satLabel).append("): ").append(PayAndPointsEngine.formatEuros(r.saturdayRate)).append("\n");
+        int cLabel = Color.parseColor("#CBD5E1");
+        int cMuted = Color.parseColor("#94A3B8");
+        int cTurnos = Color.parseColor("#38BDF8");
+        int cPuntos = Color.parseColor("#FACC15");
+        int cRefuerzos = Color.parseColor("#F87171");
+        int cJuicios = Color.parseColor("#60A5FA");
+
+        SpannableStringBuilder sb = new SpannableStringBuilder();
+        java.util.function.BiConsumer<String, Integer> addHeader = (text, color) -> {
+            if (sb.length() > 0) sb.append("\n");
+            int start = sb.length();
+            sb.append(text).append("\n");
+            sb.setSpan(new ForegroundColorSpan(color), start, sb.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sb.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), start, sb.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sb.setSpan(new android.text.style.RelativeSizeSpan(0.92f), start, sb.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        };
+        addHeader.accept("TURNOS Y FESTIVOS", cTurnos);
+        appendRateRow(sb, "• Festivo / Domingo: ", PayAndPointsEngine.formatEuros(r.holidayRate), cLabel, cTurnos);
+        appendRateRow(sb, "• Sábado (" + satLabel + "): ", PayAndPointsEngine.formatEuros(r.saturdayRate), cLabel, cTurnos);
         if (r.year >= 2027) {
-            body.append("• Medio festivo (noches 1 h festiva): ").append(PayAndPointsEngine.formatEuros(r.halfHolidayRate)).append("\n");
+            appendRateRow(sb, "• Medio festivo (1 h noct.): ", PayAndPointsEngine.formatEuros(r.halfHolidayRate), cLabel, cTurnos);
         }
-        body.append("• Plus de Tarde: ").append(PayAndPointsEngine.formatEuros(r.afternoonRate)).append("\n");
-        body.append("• Plus de Noche: ").append(PayAndPointsEngine.formatEuros(r.nightRate)).append("\n");
-        body.append("• Productividad puntos: ").append(PayAndPointsEngine.formatEuros(r.pointRate)).append(" / punto\n");
-        body.append("• Prolongación: 30 a 60 m = 0,5 puntos · +60 m = 1 punto\n");
-        body.append("• Jornada extra de +4 horas = 1 punto\n\n");
-        body.append("Refuerzos (Próximamente):\n");
-        body.append("• Normales: Próximamente\n");
-        body.append("• Festivos: Próximamente\n");
-        body.append("• Especial trascendencia: Próximamente\n");
-        body.append("• Prolongación: Próximamente");
-        tvBody.setText(body.toString());
+        appendRateRow(sb, "• Plus de Tarde: ", PayAndPointsEngine.formatEuros(r.afternoonRate), cLabel, cTurnos);
+        appendRateRow(sb, "• Plus de Noche: ", PayAndPointsEngine.formatEuros(r.nightRate), cLabel, cTurnos);
+
+        addHeader.accept("PRODUCTIVIDAD POR PUNTOS", cPuntos);
+        appendRateRow(sb, "• Valor del punto: ", PayAndPointsEngine.formatEuros(r.pointRate) + " / punto", cLabel, cPuntos);
+        appendRateRow(sb, "• Prolong.: ", "30–60m 0,5 p · +60m 1 p", cMuted, cLabel);
+        appendRateRow(sb, "• Jornada extra: ", "+4 h = 1 p", cMuted, cLabel);
+
+        addHeader.accept("REFUERZOS (2027)", cRefuerzos);
+        appendRateRow(sb, "• Normales (RN): ", "25,75 €/h (1,5×)", cLabel, cRefuerzos);
+        appendRateRow(sb, "• Festivos (RF): ", "34,34 €/h (2×)", cLabel, cRefuerzos);
+        appendRateRow(sb, "• Esp. trascendencia (RE): ", "34,34 €/h (2×)", cLabel, cRefuerzos);
+        appendRateRow(sb, "• Prolongación (PR): ", "17,17 €/h (1×)", cLabel, cRefuerzos);
+
+        addHeader.accept("JUICIOS FUERA DE TURNO", cJuicios);
+        appendRateRow(sb, "• A cobrar (JC): ", r.year >= 2027 ? "48,84 €" : "46,51 €", cLabel, cJuicios);
+        appendRateRow(sb, "• Horas (JH): ", "+8 h", cLabel, cJuicios);
+
+        tvBody.setText(sb);
 
         if (r.year >= 2027) {
             tvNote.setText("Nota: Desde el 01/01/2027 sábados, domingos y festivos cuentan como festivo completo. En 3 turnos, las noches con solo 1 hora festiva (23h–00h) computan como medio festivo. Puntos oficiales 2027 cargados para los 10 grupos (tramos provisionales marcados en ámbar hasta BOPA/programa).");
@@ -1380,6 +1404,16 @@ public class MainActivity extends AppCompatActivity {
                     .setBackgroundColor(Color.TRANSPARENT);
         }
         dialog.show();
+    }
+
+    private static void appendRateRow(SpannableStringBuilder sb, String label, String value, int labelColor, int valueColor) {
+        int lStart = sb.length();
+        sb.append(label);
+        sb.setSpan(new ForegroundColorSpan(labelColor), lStart, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int vStart = sb.length();
+        sb.append(value).append("\n");
+        sb.setSpan(new ForegroundColorSpan(valueColor), vStart, sb.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), vStart, sb.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     private void showGroupBottomSheet() {
