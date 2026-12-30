@@ -1,5 +1,9 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.27 (build 118) — Fila «Puntos del mes (cobro trim.)» al Desbloquear el Ojo — 2026-12-30
+- **`MainActivity.java` (`renderStats()`):** en meses 2027+ sin cobro trimestral (`!pay.isPayoutMonth`), cuando `moneyUnlocked == true` y `pay.activePoints > 0`, se añade en `llPayRows` la fila **`Puntos del mes (cobro trim.)`** | `fmtPointMoney(pay.pointsAmount) + " (acum.)"` en `#FDE047` (sin sumarla al total del mes `tvPayTotal` para no duplicar con `Abr/Jul/Oct/Ene`).
+- **Versión:** `app/build.gradle` (`versionCode 118`, `versionName "0.7.27"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.27"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.26 (build 117) — Ojo (`👁`) Exclusivo para Puntos y Productividad Variable — 2026-12-30
 - **Decisión de Lendo / Adrián (Opción B):** todos los conceptos ordinarios (festivos, domingos, sábados, tardes, noches, refuerzos, juicios y **`Productividad Lineal`**) se ven **sin código**.
 - **`MainActivity.java`:**

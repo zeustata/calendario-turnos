@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.27 (build 118) — 2026-12-30
+- **Fila de puntos visibles al desbloquear en meses no trimestrales (`MainActivity.java`):**
+  - Al introducir el código en el ojo **`👁`**, en los meses de 2027+ que no son de cobro trimestral (`Ene`, `Feb`, `Mar`, `May`, `Jun`, `Ago`, `Sep`, `Nov`, `Dic`) se añade ahora la fila **`Puntos del mes (cobro trim.)`** con su importe acumulado (sin duplicarlo en el total mensual, porque se liquida en `Abr / Jul / Oct / Ene`).
+
 ## v0.7.26 (build 117) — 2026-12-30
 - **Ojo (`👁`) enfocado solo en Puntos y Productividad Variable (`MainActivity.java`):**
   - Festivos, domingos, sábados, tardes, noches, refuerzos, juicios y **`Productividad Lineal`** se muestran **siempre visibles** sin código (y **`Productividades aplicadas · Ver ▾`** abre directamente mostrando esos conceptos).

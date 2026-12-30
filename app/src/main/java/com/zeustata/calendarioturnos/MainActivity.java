@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.26";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.27";
     private static final String MONEY_PIN_SHA256 = "1390be8dcd7a201c1d032cd0a4740e39f3cbd5216c54d0ea2c7f888685a06eec";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
@@ -547,6 +547,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.27 (build 118) · 30/12/2026\n");
+        sb.append("• Al desbloquear el ojo (👁), en los meses de 2027+ que no son de cobro trimestral se añade ahora la fila informativa «Puntos del mes (cobro Abr/Jul/Oct/Ene)» con su importe acumulado.\n\n");
+
         sb.append("v0.7.26 (build 117) · 30/12/2026\n");
         sb.append("• El botón de ojo (👁) ahora oculta únicamente los puntos y la Productividad Variable (+1/+1.5/+2, Puntos ⓘ, Productividad Variable y su bloque en tarifas). Festivos, tardes/noches, refuerzos, juicios y Productividad Lineal se ven siempre.\n\n");
 
@@ -555,11 +558,7 @@ public class MainActivity extends AppCompatActivity {
         sb.append("• Auto-bloqueo del ojo (👁): al salir de la app o pasar a segundo plano, los importes en € se ocultan solos.\n\n");
 
         sb.append("v0.7.24 (build 115) · 30/12/2026\n");
-        sb.append("• Añadido botón de ojo (👁) en «Pluses brutos estimados»: los importes en € arrancan ocultos (•••,•• €) y requieren código numérico de 4 cifras para desbloquearse en la sesión actual.\n\n");
-
-        sb.append("v0.7.23 (build 114) · 30/12/2026\n");
-        sb.append("• Actualización obligatoria: cuando haya internet y exista una versión nueva en GitHub, se requiere pulsar «Actualizar ahora» para continuar (sin conexión la app sigue funcionando con normalidad).\n");
-        sb.append("• Selector de grupos: desglosados GA, GB, HA y HB en la sección «Próximamente» (5×2 · 4×3).\n\n");
+        sb.append("• Añadido botón de ojo (👁) en «Pluses brutos estimados»: requiere código numérico de 4 cifras (SHA-256) para desbloquear en la sesión actual.\n\n");
         sb.append("Historial completo disponible en CHANGELOG.md.");
         tvBody.setText(sb.toString());
 
@@ -2684,6 +2683,9 @@ public class MainActivity extends AppCompatActivity {
                 }
                 if (pay.isPayoutMonth) {
                     addPayRow(llPayRows, "#FDE047", "Productividad Variable", fmtPointMoney(pay.payoutAmount), "#FDE047");
+                } else if (moneyUnlocked && pay.activePoints > 0) {
+                    addPayRow(llPayRows, "#FDE047", "Puntos del mes (cobro trim.)",
+                            fmtPointMoney(pay.pointsAmount) + " (acum.)", "#FDE047");
                 }
             } else if (isDimmedHistoric) {
                 addPayRow(llPayRows, "#94A3B8", "ℹ️ Estimación orientativa · Histórico anterior", "", "#94A3B8");
