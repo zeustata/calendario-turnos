@@ -1,5 +1,10 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.22 (build 113) — Aviso Visible «App Independiente y No Oficial» — 2026-12-30
+- **`activity_main.xml` (`tv_unofficial_disclaimer`) + `MainActivity.java` (`showRatesBottomSheet()`):**
+  - Añadido el aviso *«App independiente y no oficial · Importes brutos orientativos (antes de IRPF). Prevalecen siempre la nómina y el cuadrante oficiales.»* tanto en el pie de la pantalla principal como al pie de **`Ver más`** (Ley 15/16).
+- **Versión:** `app/build.gradle` (`versionCode 113`, `versionName "0.7.22"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.22"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.21 (build 112) — Limpieza Completa de Textos y Damero Policial en PDF y UI — 2026-12-30
 - **`AnnualPdfExporter.java`:** Cabecera actualizada a **`CALENDARIO DE TURNO · GIJÓN`**, subtítulo *«Herramienta independiente · Cuadrante anual orientativo para imprimir»*, sustituido el damero policial por una franja tricolor (`#DC2626` / `#FFFFFF` / `#0284C7`) a juego con el icono A3, leyenda `San Miguel (29 sep)` y `29-S / Festivos`, archivo `Anuario_Turnos_Gijon_...` y asunto al compartir neutro.
 - **`bottom_sheet_groups.xml`:** Subtítulo actualizado a `Gijón · Ciclos de 24 y 36 días`.

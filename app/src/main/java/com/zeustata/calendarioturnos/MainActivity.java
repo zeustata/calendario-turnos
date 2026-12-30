@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.21";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.22";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -516,6 +516,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.22 (build 113) · 30/12/2026\n");
+        sb.append("• Añadido aviso visible de «App independiente y no oficial» e importes brutos orientativos (antes de IRPF) en el pie principal y en «Ver más».\n\n");
+
         sb.append("v0.7.21 (build 112) · 30/12/2026\n");
         sb.append("• Limpiados los últimos textos y el damero policial del anuario PDF, selector de grupos y leyenda de San Miguel; la cabecera del PDF luce ahora una franja tricolor (rojo / blanco / azul) a juego con el nuevo icono A3 y aclara que es una herramienta independiente de uso orientativo.\n\n");
 
@@ -1687,9 +1690,9 @@ public class MainActivity extends AppCompatActivity {
         tvBody.setText(sb);
 
         if (r.year >= 2027) {
-            tvNote.setText("Nota: Desde el 01/01/2027 sábados, domingos y festivos cuentan como festivo completo. En 3 turnos, las noches con solo 1 hora festiva (23h–00h) computan como medio festivo. Puntos oficiales 2027 cargados para los 10 grupos (tramos provisionales marcados en ámbar hasta BOPA/programa).");
+            tvNote.setText("Nota: Desde el 01/01/2027 sábados, domingos y festivos cuentan como festivo completo. En 3 turnos, las noches con solo 1 hora festiva (23h–00h) computan como medio festivo. Puntos oficiales 2027 cargados para los 10 grupos (tramos provisionales marcados en ámbar hasta BOPA/programa).\n\nApp independiente y no oficial · Importes brutos orientativos (antes de IRPF). Prevalecen siempre la nómina y el cuadrante oficiales.");
         } else {
-            tvNote.setText("Nota: Por sentencia judicial, desmarcar un día con puntos solo resta el importe de puntos; festivos, sábados, domingos, tardes y noches se mantienen íntegros.");
+            tvNote.setText("Nota: Por sentencia judicial, desmarcar un día con puntos solo resta el importe de puntos; festivos, sábados, domingos, tardes y noches se mantienen íntegros.\n\nApp independiente y no oficial · Importes brutos orientativos (antes de IRPF). Prevalecen siempre la nómina y el cuadrante oficiales.");
         }
 
         dialog.setContentView(sheet);

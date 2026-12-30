@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.22 (build 113) — 2026-12-30
+- **Aviso visible de herramienta no oficial (`activity_main.xml`, `MainActivity.java`):**
+  - Añadido descargo discreto al pie de la pantalla principal y en el panel **`Ver más`**: *«App independiente y no oficial · Importes brutos orientativos (antes de IRPF). Prevalecen siempre la nómina y el cuadrante oficiales.»*
+
 ## v0.7.21 (build 112) — 2026-12-30
 - **Limpieza completa de textos y franja policial (`AnnualPdfExporter.java`, `bottom_sheet_groups.xml`, `GijonHolidaysEngine.java`):**
   - Cabecera del anuario PDF actualizada a **`CALENDARIO DE TURNO · GIJÓN`** con subtítulo de *herramienta independiente*, franja tricolor limpia (`#DC2626` / `#FFFFFF` / `#0284C7`) a juego con el icono A3 en lugar del damero policial, archivo **`Anuario_Turnos_Gijon_...`** y asunto al compartir neutro.
