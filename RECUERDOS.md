@@ -1,5 +1,11 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.25 (build 116) — Changelog Interno Compacto + Auto-bloqueo del Ojo en `onStop()` — 2026-12-30
+- **`MainActivity.java`:**
+  - `showChangelogBottomSheet()` recortado a las **últimas 4 versiones** (`v0.7.25` → `v0.7.22`) para lectura ágil en móvil (y eliminada la mención antigua a *mini-escudo* que quedaba en `v0.7.16`). El historial completo sigue en `CHANGELOG.md`.
+  - Añadido `onStop()` para bloquear automáticamente `moneyUnlocked = false` al pasar la app a segundo plano.
+- **Versión:** `app/build.gradle` (`versionCode 116`, `versionName "0.7.25"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.25"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.24 (build 115) — Modo Discreto de Euros con Botón de Ojo (`👁`) y Código SHA-256 — 2026-12-30
 - **`activity_main.xml` (`btn_toggle_money_eye`) + `MainActivity.java`:**
   - Los importes en `€` arrancan ocultos por defecto (`moneyUnlocked = false` en memoria; se vuelve a bloquear al reiniciar la app), mostrándose como `•••,•• €` en `tvPayTotal`, `llPayRows`, `renderDayDetail()`, `showPointsBreakdownSheet()`, `showRefuerzosBreakdownSheet()`, `showJuiciosBreakdownSheet()` y ocultando `llPayBar` mientras esté bloqueado.

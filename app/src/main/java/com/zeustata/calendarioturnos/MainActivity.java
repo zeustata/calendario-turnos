@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.24";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.25";
     private static final String MONEY_PIN_SHA256 = "1390be8dcd7a201c1d032cd0a4740e39f3cbd5216c54d0ea2c7f888685a06eec";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
@@ -443,6 +443,17 @@ public class MainActivity extends AppCompatActivity {
         super.onPause();
     }
 
+    @Override
+    protected void onStop() {
+        if (moneyUnlocked) {
+            moneyUnlocked = false;
+            updateMoneyEyeIcon();
+            renderStats();
+            if (selectedDate != null) renderDayDetail(selectedDate);
+        }
+        super.onStop();
+    }
+
     private void setupGyroGlass() {
         gyroGlassController = new GyroGlassController(this);
         gyroGlassController.attach(cardHeroToday, 18f, 1.0f);
@@ -534,6 +545,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.25 (build 116) · 30/12/2026\n");
+        sb.append("• Changelog interno compacto: muestra ahora solo las 4 versiones más recientes para una lectura rápida en móvil.\n");
+        sb.append("• Auto-bloqueo del ojo (👁): al salir de la app o pasar a segundo plano, los importes en € se ocultan solos.\n\n");
+
         sb.append("v0.7.24 (build 115) · 30/12/2026\n");
         sb.append("• Añadido botón de ojo (👁) en «Pluses brutos estimados»: los importes en € arrancan ocultos (•••,•• €) y requieren código numérico de 4 cifras para desbloquearse en la sesión actual.\n\n");
 
@@ -542,144 +557,8 @@ public class MainActivity extends AppCompatActivity {
         sb.append("• Selector de grupos: desglosados GA, GB, HA y HB en la sección «Próximamente» (5×2 · 4×3).\n\n");
 
         sb.append("v0.7.22 (build 113) · 30/12/2026\n");
-        sb.append("• Añadido aviso visible de «App independiente y no oficial» e importes brutos orientativos (antes de IRPF) en el pie principal y en «Ver más».\n\n");
-
-        sb.append("v0.7.21 (build 112) · 30/12/2026\n");
-        sb.append("• Limpiados los últimos textos y el damero policial del anuario PDF, selector de grupos y leyenda de San Miguel; la cabecera del PDF luce ahora una franja tricolor (rojo / blanco / azul) a juego con el nuevo icono A3 y aclara que es una herramienta independiente de uso orientativo.\n\n");
-
-        sb.append("v0.7.20 (build 111) · 30/12/2026\n");
-        sb.append("• Nueva identidad visual 100 % propia inspirada en Gijón (bahía de San Lorenzo, silueta de San Pedro y Santa Catalina y colores blanco/rojo/azul), sustituyendo el escudo anterior en el icono de la app, cabecera, widget 4×4 y anuario PDF.\n\n");
-
-        sb.append("v0.7.19 (build 110) · 30/12/2026\n");
-        sb.append("• En Prolongación (PR), el reloj de inicio se sitúa en la salida real del turno (M: 15:10 · T: 23:10 · N: 07:00) y el de fin en +4 h (mínimo por convenio).\n");
-        sb.append("• En el resto de refuerzos (R / RE), el reloj arranca por defecto en 23:00 y termina a las 07:00 (+8 h).\n");
-        sb.append("• Corregido el horario del turno de Noche en la leyenda del anuario PDF: 23:00–07:00.\n\n");
-
-        sb.append("v0.7.18 (build 109) · 30/12/2026\n");
-        sb.append("• Los importes de Refuerzos y Prolongaciones (2027+, en pruebas) se suman ahora automáticamente al total de «Pluses brutos estimados» y añaden su segmento rojo (#DC2626) en la barra mensual.\n\n");
-
-        sb.append("v0.7.17 (build 108) · 29/12/2026\n");
-        sb.append("• Puntos de Refuerzos (>4 h = 1 p) y Prolongaciones (31–60 m = 0,5 p · >60 m = 1 p) conectados al KPI «Puntos ⓘ», al acumulado trimestral y al cobro de Productividad Variable, con desglose separado entre Cuadrante y Refuerzos/Prolong.\n\n");
-
-        sb.append("v0.7.16 (build 107) · 29/12/2026\n");
-        sb.append("• Nuevo Widget 4×4 estilo cristal transparente (hermano de MeteoAstur): borde exterior y separador tricolor luminoso (Blanco → Azul → Dorado), fondo cristal translúcido (~30 %) dinámico según tu turno de HOY y mini-escudo de Policía Local de Gijón en cabecera.\n");
-        sb.append("• Cuadrícula 6×7 completa rellenando los huecos con los días reales del mes anterior y siguiente en tono tenue, celdas con degradado cristal y soporte en vivo para Refuerzos (R / RE / PR), Juicios (JC / JH) y Patrón 29-S dorado.\n\n");
-
-        sb.append("v0.7.15 (build 106) · 29/12/2026\n");
-        sb.append("• Refuerzos (2027+): eliminado el plus de festividad (ya va incluido en el 2×) y añadido el plus de tarde (15:00–22:00: 16,63 € / 8,32 € / 4,16 €) junto a la nocturnidad (se aplica la turnicidad mayor si pisa ambas franjas).\n\n");
-
-        sb.append("v0.7.14 (build 105) · 29/12/2026\n");
-        sb.append("• Corregido el bucle al marcar o quitar Juicios (JC / JH) y el contador «sin horario» en Refuerzos ⓘ.\n");
-        sb.append("• Bloqueado horario de refuerzo inicio = fin (ya no computa 24 h) y añadido horario/importe o «⚠ Falta horario» al detalle del día.\n");
-        sb.append("• Limpiado el panel «Editar Turno» (retirado el bloque antiguo «Refuerzos · Próximamente»), límite mínimo 2026 también en Widget y Anuario, refresco automático tras medianoche y mejoras de sincronización del widget y PDF.\n\n");
-
-        sb.append("v0.7.13 (build 104) · 29/12/2026\n");
-        sb.append("• Nuevo motor de Refuerzos 2027+ (en pruebas) con cálculo al minuto exacto (1× PR, 1,5× laborable, 2× S/D/F y RE), tramos de nocturnidad (22:00–07:00) y festivo/medio festivo.\n");
-        sb.append("• Selector simplificado a 3 botones: R · Refuerzo (RN/RF auto), RE · Esp. Trasc. y PR · Prolongación, con reloj directo Inicio → Fin al pulsar.\n");
-        sb.append("• Unificados los 4 desgloses KPI (Festivos, Puntos, Refuerzos y Juicios) con bloques ordenados, cabeceras y cifras en color.\n\n");
-
-        sb.append("v0.7.12 (build 103) · 29/12/2026\n");
-        sb.append("• Panel «Ver más» reestructurado en 4 bloques con colores: Turnos y festivos, Productividad por puntos, Refuerzos (2027) y Juicios fuera de turno.\n\n");
-
-        sb.append("v0.7.11 (build 102) · 28/12/2026\n");
-        sb.append("• Bloqueo de Juicios (JC / JH) en turno de Mañana (M) sin ausencia: los botones se deshabilitan y atenúan para evitar compensaciones que no corresponden.\n");
-        sb.append("• Si quitas una ausencia (AP, V, BL, B, L) o cambias a mano un día a Mañana (M), cualquier juicio guardado ese día se borra automáticamente.\n");
-        sb.append("• Añadido scroll vertical al menú de edición del día para evitar recortes en pantallas pequeñas u horizontales.\n\n");
-
-        sb.append("v0.7.10 (build 101) · 28/12/2026\n");
-        sb.append("• Tarifas oficiales de Juicios activas: JC (Juicio a cobrar) a 46,51 € en 2026 y 48,84 € desde 2027, y JH (Juicio horas) a +8 h de compensación.\n");
-        sb.append("• Los importes de JC se suman automáticamente al total bruto y barra del mes, y tanto JC como JH aparecen desglosados en el detalle del día, el resumen inferior y la ventana «Juicios ⓘ».\n\n");
-
-        sb.append("v0.7.9 (build 100) · 28/12/2026\n");
-        sb.append("• Corregido el widget mensual 4×4: ahora las ausencias (V, AP, BL, B, L) sustituyen directamente la letra del turno con su color para evitar recortes y se guardan con escritura síncrona antes de refrescar el widget.\n\n");
-
-        sb.append("v0.7.8 (build 99) · 28/12/2026\n");
-        sb.append("• Añadidos los Juicios (fuera de turno) en azul (#0284C7): «JC · A cobrar» y «JH · Horas», manteniendo visible tu turno base con una pastilla compacta al lado.\n");
-        sb.append("• Nuevo contador «Juicios ⓘ» en la fila de KPIs (Festivos | Puntos | Refuerzos | Juicios) con desglose al pulsar y fila «Juicios (N)» | «Próximamente» en el resumen inferior.\n\n");
-
-        sb.append("v0.7.7 (build 98) · 28/12/2026\n");
-        sb.append("• Bloque unificado «Festivos ⓘ | Puntos ⓘ | Refuerzos ⓘ» también en 2026 (con el sábado valiendo 0,5 en portada y manteniendo reglas y tarifas de 2026 al abrir el desglose).\n");
-        sb.append("• Bloqueada la navegación anterior a enero de 2026 (flecha y gesto swipe) para conservar solo el histórico útil.\n\n");
-
-        sb.append("v0.7.6 (build 97) · 28/12/2026\n");
-        sb.append("• Nuevo contador «Refuerzos ⓘ» junto a Festivos y Puntos (en rojo #F87171) mostrando el total del mes; al pulsarlo se abre el desglose por tipo (RN, RF, RE, PR) y los días marcados.\n");
-        sb.append("• En el resumen económico inferior, la fila de refuerzos queda limpia: «Refuerzos (N)» | «Próximamente».\n\n");
-
-        sb.append("v0.7.5 (build 96) · 28/12/2026\n");
-        sb.append("• Activados los 4 tipos de Refuerzos en rojo (#DC2626): RN (Normal), RF (Festivo), RE (Especial Trascendencia) y PR (Prolongación).\n");
-        sb.append("• En el calendario, RN/RF/RE sustituyen la letra del turno; PR convive junto a tu turno (M/T/N) para no perderlo de vista. Incluidos en el detalle del día, en el resumen del mes y en la copia de seguridad local.\n\n");
-
-        sb.append("v0.7.4 (build 95) · 27/12/2026\n");
-        sb.append("• Nueva Guía rápida interactiva (Spotlight) en el primer arranque con botón «Saltar introducción», señalando tus botones reales sin añadir peso al APK.\n");
-        sb.append("• Nueva fila discreta de ayuda al pie («🧭 Guía rápida» | «🎬 Videotutorial»): repite el tour offline cuando quieras o abre el videotutorial de 45 s en 720p sin engordar la app.\n\n");
-
-        sb.append("v0.7.3 (build 94) · 26/12/2026\n");
-        sb.append("• Nuevo día HOY en Magenta Neón con suspiro luminoso propio del marco (y marco Magenta a juego en el widget), dejando el rojo 100 % reservado para futuros Refuerzos.\n");
-        sb.append("• Copia de seguridad 100 % local extensible al pie (Guardar / Restaurar copia .json): salva tu grupo, ausencias y cambios de turno (y preparada automáticamente para futuros refuerzos, prolongaciones y juicios).\n");
-        sb.append("• El Anuario interactivo en pantalla ahora muestra también tus ausencias (V, AP, BL, B, L) con sus colores, igual que el PDF.\n\n");
-
-        sb.append("v0.7.2 (build 93) · 26/12/2026\n");
-        sb.append("• Tarjeta superior (Hero) sincronizada con cambios manuales de turno: si cambias un turno con un compañero, la tarjeta grande y el fondo reflejan el turno real trabajado.\n");
-        sb.append("• Widget mensual pulido: ya no se queda bloqueado en un mes antiguo al volver al mes actual ni al cambiar de mes, añade sombra nítida para leerse sobre fondos claros y se refresca al abrir la app o cambiar de fecha.\n");
-        sb.append("• Armonía visual: fondo dinámico turquesa en Baja Laboral (BL) y textos de tarifas/puntos actualizados para 2027.\n\n");
-
-        sb.append("v0.7.1 (build 92) · 26/12/2026\n");
-        sb.append("• Widget mensual con fondo 100 % transparente flotando directamente sobre tu fondo de pantalla.\n\n");
-
-        sb.append("v0.7.0 (build 91) · 26/12/2026\n");
-        sb.append("• Nuevo Widget mensual local 4×4 redimensionable (L–D): navegación ‹ / › entre meses, toque en el título para volver a hoy, toque en la cuadrícula para abrir la app y sincronizado con tu grupo, cambios de turno y ausencias.\n\n");
-
-        sb.append("v0.6.11 (build 90) · 26/12/2026\n");
-        sb.append("• Vibración táctil real al pulsar botones y días (18 ms), marcar ausencias/turnos (28 ms) y doble pulso al guardar.\n");
-        sb.append("• Actualizaciones OTA: al tocar la versión ahora busca también en segundo plano en GitHub aunque la app estuviera abierta, y se reduce el intervalo de chequeo al volver de segundo plano a 2 min.\n\n");
-
-        sb.append("v0.6.10 (build 89) · 26/12/2026\n");
-        sb.append("• El grupo de turno activo se muestra ahora en el botón superior («3T · AN ▾», «2T · BN ▾», etc.) en blanco limpio para verlo al instante, y la línea de versión queda despejada.\n\n");
-
-        sb.append("v0.6.9 (build 88) · 26/12/2026\n");
-        sb.append("• Afinado el parpadeo provisional 2027 teniendo en cuenta las peculiaridades del turno de noche (3T): dejan de parpadear los días con puntuación fija segura (7–8 y 14–16 ago en M/T, noches 6/13 ago, 30 oct–1 nov y 4–6 dic en M/T) y se añaden el puente del Pilar (9–12 oct + noche 8 oct) y las noches límite (6 dic N, 26 dic N, 8 y 16 ago N).\n\n");
-
-        sb.append("v0.6.8 (build 87) · 26/12/2026\n");
-        sb.append("• Avisos provisionales 2027 más claros: línea propia en amarillo ámbar debajo de los puntos con «Pendiente de BOPA» (curso escolar 27/28) y «Pendiente de programa» (Semana Grande).\n\n");
-
-        sb.append("v0.6.7 (build 86) · 25/12/2026\n");
-        sb.append("• Puntos oficiales 2027 completos para los 10 grupos (2 Turnos: AN, BN, AP, BP · 3 Turnos: AN, AP, BN, BP, CN, CP) según el Punto 3.1.\n");
-        sb.append("• Corregido domingo 29 ago 2027 (Noche) en AP (3T) a 1,0 punto (domingo anterior a semana no lectiva).\n");
-        sb.append("• Los cambios de turno manuales ahora recalculan también los puntos del turno real trabajado.\n\n");
-
-        sb.append("v0.6.6 (build 85) · 25/12/2026\n");
-        sb.append("• Puntos provisionales 2027 (Semana Grande y curso escolar 27/28): la pastilla late de amarillo a transparente y al tocar el día muestra «Por determinar».\n\n");
-
-        sb.append("v0.6.5 (build 84) · 22/12/2026\n");
-        sb.append("• Preparado en el selector de turnos el apartado «Grupos G / H (M/T) · Próximamente».\n\n");
-
-        sb.append("v0.6.4 (build 83) · 22/12/2026\n");
-        sb.append("• Añadido ScrollView al Changelog para que nunca se corte y siempre sea visible el botón de buscar actualizaciones.\n\n");
-
-        sb.append("v0.6.3 (build 82) · 22/12/2026\n");
-        sb.append("• Si hay actualización disponible (●), tocar la versión lanza la actualización directamente.\n\n");
-
-        sb.append("v0.6.2 (build 81) · 22/12/2026\n");
-        sb.append("• Corregido Grupo AP (3T): 25 dic (Navidad tarde) pasa a +1.5 puntos (azul).\n\n");
-
-        sb.append("v0.6.1 (build 80) · 22/12/2026\n");
-        sb.append("• Corregido Grupo AP (3T): sábado 9 y domingo 10 de enero 2027 pasan a +1.5 puntos (fin de semana no lectivo).\n");
-        sb.append("• Añadido este historial de novedades (toca la versión para abrirlo cuando quieras).\n\n");
-
-        sb.append("v0.6.0 (build 79) · 22/12/2026\n");
-        sb.append("• Cargados los puntos 2027 de Grupo AP (3T).\n");
-        sb.append("• Añadida etiqueta «Fase Beta» en la cabecera.\n\n");
-
-        sb.append("v0.5.9 (build 78) · 22/12/2026\n");
-        sb.append("• Cargados los puntos 2027 de Grupo CN (3T).\n");
-        sb.append("• Horarios reales en la leyenda del anuario PDF.\n\n");
-
-        sb.append("v0.5.8 (build 77) · 22/12/2026\n");
-        sb.append("• Etiquetas cortas bajo cada sigla en Marcar Ausencia (Vacac., A. Propio, B. Laboral, B. No Lab., Licencia).\n\n");
-
-        sb.append("v0.5.7 (build 76) · 22/12/2026\n");
-        sb.append("• Cargados los puntos 2027 de Grupo AN (2T) con formato +1 / +1.5 / +2.\n");
-        sb.append("• Estrella de festivo junto al número del día para que quepan los puntos.");
+        sb.append("• Añadido aviso visible de «App independiente y no oficial» e importes brutos orientativos (antes de IRPF) en el pie principal y en «Productividades aplicadas».\n\n");
+        sb.append("Historial completo disponible en CHANGELOG.md.");
         tvBody.setText(sb.toString());
 
         tvNote.setText("Toca aquí para buscar actualizaciones ahora");

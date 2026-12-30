@@ -1,5 +1,9 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.25 (build 116) — 2026-12-30
+- **Changelog interno compacto (`MainActivity.java`):** la ventana de novedades muestra ahora únicamente las **4 versiones más recientes** (eliminado el muro de texto largo y referencias antiguas; el historial completo se mantiene en `CHANGELOG.md`).
+- **Auto-bloqueo del ojo (`👁`) en segundo plano (`MainActivity.java` → `onStop()`):** al salir de la app o cambiar a otra aplicación, los importes en `€` se ocultan automáticamente.
+
 ## v0.7.24 (build 115) — 2026-12-30
 - **Modo discreto con botón de ojo (`👁`) y código de desbloqueo (`activity_main.xml`, `MainActivity.java`):**
   - Los importes en `€` arrancan ocultos por defecto (`•••,•• €`) en el resumen económico, barra proporcional, desgloses KPI, detalle del día y `Productividades aplicadas`.
