@@ -1,5 +1,12 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.19 (build 110) — Hora por Defecto en Prolongación (`PR`) + Horario Noche `23:00–07:00` — 2026-12-30
+- **Corrección oficial de horario (Lendo, 2026-12-30):** el turno de Noche (`N`) es **`23:00 – 07:00`** (no `07:10`). Actualizados `AnnualPdfExporter.java` y la referencia en `RECUERDOS.md`.
+- **`MainActivity.java`:** Añadidos `getDefaultRefuerzoStart(date, code)` y `getDefaultRefuerzoDurationHours(code)`:
+  - En **`PR` (Prolongación)**, el reloj de inicio arranca en la hora de salida real del turno efectivo (`M`: `15:10`, `T`: `23:10`, `N`: `07:00`; fallback `23:00`) y el reloj de fin propone **`+4 h`** por defecto (mínimo por convenio; los mandos no pueden sacar solo 2 h).
+  - En **`R` y `RE`**, el reloj arranca por defecto en **`23:00`** y termina en **`07:00`** (`+8 h`).
+- **Versión:** `app/build.gradle` (`versionCode 110`, `versionName "0.7.19"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.19"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.18 (build 109) — Euros de Refuerzos Sumados a «Pluses brutos estimados» — 2026-12-30
 - **Confirmación de Adrián (2026-12-30):** el cálculo de refuerzos está bien; lo único que faltaba era sumarlo al total de **Pluses brutos estimados**.
 - **`MainActivity.java` (`renderStats()`):**
@@ -253,7 +260,7 @@
 - **Horarios reales de los turnos (Lendo, 2026-12-22):**
   - **Mañana (`M`):** `06:50 – 15:10`
   - **Tarde (`T`):** `14:50 – 23:10`
-  - **Noche (`N`):** `23:00 – 07:10`
+  - **Noche (`N`):** `23:00 – 07:00`
 
 ## ⭐ v0.5.7 (build 76) — Puntos Oficiales Grupo AN (2T) 2027 + Estrella en Fila Superior (2026-12-22)
 - **`PayAndPointsEngine.java`:** Cargados los 12 meses de puntos oficiales **2027** para **`AN_2TURNOS`** (`1`, `1,5` y `2` puntos, incluyendo los días festivos con puntos: `6 ene`, `9 feb`, `1 nov`, `6`, `8` y `31 dic` con `1,5`). Añadidos `getPointsForDate(date, group)` y `formatPointPill(pts)` (`+1`, `+1.5`, `+2`).

@@ -1,5 +1,12 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.19 (build 110) — 2026-12-30
+- **Horas por defecto inteligentes en Refuerzos y Prolongación (`MainActivity.java`):**
+  - En **`PR` (Prolongación):** inicio en la hora de salida del turno efectivo del día (`M`: `15:10`, `T`: `23:10`, `N`: `07:00`) y fin **`+4 horas`** (mínimo por convenio).
+  - En **`R` / `RE` (Refuerzos):** inicio en **`23:00`** y fin en **`07:00`** (`+8 horas`).
+- **Corrección de horario de Noche (`AnnualPdfExporter.java`):**
+  - Actualizada la leyenda del anuario PDF a `N = Noche (23:00–07:00)` (antes `07:10`).
+
 ## v0.7.18 (build 109) — 2026-12-30
 - **Refuerzos sumados al total mensual (`MainActivity.java`):**
   - Los importes de Refuerzos y Prolongaciones (2027+) se calculan ahora antes de `grandTotalGross` en `renderStats()` y se suman automáticamente al total de **Pluses brutos estimados (`tvPayTotal`)**.

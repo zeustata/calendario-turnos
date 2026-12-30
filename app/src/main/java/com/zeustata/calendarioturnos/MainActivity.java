@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.18";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.19";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -516,6 +516,11 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.19 (build 110) · 30/12/2026\n");
+        sb.append("• En Prolongación (PR), el reloj de inicio se sitúa en la salida real del turno (M: 15:10 · T: 23:10 · N: 07:00) y el de fin en +4 h (mínimo por convenio).\n");
+        sb.append("• En el resto de refuerzos (R / RE), el reloj arranca por defecto en 23:00 y termina a las 07:00 (+8 h).\n");
+        sb.append("• Corregido el horario del turno de Noche en la leyenda del anuario PDF: 23:00–07:00.\n\n");
+
         sb.append("v0.7.18 (build 109) · 30/12/2026\n");
         sb.append("• Los importes de Refuerzos y Prolongaciones (2027+, en pruebas) se suman ahora automáticamente al total de «Pluses brutos estimados» y añaden su segmento rojo (#DC2626) en la barra mensual.\n\n");
 
@@ -988,15 +993,32 @@ public class MainActivity extends AppCompatActivity {
         renderStats();
     }
 
+    private int[] getDefaultRefuerzoStart(LocalDate date, String code) {
+        if (REF_PROLONG.equals(code)) {
+            ShiftType st = getEffectiveShift(date);
+            if (st == ShiftType.M) return new int[]{15, 10};
+            if (st == ShiftType.T) return new int[]{23, 10};
+            if (st == ShiftType.N) return new int[]{7, 0};
+        }
+        return new int[]{23, 0};
+    }
+
+    private int getDefaultRefuerzoDurationHours(String code) {
+        return REF_PROLONG.equals(code) ? 4 : 8;
+    }
+
     private void promptRefuerzoTimePickers(LocalDate date) {
         final String key = date.toString();
+        final String code = dayRefuerzos.get(key);
         int[] saved = getRefuerzoTimeRange(key);
-        int defStartH = saved != null ? saved[0] / 60 : 15;
-        int defStartM = saved != null ? saved[0] % 60 : 0;
+        int[] defStart = getDefaultRefuerzoStart(date, code);
+        int defStartH = saved != null ? saved[0] / 60 : defStart[0];
+        int defStartM = saved != null ? saved[0] % 60 : defStart[1];
+        int defDurH = getDefaultRefuerzoDurationHours(code);
 
         android.app.TimePickerDialog startDlg = new android.app.TimePickerDialog(this, (picker, sHour, sMin) -> {
             int startMin = sHour * 60 + sMin;
-            int defEndH = saved != null ? saved[1] / 60 : ((sHour + 8) % 24);
+            int defEndH = saved != null ? saved[1] / 60 : ((sHour + defDurH) % 24);
             int defEndM = saved != null ? saved[1] % 60 : sMin;
             android.app.TimePickerDialog endDlg = new android.app.TimePickerDialog(this, (p2, eHour, eMin) -> {
                 int endMin = eHour * 60 + eMin;
@@ -1267,8 +1289,10 @@ public class MainActivity extends AppCompatActivity {
             updateRefPreview.run();
 
             Runnable openEndPicker = () -> {
-                int defH = range[1] >= 0 ? range[1] / 60 : (range[0] >= 0 ? ((range[0] / 60 + 8) % 24) : 23);
-                int defM = range[1] >= 0 ? range[1] % 60 : (range[0] >= 0 ? range[0] % 60 : 0);
+                int defDurH = getDefaultRefuerzoDurationHours(fCode);
+                int[] defStart = getDefaultRefuerzoStart(date, fCode);
+                int defH = range[1] >= 0 ? range[1] / 60 : (range[0] >= 0 ? ((range[0] / 60 + defDurH) % 24) : ((defStart[0] + defDurH) % 24));
+                int defM = range[1] >= 0 ? range[1] % 60 : (range[0] >= 0 ? range[0] % 60 : defStart[1]);
                 new android.app.TimePickerDialog(this, (picker, hour, min) -> {
                     int chosenEnd = hour * 60 + min;
                     if (range[0] >= 0 && chosenEnd == range[0]) {
@@ -1290,8 +1314,9 @@ public class MainActivity extends AppCompatActivity {
             };
 
             btnStart.setOnClickListener(v -> {
-                int defH = range[0] >= 0 ? range[0] / 60 : 15;
-                int defM = range[0] >= 0 ? range[0] % 60 : 0;
+                int[] defStart = getDefaultRefuerzoStart(date, fCode);
+                int defH = range[0] >= 0 ? range[0] / 60 : defStart[0];
+                int defM = range[0] >= 0 ? range[0] % 60 : defStart[1];
                 new android.app.TimePickerDialog(this, (picker, hour, min) -> {
                     int chosenStart = hour * 60 + min;
                     if (range[1] >= 0 && chosenStart == range[1]) {
