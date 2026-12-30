@@ -1,5 +1,13 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.26 (build 117) — Ojo (`👁`) Exclusivo para Puntos y Productividad Variable — 2026-12-30
+- **Decisión de Lendo / Adrián (Opción B):** todos los conceptos ordinarios (festivos, domingos, sábados, tardes, noches, refuerzos, juicios y **`Productividad Lineal`**) se ven **sin código**.
+- **`MainActivity.java`:**
+  - `fmtMoney(double)` muestra siempre `PayAndPointsEngine.formatEuros(amount)`; `fmtPointMoney(double)` oculta euros de puntos/`Productividad Variable` cuando `!moneyUnlocked`.
+  - Tras el ojo **`👁`** (mismo hash SHA-256 + auto-bloqueo en `onStop()`) quedan ocultos únicamente: pastillas **`+1 / +1.5 / +2`** del calendario, contador **`Puntos ⓘ`** (`•••`) y su desglose, **`Productividad Variable`** (restada del total y barra visible mientras esté bloqueado), bloque `PRODUCTIVIDAD POR PUNTOS` en `showRatesBottomSheet()`, línea de puntos en `renderDayDetail()` / `showFestivesBreakdownSheet()` y puntos de refuerzos en `renderDayDetail()`.
+  - Al bloquear/desbloquear se refresca también `renderCalendarGrid()`.
+- **Versión:** `app/build.gradle` (`versionCode 117`, `versionName "0.7.26"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.26"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.25 (build 116) — Changelog Interno Compacto + Auto-bloqueo del Ojo en `onStop()` — 2026-12-30
 - **`MainActivity.java`:**
   - `showChangelogBottomSheet()` recortado a las **últimas 4 versiones** (`v0.7.25` → `v0.7.22`) para lectura ágil en móvil (y eliminada la mención antigua a *mini-escudo* que quedaba en `v0.7.16`). El historial completo sigue en `CHANGELOG.md`.

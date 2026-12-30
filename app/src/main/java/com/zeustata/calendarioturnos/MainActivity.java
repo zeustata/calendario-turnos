@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.25";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.26";
     private static final String MONEY_PIN_SHA256 = "1390be8dcd7a201c1d032cd0a4740e39f3cbd5216c54d0ea2c7f888685a06eec";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
@@ -276,6 +276,7 @@ public class MainActivity extends AppCompatActivity {
                 if (moneyUnlocked) {
                     moneyUnlocked = false;
                     updateMoneyEyeIcon();
+                    renderCalendarGrid();
                     renderStats();
                     if (selectedDate != null) renderDayDetail(selectedDate);
                 } else {
@@ -448,6 +449,7 @@ public class MainActivity extends AppCompatActivity {
         if (moneyUnlocked) {
             moneyUnlocked = false;
             updateMoneyEyeIcon();
+            renderCalendarGrid();
             renderStats();
             if (selectedDate != null) renderDayDetail(selectedDate);
         }
@@ -545,6 +547,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.26 (build 117) · 30/12/2026\n");
+        sb.append("• El botón de ojo (👁) ahora oculta únicamente los puntos y la Productividad Variable (+1/+1.5/+2, Puntos ⓘ, Productividad Variable y su bloque en tarifas). Festivos, tardes/noches, refuerzos, juicios y Productividad Lineal se ven siempre.\n\n");
+
         sb.append("v0.7.25 (build 116) · 30/12/2026\n");
         sb.append("• Changelog interno compacto: muestra ahora solo las 4 versiones más recientes para una lectura rápida en móvil.\n");
         sb.append("• Auto-bloqueo del ojo (👁): al salir de la app o pasar a segundo plano, los importes en € se ocultan solos.\n\n");
@@ -555,9 +560,6 @@ public class MainActivity extends AppCompatActivity {
         sb.append("v0.7.23 (build 114) · 30/12/2026\n");
         sb.append("• Actualización obligatoria: cuando haya internet y exista una versión nueva en GitHub, se requiere pulsar «Actualizar ahora» para continuar (sin conexión la app sigue funcionando con normalidad).\n");
         sb.append("• Selector de grupos: desglosados GA, GB, HA y HB en la sección «Próximamente» (5×2 · 4×3).\n\n");
-
-        sb.append("v0.7.22 (build 113) · 30/12/2026\n");
-        sb.append("• Añadido aviso visible de «App independiente y no oficial» e importes brutos orientativos (antes de IRPF) en el pie principal y en «Productividades aplicadas».\n\n");
         sb.append("Historial completo disponible en CHANGELOG.md.");
         tvBody.setText(sb.toString());
 
@@ -1547,6 +1549,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String fmtMoney(double amount) {
+        return PayAndPointsEngine.formatEuros(amount);
+    }
+
+    private String fmtPointMoney(double amount) {
         return moneyUnlocked ? PayAndPointsEngine.formatEuros(amount) : "•••,•• €";
     }
 
@@ -1575,8 +1581,8 @@ public class MainActivity extends AppCompatActivity {
         input.setPadding((int) (16 * d), (int) (14 * d), (int) (16 * d), (int) (14 * d));
 
         android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
-                .setTitle("Mostrar importes")
-                .setMessage("Introduce el código para visualizar los importes en €.")
+                .setTitle("Mostrar puntos")
+                .setMessage("Introduce el código para visualizar los puntos y la productividad.")
                 .setView(input)
                 .setNegativeButton("Cancelar", null)
                 .setPositiveButton("Desbloquear", (dialog, which) -> {
@@ -1584,6 +1590,7 @@ public class MainActivity extends AppCompatActivity {
                     if (MONEY_PIN_SHA256.equals(sha256Hex(entered))) {
                         moneyUnlocked = true;
                         updateMoneyEyeIcon();
+                        renderCalendarGrid();
                         renderStats();
                         if (selectedDate != null) renderDayDetail(selectedDate);
                         if (onUnlocked != null) onUnlocked.run();
@@ -1596,10 +1603,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showRatesBottomSheet() {
-        if (!moneyUnlocked) {
-            promptMoneyPin(this::showRatesBottomSheet);
-            return;
-        }
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         View sheet = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_rates, null);
         YearRates r = PayAndPointsEngine.getRatesForMonth(currentMonth.getYear(), currentMonth.getMonthValue());
@@ -1636,9 +1639,13 @@ public class MainActivity extends AppCompatActivity {
         appendRateRow(sb, "• Plus de Noche: ", fmtMoney(r.nightRate), cLabel, cTurnos);
 
         addHeader.accept("PRODUCTIVIDAD POR PUNTOS", cPuntos);
-        appendRateRow(sb, "• Valor del punto: ", fmtMoney(r.pointRate) + " / punto", cLabel, cPuntos);
-        appendRateRow(sb, "• Prolong.: ", "30–60m 0,5 p · +60m 1 p", cMuted, cLabel);
-        appendRateRow(sb, "• Jornada extra: ", "+4 h = 1 p", cMuted, cLabel);
+        if (moneyUnlocked) {
+            appendRateRow(sb, "• Valor del punto: ", fmtPointMoney(r.pointRate) + " / punto", cLabel, cPuntos);
+            appendRateRow(sb, "• Prolong.: ", "30–60m 0,5 p · +60m 1 p", cMuted, cLabel);
+            appendRateRow(sb, "• Jornada extra: ", "+4 h = 1 p", cMuted, cLabel);
+        } else {
+            appendRateRow(sb, "• Detalle: ", "Oculto (pulsa 👁 para desbloquear)", cMuted, cLabel);
+        }
 
         addHeader.accept("REFUERZOS (2027)", cRefuerzos);
         appendRateRow(sb, "• Normales (RN): ", "25,75 €/h (1,5×)", cLabel, cRefuerzos);
@@ -2290,7 +2297,7 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     TextView tvHoyRef = null;
-                    if (hasPoints) {
+                    if (hasPoints && moneyUnlocked) {
                         monthHasPoints = true;
                         final boolean drawRedStrike = !isPointActive;
                         final Paint redStrikePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -2470,7 +2477,7 @@ public class MainActivity extends AppCompatActivity {
                     sb.append(" · ").append(rangeStr)
                             .append(" (").append(com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.totalMinutes))
                             .append(" · ").append(fmtMoney(rc.totalAmount))
-                            .append(rc.points > 0 ? " · " + PayAndPointsEngine.formatPoints(rc.points) : "")
+                            .append(moneyUnlocked && rc.points > 0 ? " · " + PayAndPointsEngine.formatPoints(rc.points) : "")
                             .append(")");
                 } else {
                     sb.append(" · ").append(rangeStr);
@@ -2494,7 +2501,7 @@ public class MainActivity extends AppCompatActivity {
         }
         double pts = shift.isWorkDay() ? PayAndPointsEngine.getPointsForDate(date, currentGroup, shift) : 0.0;
         String provisionalReason = null;
-        if (pts > 0) {
+        if (pts > 0 && moneyUnlocked) {
             boolean active = (absenceCode == null);
             if (active) {
                 provisionalReason = PayAndPointsEngine.getProvisionalPointReason(date, shift);
@@ -2627,13 +2634,21 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        double grandTotalGross = pay.totalGross + juiciosAmount + refEuros;
+        double hiddenPointsAmt = 0.0;
+        if (!moneyUnlocked) {
+            if (currentMonth.getYear() >= 2027) {
+                if (pay.isPayoutMonth) hiddenPointsAmt += pay.payoutAmount;
+            } else {
+                hiddenPointsAmt += pay.pointsAmount;
+            }
+        }
+        double grandTotalGross = pay.totalGross + juiciosAmount + refEuros - hiddenPointsAmt;
 
-        tvPayTotal.setText(moneyUnlocked ? ("+" + fmtMoney(grandTotalGross)) : "+•••,•• €");
+        tvPayTotal.setText("+" + fmtMoney(grandTotalGross));
 
         if (llPayBar != null) {
             llPayBar.removeAllViews();
-            llPayBar.setVisibility(moneyUnlocked ? View.VISIBLE : View.GONE);
+            llPayBar.setVisibility(View.VISIBLE);
             double total = Math.max(0.01, grandTotalGross);
             addPayBarSegment(llPayBar, (float) (pay.holidaysAmount / total), "#FB923C");
             addPayBarSegment(llPayBar, (float) (pay.shiftsAmount / total), "#4ADE80");
@@ -2646,9 +2661,10 @@ public class MainActivity extends AppCompatActivity {
             if (currentMonth.getYear() >= 2027 && pay.isLinearPayoutMonth) {
                 addPayBarSegment(llPayBar, (float) (pay.linearPayoutAmount / total), "#38BDF8");
             }
-            double barPointsAmt = (currentMonth.getYear() >= 2027)
+            double barPointsAmt = !moneyUnlocked ? 0.0
+                    : ((currentMonth.getYear() >= 2027)
                     ? (pay.isPayoutMonth ? pay.payoutAmount : 0.0)
-                    : pay.pointsAmount;
+                    : pay.pointsAmount);
             addPayBarSegment(llPayBar, (float) (barPointsAmt / total), "#FDE047");
         }
 
@@ -2667,7 +2683,7 @@ public class MainActivity extends AppCompatActivity {
                     addPayRow(llPayRows, "#38BDF8", "Productividad Lineal", fmtMoney(pay.linearPayoutAmount), "#38BDF8");
                 }
                 if (pay.isPayoutMonth) {
-                    addPayRow(llPayRows, "#FDE047", "Productividad Variable", fmtMoney(pay.payoutAmount), "#FDE047");
+                    addPayRow(llPayRows, "#FDE047", "Productividad Variable", fmtPointMoney(pay.payoutAmount), "#FDE047");
                 }
             } else if (isDimmedHistoric) {
                 addPayRow(llPayRows, "#94A3B8", "ℹ️ Estimación orientativa · Histórico anterior", "", "#94A3B8");
@@ -2783,7 +2799,9 @@ public class MainActivity extends AppCompatActivity {
         appendRateRow(sb, "• Domingos (incl. sáb. / dom. ½): ", PayAndPointsEngine.formatCount(pay.effectiveSundays), cLabel, cFest);
         appendRateRow(sb, "• Festivos / Dobles / Patrón: ", PayAndPointsEngine.formatCount(pay.effectiveHolidays), cLabel, cFest);
         appendRateRow(sb, "• Total Festivos: ", PayAndPointsEngine.formatCount(totalFestives) + " (" + fmtMoney(pay.holidaysAmount) + ")", cLabel, cFest);
-        appendRateRow(sb, "• Puntos activos: ", PayAndPointsEngine.formatPoints(pay.activePoints) + " (" + fmtMoney(pay.pointsAmount) + ")", cLabel, cPts);
+        appendRateRow(sb, "• Puntos activos: ", moneyUnlocked
+                ? (PayAndPointsEngine.formatPoints(pay.activePoints) + " (" + fmtPointMoney(pay.pointsAmount) + ")")
+                : "••• (pulsa 👁)", cLabel, cPts);
 
         appendSectionHeader(sb, "DÍAS QUE SUMAN", cFest);
         if (pay.festiveBreakdown.isEmpty()) {
@@ -3287,7 +3305,13 @@ public class MainActivity extends AppCompatActivity {
 
     private View buildTriColorHolidayTile(PaySummary pay, boolean unified2027) {
         View.OnClickListener onFestives = v -> showFestivesBreakdownSheet(pay);
-        View.OnClickListener onPoints = v -> showPointsBreakdownSheet(pay);
+        View.OnClickListener onPoints = v -> {
+            if (!moneyUnlocked) {
+                promptMoneyPin(() -> showPointsBreakdownSheet(pay));
+                return;
+            }
+            showPointsBreakdownSheet(pay);
+        };
         View.OnClickListener onRefuerzos = v -> showRefuerzosBreakdownSheet();
         View.OnClickListener onJuicios = v -> showJuiciosBreakdownSheet();
         int totalRef = getMonthRefuerzosTotal();
@@ -3298,7 +3322,7 @@ public class MainActivity extends AppCompatActivity {
         return buildSegmentedKpiRow(
                 new String[]{
                         PayAndPointsEngine.formatCount(totalFestives),
-                        PayAndPointsEngine.formatPoints(pay.activePoints),
+                        moneyUnlocked ? PayAndPointsEngine.formatPoints(pay.activePoints) : "•••",
                         String.valueOf(totalRef),
                         String.valueOf(totalJui)
                 },

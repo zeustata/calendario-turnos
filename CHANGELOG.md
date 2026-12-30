@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.26 (build 117) — 2026-12-30
+- **Ojo (`👁`) enfocado solo en Puntos y Productividad Variable (`MainActivity.java`):**
+  - Festivos, domingos, sábados, tardes, noches, refuerzos, juicios y **`Productividad Lineal`** se muestran **siempre visibles** sin código (y **`Productividades aplicadas · Ver ▾`** abre directamente mostrando esos conceptos).
+  - El botón **`👁`** con código de 4 cifras (SHA-256) oculta **exclusivamente los puntos y la `Productividad Variable`** (pastillas `+1 / +1.5 / +2` del calendario, contador y ventana **`Puntos ⓘ`**, fila/barra de `Productividad Variable`, puntos en detalle del día/refuerzos y bloque `PRODUCTIVIDAD POR PUNTOS`). Al salir de la app (`onStop()`) se vuelve a ocultar solo.
+
 ## v0.7.25 (build 116) — 2026-12-30
 - **Changelog interno compacto (`MainActivity.java`):** la ventana de novedades muestra ahora únicamente las **4 versiones más recientes** (eliminado el muro de texto largo y referencias antiguas; el historial completo se mantiene en `CHANGELOG.md`).
 - **Auto-bloqueo del ojo (`👁`) en segundo plano (`MainActivity.java` → `onStop()`):** al salir de la app o cambiar a otra aplicación, los importes en `€` se ocultan automáticamente.
