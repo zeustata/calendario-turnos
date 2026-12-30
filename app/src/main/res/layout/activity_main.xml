@@ -56,7 +56,7 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    app:cardBackgroundColor="#1A5296"
+                    app:cardBackgroundColor="#063B6E"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="3dp"
                     app:strokeColor="#B3FACC15"
@@ -65,9 +65,9 @@
                     <ImageView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:contentDescription="Escudo Policía Local de Gijón"
+                        android:contentDescription="CalendarioDeTurno Gijón"
                         android:scaleType="centerCrop"
-                        android:src="@drawable/escudo_policia_gijon" />
+                        android:src="@drawable/icono_calendario_gijon" />
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 

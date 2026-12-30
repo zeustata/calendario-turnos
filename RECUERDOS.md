@@ -1,5 +1,11 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.20 (build 111) — Nueva Identidad Visual Propia de Gijón (Sin Escudos Oficiales) — 2026-12-30
+- **Motivo (blindaje legal / Ley 15):** eliminado el uso del escudo de la Policía Local de toda la interfaz, widget, launcher y PDF, evitando cualquier presunción de suplantación de organismo público o difusión malintencionada del APK. Tampoco se utiliza el escudo oficial del Ayuntamiento de Gijón.
+- **Nuevo icono 100 % propio (`Propuesta A3`):** calendario blanco/rojo con **`GIJÓN`**, cuadrícula de puntos de turno y silueta costera de la bahía de San Lorenzo, Santa Catalina y San Pedro al amanecer sobre el Cantábrico.
+- **Archivos actualizados:** nuevos PNGs `ic_launcher_calendario_gijon.png` y `icono_calendario_gijon.png` en `drawable-nodpi/`; referencias actualizadas en `ic_launcher.xml`, `ic_launcher_round.xml`, `activity_main.xml`, `widget_month.xml` y `AnnualPdfExporter.java` (`drawAppIcon`).
+- **Versión:** `app/build.gradle` (`versionCode 111`, `versionName "0.7.20"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.20"`, `CHANGELOG.md`.
+
 ## 📋 Especificación Guardada (sin implementar aún) — Grupos G y H (`5×2 / 4×3`) y `5×2` — 2026-12-30
 *Objetivo: preparar en cuanto Adrián confirme los 2 datos pendientes (sin prisa, pero sin pausa).*
 - **Imágenes recibidas en `Buzon_Telegram` (2026-12-30):**

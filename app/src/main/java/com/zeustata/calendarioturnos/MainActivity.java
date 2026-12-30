@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.19";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.20";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -516,6 +516,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.20 (build 111) · 30/12/2026\n");
+        sb.append("• Nueva identidad visual 100 % propia inspirada en Gijón (bahía de San Lorenzo, silueta de San Pedro y Santa Catalina y colores blanco/rojo/azul), sustituyendo el escudo anterior en el icono de la app, cabecera, widget 4×4 y anuario PDF.\n\n");
+
         sb.append("v0.7.19 (build 110) · 30/12/2026\n");
         sb.append("• En Prolongación (PR), el reloj de inicio se sitúa en la salida real del turno (M: 15:10 · T: 23:10 · N: 07:00) y el de fin en +4 h (mínimo por convenio).\n");
         sb.append("• En el resto de refuerzos (R / RE), el reloj arranca por defecto en 23:00 y termina a las 07:00 (+8 h).\n");

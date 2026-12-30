@@ -45,7 +45,7 @@
                 android:layout_marginEnd="5dp"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter"
-                android:src="@drawable/escudo_policia_gijon" />
+                android:src="@drawable/icono_calendario_gijon" />
 
             <TextView
                 android:id="@+id/widget_month_title"

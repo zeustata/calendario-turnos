@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.20 (build 111) — 2026-12-30
+- **Nueva identidad visual inspirada en Gijón (sin escudos oficiales):**
+  - Sustituido el escudo policial anterior por un icono 100 % propio (`Propuesta A3`: calendario blanco/rojo con **`GIJÓN`**, puntos de turno y silueta de la bahía de San Lorenzo, San Pedro y Santa Catalina sobre el Cantábrico).
+  - Aplicado de forma unificada en el icono de la app (`ic_launcher.xml` / `ic_launcher_round.xml`), cabecera (`activity_main.xml`), widget `4×4` (`widget_month.xml`) y anuario PDF (`AnnualPdfExporter.java`).
+
 ## v0.7.19 (build 110) — 2026-12-30
 - **Horas por defecto inteligentes en Refuerzos y Prolongación (`MainActivity.java`):**
   - En **`PR` (Prolongación):** inicio en la hora de salida del turno efectivo del día (`M`: `15:10`, `T`: `23:10`, `N`: `07:00`) y fin **`+4 horas`** (mínimo por convenio).

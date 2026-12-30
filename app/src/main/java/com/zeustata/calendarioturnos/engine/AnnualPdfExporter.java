@@ -91,7 +91,7 @@ public final class AnnualPdfExporter {
         }
 
         // Escudo oficial Policía Local de Gijón (recortado en medallón circular dorado)
-        drawPoliceShield(ctx, c, hx0 + 58f, hy0 + 60f, 44f);
+        drawAppIcon(ctx, c, hx0 + 58f, hy0 + 60f, 44f);
 
         // Títulos institucionales
         p.setTextAlign(Paint.Align.LEFT);
@@ -328,8 +328,8 @@ public final class AnnualPdfExporter {
         }
     }
 
-    private static void drawPoliceShield(Context ctx, Canvas c, float cx, float cy, float r) {
-        Bitmap bmp = BitmapFactory.decodeResource(ctx.getResources(), R.drawable.escudo_policia_gijon);
+    private static void drawAppIcon(Context ctx, Canvas c, float cx, float cy, float r) {
+        Bitmap bmp = BitmapFactory.decodeResource(ctx.getResources(), R.drawable.icono_calendario_gijon);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         if (bmp != null) {
             c.save();
