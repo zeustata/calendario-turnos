@@ -62,7 +62,7 @@ public final class GijonHolidaysEngine {
     /** Devuelve el nombre del festivo si la fecha es festivo en Gijón, o null si no lo es. */
     public static String getHolidayName(LocalDate date) {
         if (date == null) return null;
-        if (isPatronDay(date)) return "San Miguel (Patrón Policía Local)";
+        if (isPatronDay(date)) return "San Miguel (29 sep)";
         if (date.getMonthValue() == 12 && date.getDayOfMonth() == 24) return "Nochebuena";
         if (date.getMonthValue() == 12 && date.getDayOfMonth() == 31) return "Nochevieja";
         if (isDoubleHoliday(date)) {

@@ -71,34 +71,32 @@ public final class AnnualPdfExporter {
         borderP.setStrokeWidth(2f);
         c.drawRoundRect(new RectF(20f, 18f, W - 20f, H - 18f), 16f, 16f, borderP);
 
-        // Cabecera policial azul marino institucional
+        // Cabecera azul marino inspirada en el icono propio (A3)
         float hx0 = 36f, hy0 = 30f, hx1 = W - 36f, hy1 = 164f;
         p.setShader(new LinearGradient(hx0, hy0, hx1, hy1,
                 Color.parseColor("#0B192C"), Color.parseColor("#1B365D"), Shader.TileMode.CLAMP));
         c.drawRoundRect(new RectF(hx0, hy0, hx1, hy1), 16f, 16f, p);
         p.setShader(null);
 
-        // Franja de damero policial (azul / blanco) en el borde inferior de la cabecera
-        float sq = 14f;
-        float dameroY = hy1 - 18f;
-        int cols = (int) ((hx1 - hx0 - 32f) / sq);
-        for (int i = 0; i < cols; i++) {
-            float sx = hx0 + 16f + i * sq;
-            p.setColor((i % 2 == 0) ? Color.parseColor("#0284C7") : Color.WHITE);
-            c.drawRect(sx, dameroY, sx + sq, dameroY + 7f, p);
-            p.setColor((i % 2 == 0) ? Color.WHITE : Color.parseColor("#0284C7"));
-            c.drawRect(sx, dameroY + 7f, sx + sq, dameroY + 14f, p);
-        }
+        // Franja tricolor limpia (rojo / blanco / azul) a juego con el icono A3
+        float barX0 = hx0 + 16f, barX1 = hx1 - 16f, barY = hy1 - 14f, barH = 6f;
+        float barW = barX1 - barX0;
+        p.setColor(Color.parseColor("#DC2626"));
+        c.drawRect(barX0, barY, barX0 + barW / 3f, barY + barH, p);
+        p.setColor(Color.WHITE);
+        c.drawRect(barX0 + barW / 3f, barY, barX0 + (2f * barW) / 3f, barY + barH, p);
+        p.setColor(Color.parseColor("#0284C7"));
+        c.drawRect(barX0 + (2f * barW) / 3f, barY, barX1, barY + barH, p);
 
-        // Escudo oficial Policía Local de Gijón (recortado en medallón circular dorado)
+        // Icono propio de la app (recortado en medallón circular dorado)
         drawAppIcon(ctx, c, hx0 + 58f, hy0 + 60f, 44f);
 
-        // Títulos institucionales
+        // Títulos
         p.setTextAlign(Paint.Align.LEFT);
         p.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         p.setColor(Color.parseColor("#FACC15"));
         p.setTextSize(34f);
-        c.drawText("POLICÍA LOCAL DE GIJÓN", hx0 + 108f, hy0 + 54f, p);
+        c.drawText("CALENDARIO DE TURNO · GIJÓN", hx0 + 108f, hy0 + 54f, p);
 
         p.setColor(Color.WHITE);
         p.setTextSize(23f);
@@ -107,7 +105,7 @@ public final class AnnualPdfExporter {
         p.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL));
         p.setColor(Color.parseColor("#94A3B8"));
         p.setTextSize(15f);
-        c.drawText("CalendarioDeTurno Gijón · Cuadrante anual listo para imprimir", hx0 + 108f, hy0 + 114f, p);
+        c.drawText("Herramienta independiente · Cuadrante anual orientativo para imprimir", hx0 + 108f, hy0 + 114f, p);
 
         // Pastilla dorada protagonista con el Grupo a la derecha
         RectF badgeRect = new RectF(hx1 - 246f, hy0 + 26f, hx1 - 24f, hy0 + 104f);
@@ -292,7 +290,7 @@ public final class AnnualPdfExporter {
         p.setTextSize(13.5f);
         p.setColor(Color.parseColor("#334155"));
         c.drawText("Festivos Gijón " + year + ":  Antroxu (" + antroxu
-                + ")  ·  San Pedro (29 jun)  ·  Día de Asturias (8 sep)  ·  Patrón Policía Local (29 sep)  ·  Dobles (1 ene y 25 dic)",
+                + ")  ·  San Pedro (29 jun)  ·  Día de Asturias (8 sep)  ·  San Miguel (29 sep)  ·  Dobles (1 ene y 25 dic)",
                 56f, footTop + 50f, p);
 
         // Leyenda visual con cuadritos de color reales
@@ -301,7 +299,7 @@ public final class AnnualPdfExporter {
         drawLegendSwatch(c, 260f, ly, "#16A34A", "T = Tarde (14:50–23:10)");
         drawLegendSwatch(c, 456f, ly, "#312E81", "N = Noche (23:00–07:00)");
         drawLegendSwatch(c, 654f, ly, "#FFFFFF", "D = Descanso");
-        drawLegendSwatch(c, 815f, ly, "#FEF08A", "29-S Patrón / Festivos");
+        drawLegendSwatch(c, 815f, ly, "#FEF08A", "29-S / Festivos");
 
         doc.finishPage(page);
 
@@ -309,7 +307,7 @@ public final class AnnualPdfExporter {
             File dir = new File(ctx.getCacheDir(), "updates");
             if (!dir.exists()) dir.mkdirs();
             String safeGroup = group.name().replaceAll("[^A-Za-z0-9_]", "");
-            File outFile = new File(dir, "Anuario_Policia_Gijon_" + year + "_" + safeGroup + ".pdf");
+            File outFile = new File(dir, "Anuario_Turnos_Gijon_" + year + "_" + safeGroup + ".pdf");
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
                 doc.writeTo(fos);
             }
@@ -319,7 +317,7 @@ public final class AnnualPdfExporter {
             Intent share = new Intent(Intent.ACTION_SEND);
             share.setType("application/pdf");
             share.putExtra(Intent.EXTRA_STREAM, uri);
-            share.putExtra(Intent.EXTRA_SUBJECT, "Anuario Policía Local Gijón " + year + " · " + group.displayName);
+            share.putExtra(Intent.EXTRA_SUBJECT, "CalendarioDeTurno Gijón · Anuario " + year + " · " + group.displayName);
             share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             ctx.startActivity(Intent.createChooser(share, "Exportar o imprimir Anuario " + year));
         } catch (Exception e) {

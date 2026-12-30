@@ -29,7 +29,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:layout_marginBottom="14dp"
-        android:text="Policía Local de Gijón · Ciclos de 24 y 36 días"
+        android:text="Gijón · Ciclos de 24 y 36 días"
         android:textColor="@color/text_secondary"
         android:textSize="12sp" />
 

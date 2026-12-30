@@ -1,5 +1,11 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.21 (build 112) — Limpieza Completa de Textos y Damero Policial en PDF y UI — 2026-12-30
+- **`AnnualPdfExporter.java`:** Cabecera actualizada a **`CALENDARIO DE TURNO · GIJÓN`**, subtítulo *«Herramienta independiente · Cuadrante anual orientativo para imprimir»*, sustituido el damero policial por una franja tricolor (`#DC2626` / `#FFFFFF` / `#0284C7`) a juego con el icono A3, leyenda `San Miguel (29 sep)` y `29-S / Festivos`, archivo `Anuario_Turnos_Gijon_...` y asunto al compartir neutro.
+- **`bottom_sheet_groups.xml`:** Subtítulo actualizado a `Gijón · Ciclos de 24 y 36 días`.
+- **`GijonHolidaysEngine.java`:** `isPatronDay` devuelve `San Miguel (29 sep)`.
+- **Versión:** `app/build.gradle` (`versionCode 112`, `versionName "0.7.21"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.21"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.20 (build 111) — Nueva Identidad Visual Propia de Gijón (Sin Escudos Oficiales) — 2026-12-30
 - **Motivo (blindaje legal / Ley 15):** eliminado el uso del escudo de la Policía Local de toda la interfaz, widget, launcher y PDF, evitando cualquier presunción de suplantación de organismo público o difusión malintencionada del APK. Tampoco se utiliza el escudo oficial del Ayuntamiento de Gijón.
 - **Nuevo icono 100 % propio (`Propuesta A3`):** calendario blanco/rojo con **`GIJÓN`**, cuadrícula de puntos de turno y silueta costera de la bahía de San Lorenzo, Santa Catalina y San Pedro al amanecer sobre el Cantábrico.
@@ -32,8 +38,11 @@
   - **Régimen `5×2` (para cuando toque):**
     - **Verde (`1 p`):** Viernes (todos) y días laborables de periodos no lectivos.
     - **Amarillo (`2 p`):** Cabalgata de Reyes y Desfile de Carnaval; Semana Grande; **jornadas extraordinarias superiores a 4 horas (`2 p`)**.
+- **Subdivisión oficial en 4 subgrupos (confirmada por Lendo, 2026-12-30):**
+  - **Grupo `G`:** **`GA`** y **`GB`** (mismos días laborables que `G`, alternando viernes desde `15 ene 2027`).
+  - **Grupo `H`:** **`HA`** y **`HB`** (mismos días laborables que `H`, alternando viernes desde `8 ene 2027`).
 - **Pendiente de confirmar con Adrián antes de programar:**
-  1. **Reparto de `M` / `T`:** cómo se reparten o alternan `Mañana` y `Tarde` dentro de `G` y `H` (en los cuadrantes sale `M/T`).
+  1. **Reparto de `M` / `T`:** cómo se reparten o alternan `Mañana` (`07:00–15:00`) y `Tarde` (`15:00–23:00`) entre `GA`/`GB` y `HA`/`HB`.
   2. **Errata al pie de las imágenes `G` / `H`:** el pie dice *"Jornada extra de + de 4 horas = 1 punto"* (heredado de la plantilla `6×6`), mientras que la **hoja oficial** y Adrián indican **`2 puntos`** (amarillo) para `5×2-4×3` y `5×2`. *(Nota técnica: en `RefuerzoCalculator.java`, `PR` sigue igual `0 / 0,5 / 1,0 p` en todos los regímenes; en `R`/`RE` `> 4 h` habrá que parametrizar `1 p` para `6×6` y `2 p` para `5×2-4×3` / `5×2`).*
 
 ## ⭐ v0.7.19 (build 110) — Hora por Defecto en Prolongación (`PR`) + Horario Noche `23:00–07:00` — 2026-12-30

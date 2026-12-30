@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.20";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.21";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -516,6 +516,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.21 (build 112) · 30/12/2026\n");
+        sb.append("• Limpiados los últimos textos y el damero policial del anuario PDF, selector de grupos y leyenda de San Miguel; la cabecera del PDF luce ahora una franja tricolor (rojo / blanco / azul) a juego con el nuevo icono A3 y aclara que es una herramienta independiente de uso orientativo.\n\n");
+
         sb.append("v0.7.20 (build 111) · 30/12/2026\n");
         sb.append("• Nueva identidad visual 100 % propia inspirada en Gijón (bahía de San Lorenzo, silueta de San Pedro y Santa Catalina y colores blanco/rojo/azul), sustituyendo el escudo anterior en el icono de la app, cabecera, widget 4×4 y anuario PDF.\n\n");
 

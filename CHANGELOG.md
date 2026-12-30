@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.21 (build 112) — 2026-12-30
+- **Limpieza completa de textos y franja policial (`AnnualPdfExporter.java`, `bottom_sheet_groups.xml`, `GijonHolidaysEngine.java`):**
+  - Cabecera del anuario PDF actualizada a **`CALENDARIO DE TURNO · GIJÓN`** con subtítulo de *herramienta independiente*, franja tricolor limpia (`#DC2626` / `#FFFFFF` / `#0284C7`) a juego con el icono A3 en lugar del damero policial, archivo **`Anuario_Turnos_Gijon_...`** y asunto al compartir neutro.
+  - Sustituidos los textos restantes de *«Policía Local»* en la leyenda del PDF (`San Miguel (29 sep)`), el selector de grupos (`Gijón · Ciclos de 24 y 36 días`) y `GijonHolidaysEngine.java`.
+
 ## v0.7.20 (build 111) — 2026-12-30
 - **Nueva identidad visual inspirada en Gijón (sin escudos oficiales):**
   - Sustituido el escudo policial anterior por un icono 100 % propio (`Propuesta A3`: calendario blanco/rojo con **`GIJÓN`**, puntos de turno y silueta de la bahía de San Lorenzo, San Pedro y Santa Catalina sobre el Cantábrico).
