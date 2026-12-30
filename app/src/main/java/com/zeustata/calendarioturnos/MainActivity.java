@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.28";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.29";
     private static final String MONEY_PIN_SHA256 = "1390be8dcd7a201c1d032cd0a4740e39f3cbd5216c54d0ea2c7f888685a06eec";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
@@ -547,6 +547,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.29 (build 120) · 30/12/2026\n");
+        sb.append("• El botón de ojo (👁) vuelve a protegerlo TODO: con el ojo cerrado se ocultan todos los importes en € y los puntos/productividad (barra, desgloses y tarifas). Se vuelve a bloquear al salir de la app.\n\n");
+
         sb.append("v0.7.28 (build 119) · 30/12/2026\n");
         sb.append("• Pulido visual en móvil (360 px): la fila «Puntos del mes» | «XX,XX € (acum.)» cabe ahora en una sola línea limpia, y «Pluses brutos estimados» gana holgura junto al botón de ojo (👁).\n\n");
 
@@ -554,14 +557,7 @@ public class MainActivity extends AppCompatActivity {
         sb.append("• Al desbloquear el ojo (👁), en los meses de 2027+ que no son de cobro trimestral se añade ahora la fila informativa «Puntos del mes (cobro Abr/Jul/Oct/Ene)» con su importe acumulado.\n\n");
 
         sb.append("v0.7.26 (build 117) · 30/12/2026\n");
-        sb.append("• El botón de ojo (👁) ahora oculta únicamente los puntos y la Productividad Variable (+1/+1.5/+2, Puntos ⓘ, Productividad Variable y su bloque en tarifas). Festivos, tardes/noches, refuerzos, juicios y Productividad Lineal se ven siempre.\n\n");
-
-        sb.append("v0.7.25 (build 116) · 30/12/2026\n");
-        sb.append("• Changelog interno compacto: muestra ahora solo las 4 versiones más recientes para una lectura rápida en móvil.\n");
-        sb.append("• Auto-bloqueo del ojo (👁): al salir de la app o pasar a segundo plano, los importes en € se ocultan solos.\n\n");
-
-        sb.append("v0.7.24 (build 115) · 30/12/2026\n");
-        sb.append("• Añadido botón de ojo (👁) en «Pluses brutos estimados»: requiere código numérico de 4 cifras (SHA-256) para desbloquear en la sesión actual.\n\n");
+        sb.append("• Ojo (👁) con código SHA-256 y auto-bloqueo al pasar a segundo plano.\n\n");
         sb.append("Historial completo disponible en CHANGELOG.md.");
         tvBody.setText(sb.toString());
 
@@ -1551,7 +1547,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String fmtMoney(double amount) {
-        return PayAndPointsEngine.formatEuros(amount);
+        return moneyUnlocked ? PayAndPointsEngine.formatEuros(amount) : "•••,•• €";
     }
 
     private String fmtPointMoney(double amount) {
@@ -1583,8 +1579,8 @@ public class MainActivity extends AppCompatActivity {
         input.setPadding((int) (16 * d), (int) (14 * d), (int) (16 * d), (int) (14 * d));
 
         android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
-                .setTitle("Mostrar puntos")
-                .setMessage("Introduce el código para visualizar los puntos y la productividad.")
+                .setTitle("Mostrar importes y puntos")
+                .setMessage("Introduce el código para visualizar los importes en € y los puntos.")
                 .setView(input)
                 .setNegativeButton("Cancelar", null)
                 .setPositiveButton("Desbloquear", (dialog, which) -> {
@@ -1605,6 +1601,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showRatesBottomSheet() {
+        if (!moneyUnlocked) {
+            promptMoneyPin(this::showRatesBottomSheet);
+            return;
+        }
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         View sheet = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_rates, null);
         YearRates r = PayAndPointsEngine.getRatesForMonth(currentMonth.getYear(), currentMonth.getMonthValue());
@@ -2636,21 +2636,13 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        double hiddenPointsAmt = 0.0;
-        if (!moneyUnlocked) {
-            if (currentMonth.getYear() >= 2027) {
-                if (pay.isPayoutMonth) hiddenPointsAmt += pay.payoutAmount;
-            } else {
-                hiddenPointsAmt += pay.pointsAmount;
-            }
-        }
-        double grandTotalGross = pay.totalGross + juiciosAmount + refEuros - hiddenPointsAmt;
+        double grandTotalGross = pay.totalGross + juiciosAmount + refEuros;
 
-        tvPayTotal.setText("+" + fmtMoney(grandTotalGross));
+        tvPayTotal.setText(moneyUnlocked ? ("+" + fmtMoney(grandTotalGross)) : "+•••,•• €");
 
         if (llPayBar != null) {
             llPayBar.removeAllViews();
-            llPayBar.setVisibility(View.VISIBLE);
+            llPayBar.setVisibility(moneyUnlocked ? View.VISIBLE : View.GONE);
             double total = Math.max(0.01, grandTotalGross);
             addPayBarSegment(llPayBar, (float) (pay.holidaysAmount / total), "#FB923C");
             addPayBarSegment(llPayBar, (float) (pay.shiftsAmount / total), "#4ADE80");
@@ -2663,10 +2655,9 @@ public class MainActivity extends AppCompatActivity {
             if (currentMonth.getYear() >= 2027 && pay.isLinearPayoutMonth) {
                 addPayBarSegment(llPayBar, (float) (pay.linearPayoutAmount / total), "#38BDF8");
             }
-            double barPointsAmt = !moneyUnlocked ? 0.0
-                    : ((currentMonth.getYear() >= 2027)
+            double barPointsAmt = (currentMonth.getYear() >= 2027)
                     ? (pay.isPayoutMonth ? pay.payoutAmount : 0.0)
-                    : pay.pointsAmount);
+                    : pay.pointsAmount;
             addPayBarSegment(llPayBar, (float) (barPointsAmt / total), "#FDE047");
         }
 

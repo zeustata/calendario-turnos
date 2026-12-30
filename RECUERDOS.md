@@ -1,5 +1,11 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.29 (build 120) — Ojo (`👁`) Protege TODOS los Euros y Puntos (Opción A) — 2026-12-30
+- **`MainActivity.java` + `activity_main.xml`:**
+  - `fmtMoney(double)` y `fmtPointMoney(double)` devuelven `"•••,•• €"` cuando `!moneyUnlocked`.
+  - Con el ojo **`👁`** cerrado (por defecto y auto-bloqueado en `onStop()`): se ocultan **todos los `€`**, la barra `llPayBar`, `Productividades aplicadas · Ver ▾` (pide PIN), las pastillas **`+1 / +1.5 / +2`**, **`Puntos ⓘ`** (`•••` + pide PIN), `Puntos del mes` y los puntos en detalle/refuerzos. Con el código SHA-256 se muestra todo completo.
+- **Versión:** `app/build.gradle` (`versionCode 120`, `versionName "0.7.29"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.29"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.28 (build 119) — Pulido Visual 360 px en Fila «Puntos del mes» y Cabecera de Pluses — 2026-12-30
 - **`MainActivity.java`:** fila al desbloquear acortada a **`Puntos del mes`** | **`XX,XX € (acum.)`** (antes `Puntos del mes (cobro trim.)`, que saltaba a 2 líneas en 360 px).
 - **`activity_main.xml`:** `tv_pay_total` de `22sp` a `20sp` y padding/tamaño del botón `btn_toggle_money_eye` compactado para evitar saltos innecesarios en `PLUSES BRUTOS ESTIMADOS`.

@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.29 (build 120) — 2026-12-30
+- **Ojo (`👁`) protege TODOS los importes en `€` y los puntos (`MainActivity.java`, `activity_main.xml`):**
+  - Con el ojo cerrado (por defecto y al salir de la app en `onStop()`), quedan ocultos **todos los importes en `€`** (total, barra, filas, desgloses KPI, detalle del día y `Productividades aplicadas · Ver ▾`) **y todos los puntos/productividad** (`+1 / +1.5 / +2`, `Puntos ⓘ`, `Puntos del mes`, `Productividad Lineal/Variable`).
+  - Al introducir el código de 4 cifras (hash SHA-256), se desbloquea todo en la sesión actual.
+
 ## v0.7.28 (build 119) — 2026-12-30
 - **Pulido visual en 360 px (`MainActivity.java`, `activity_main.xml`):**
   - Acortada la etiqueta de la fila de puntos al desbloquear a **`Puntos del mes`** | **`XX,XX € (acum.)`** para que encaje siempre en una sola línea limpia.
