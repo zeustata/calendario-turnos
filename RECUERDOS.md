@@ -1,5 +1,11 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.24 (build 115) — Modo Discreto de Euros con Botón de Ojo (`👁`) y Código SHA-256 — 2026-12-30
+- **`activity_main.xml` (`btn_toggle_money_eye`) + `MainActivity.java`:**
+  - Los importes en `€` arrancan ocultos por defecto (`moneyUnlocked = false` en memoria; se vuelve a bloquear al reiniciar la app), mostrándose como `•••,•• €` en `tvPayTotal`, `llPayRows`, `renderDayDetail()`, `showPointsBreakdownSheet()`, `showRefuerzosBreakdownSheet()`, `showJuiciosBreakdownSheet()` y ocultando `llPayBar` mientras esté bloqueado.
+  - Al pulsar **`👁`** o **`Productividades aplicadas · Ver ▾`** bloqueado, se solicita el código numérico de 4 cifras validado contra su hash **SHA-256** (`MONEY_PIN_SHA256`, sin texto plano en el código). Al volver a pulsar el ojo abierto se bloquea de nuevo.
+- **Versión:** `app/build.gradle` (`versionCode 115`, `versionName "0.7.24"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.24"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.23 (build 114) — Actualización Obligatoria + Subgrupos `GA/GB/HA/HB` en «Próximamente» — 2026-12-30
 - **`AppUpdateManager.java`:** Si hay conexión y GitHub `releases/latest` confirma una versión superior, el aviso de actualización es obligatorio (`btnLater` oculto, `setCancelable(false)`, `setCanceledOnTouchOutside(false)`, ignora el enfriamiento de 24 h y no se cierra al abrir el instalador). Sin conexión, la app sigue abriendo normal. *(Aplica a partir de `v0.7.23`; versiones anteriores ya instaladas no se pueden bloquear en remoto).*
 - **`MainActivity.java`:** Sección atenuada actualizada a **`GRUPOS G / H (5×2 · 4×3) · PRÓXIMAMENTE`** con **`GA`**, **`GB`**, **`HA`** y **`HB`**.

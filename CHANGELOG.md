@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.24 (build 115) — 2026-12-30
+- **Modo discreto con botón de ojo (`👁`) y código de desbloqueo (`activity_main.xml`, `MainActivity.java`):**
+  - Los importes en `€` arrancan ocultos por defecto (`•••,•• €`) en el resumen económico, barra proporcional, desgloses KPI, detalle del día y `Productividades aplicadas`.
+  - Pulsar el botón **`👁`** junto al total solicita el código numérico de 4 cifras (verificado por hash SHA-256) para mostrar los importes; al volver a pulsarlo o reiniciar la app se ocultan de nuevo.
+
 ## v0.7.23 (build 114) — 2026-12-30
 - **Actualización obligatoria en `AppUpdateManager.java`:**
   - Cuando el móvil tiene conexión y GitHub confirma una versión nueva en `releases/latest`, la hoja de actualización se muestra sin botón *«Más tarde»* y no se puede cerrar (`setCancelable(false)` / `setCanceledOnTouchOutside(false)`): requiere pulsar **`Actualizar ahora`** (sin conexión, la app sigue funcionando con normalidad).

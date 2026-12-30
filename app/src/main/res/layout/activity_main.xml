@@ -592,10 +592,26 @@
                         android:id="@+id/tv_pay_total"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="+0,00 €"
+                        android:text="+•••,•• €"
                         android:textColor="#4ADE80"
                         android:textSize="22sp"
                         android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btn_toggle_money_eye"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_pill"
+                        android:clickable="true"
+                        android:contentDescription="Mostrar u ocultar importes"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingHorizontal="9dp"
+                        android:paddingVertical="5dp"
+                        android:text="👁"
+                        android:textColor="#E2E8F0"
+                        android:textSize="14sp" />
                 </LinearLayout>
 
                 <!-- Barra proporcional fina de reparto -->

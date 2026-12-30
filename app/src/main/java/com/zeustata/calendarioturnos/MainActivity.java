@@ -88,7 +88,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.23";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.24";
+    private static final String MONEY_PIN_SHA256 = "1390be8dcd7a201c1d032cd0a4740e39f3cbd5216c54d0ea2c7f888685a06eec";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -157,6 +158,8 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout llKpiRow1;
     private LinearLayout llKpiRow2;
     private TextView tvPayTotal;
+    private TextView btnToggleMoneyEye;
+    private boolean moneyUnlocked = false;
     private TextView tvPayBreakdown;
     private LinearLayout llPayBar;
     private LinearLayout llPayRows;
@@ -265,6 +268,21 @@ public class MainActivity extends AppCompatActivity {
         llKpiRow1 = findViewById(R.id.ll_kpi_row1);
         llKpiRow2 = findViewById(R.id.ll_kpi_row2);
         tvPayTotal = findViewById(R.id.tv_pay_total);
+        btnToggleMoneyEye = findViewById(R.id.btn_toggle_money_eye);
+        if (btnToggleMoneyEye != null) {
+            updateMoneyEyeIcon();
+            btnToggleMoneyEye.setOnClickListener(v -> {
+                hapticTick(v);
+                if (moneyUnlocked) {
+                    moneyUnlocked = false;
+                    updateMoneyEyeIcon();
+                    renderStats();
+                    if (selectedDate != null) renderDayDetail(selectedDate);
+                } else {
+                    promptMoneyPin(null);
+                }
+            });
+        }
         tvPayBreakdown = findViewById(R.id.tv_pay_breakdown);
         llPayBar = findViewById(R.id.ll_pay_bar);
         llPayRows = findViewById(R.id.ll_pay_rows);
@@ -516,6 +534,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.24 (build 115) · 30/12/2026\n");
+        sb.append("• Añadido botón de ojo (👁) en «Pluses brutos estimados»: los importes en € arrancan ocultos (•••,•• €) y requieren código numérico de 4 cifras para desbloquearse en la sesión actual.\n\n");
+
         sb.append("v0.7.23 (build 114) · 30/12/2026\n");
         sb.append("• Actualización obligatoria: cuando haya internet y exista una versión nueva en GitHub, se requiere pulsar «Actualizar ahora» para continuar (sin conexión la app sigue funcionando con normalidad).\n");
         sb.append("• Selector de grupos: desglosados GA, GB, HA y HB en la sección «Próximamente» (5×2 · 4×3).\n\n");
@@ -1294,7 +1315,7 @@ public class MainActivity extends AppCompatActivity {
                     tvRefCalc.setText(String.format(java.util.Locale.getDefault(),
                             "%s · %s%s · %.1f p",
                             com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(calc.totalMinutes),
-                            PayAndPointsEngine.formatEuros(calc.totalAmount),
+                            fmtMoney(calc.totalAmount),
                             extras.toString(),
                             calc.points));
                 }
@@ -1640,7 +1661,66 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void updateMoneyEyeIcon() {
+        if (btnToggleMoneyEye != null) {
+            btnToggleMoneyEye.setText(moneyUnlocked ? "🙈" : "👁");
+        }
+    }
+
+    private String fmtMoney(double amount) {
+        return moneyUnlocked ? PayAndPointsEngine.formatEuros(amount) : "•••,•• €";
+    }
+
+    private static String sha256Hex(String input) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] hash = md.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : hash) {
+                hex.append(String.format(java.util.Locale.ROOT, "%02x", b));
+            }
+            return hex.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void promptMoneyPin(Runnable onUnlocked) {
+        float d = getResources().getDisplayMetrics().density;
+        android.widget.EditText input = new android.widget.EditText(this);
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(4)});
+        input.setHint("Código de 4 cifras");
+        input.setGravity(Gravity.CENTER);
+        input.setTextSize(18f);
+        input.setPadding((int) (16 * d), (int) (14 * d), (int) (16 * d), (int) (14 * d));
+
+        android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
+                .setTitle("Mostrar importes")
+                .setMessage("Introduce el código para visualizar los importes en €.")
+                .setView(input)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Desbloquear", (dialog, which) -> {
+                    String entered = input.getText() != null ? input.getText().toString().trim() : "";
+                    if (MONEY_PIN_SHA256.equals(sha256Hex(entered))) {
+                        moneyUnlocked = true;
+                        updateMoneyEyeIcon();
+                        renderStats();
+                        if (selectedDate != null) renderDayDetail(selectedDate);
+                        if (onUnlocked != null) onUnlocked.run();
+                    } else {
+                        Toast.makeText(this, "Código incorrecto.", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .create();
+        dlg.show();
+    }
+
     private void showRatesBottomSheet() {
+        if (!moneyUnlocked) {
+            promptMoneyPin(this::showRatesBottomSheet);
+            return;
+        }
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         View sheet = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_rates, null);
         YearRates r = PayAndPointsEngine.getRatesForMonth(currentMonth.getYear(), currentMonth.getMonthValue());
@@ -1668,16 +1748,16 @@ public class MainActivity extends AppCompatActivity {
             sb.setSpan(new android.text.style.RelativeSizeSpan(0.92f), start, sb.length() - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         };
         addHeader.accept("TURNOS Y FESTIVOS", cTurnos);
-        appendRateRow(sb, "• Festivo / Domingo: ", PayAndPointsEngine.formatEuros(r.holidayRate), cLabel, cTurnos);
-        appendRateRow(sb, "• Sábado (" + satLabel + "): ", PayAndPointsEngine.formatEuros(r.saturdayRate), cLabel, cTurnos);
+        appendRateRow(sb, "• Festivo / Domingo: ", fmtMoney(r.holidayRate), cLabel, cTurnos);
+        appendRateRow(sb, "• Sábado (" + satLabel + "): ", fmtMoney(r.saturdayRate), cLabel, cTurnos);
         if (r.year >= 2027) {
-            appendRateRow(sb, "• Medio festivo (1 h noct.): ", PayAndPointsEngine.formatEuros(r.halfHolidayRate), cLabel, cTurnos);
+            appendRateRow(sb, "• Medio festivo (1 h noct.): ", fmtMoney(r.halfHolidayRate), cLabel, cTurnos);
         }
-        appendRateRow(sb, "• Plus de Tarde: ", PayAndPointsEngine.formatEuros(r.afternoonRate), cLabel, cTurnos);
-        appendRateRow(sb, "• Plus de Noche: ", PayAndPointsEngine.formatEuros(r.nightRate), cLabel, cTurnos);
+        appendRateRow(sb, "• Plus de Tarde: ", fmtMoney(r.afternoonRate), cLabel, cTurnos);
+        appendRateRow(sb, "• Plus de Noche: ", fmtMoney(r.nightRate), cLabel, cTurnos);
 
         addHeader.accept("PRODUCTIVIDAD POR PUNTOS", cPuntos);
-        appendRateRow(sb, "• Valor del punto: ", PayAndPointsEngine.formatEuros(r.pointRate) + " / punto", cLabel, cPuntos);
+        appendRateRow(sb, "• Valor del punto: ", fmtMoney(r.pointRate) + " / punto", cLabel, cPuntos);
         appendRateRow(sb, "• Prolong.: ", "30–60m 0,5 p · +60m 1 p", cMuted, cLabel);
         appendRateRow(sb, "• Jornada extra: ", "+4 h = 1 p", cMuted, cLabel);
 
@@ -2510,7 +2590,7 @@ public class MainActivity extends AppCompatActivity {
                 if (rc.active) {
                     sb.append(" · ").append(rangeStr)
                             .append(" (").append(com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.totalMinutes))
-                            .append(" · ").append(PayAndPointsEngine.formatEuros(rc.totalAmount))
+                            .append(" · ").append(fmtMoney(rc.totalAmount))
                             .append(rc.points > 0 ? " · " + PayAndPointsEngine.formatPoints(rc.points) : "")
                             .append(")");
                 } else {
@@ -2523,7 +2603,7 @@ public class MainActivity extends AppCompatActivity {
             if (JUI_COBRAR.equals(juicioCode)) {
                 double jRate = getJuicioRateForYear(date.getYear());
                 sb.append("\n● Juicio: Juicio a cobrar (JC · +")
-                        .append(PayAndPointsEngine.formatEuros(jRate)).append(")");
+                        .append(fmtMoney(jRate)).append(")");
             } else if (JUI_HORAS.equals(juicioCode)) {
                 sb.append("\n● Juicio: Juicio horas (JH · +").append(JUICIO_HOURS).append(" h)");
             } else {
@@ -2540,7 +2620,7 @@ public class MainActivity extends AppCompatActivity {
             if (active) {
                 provisionalReason = PayAndPointsEngine.getProvisionalPointReason(date, shift);
                 sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
-                        .append(" (+").append(PayAndPointsEngine.formatEuros(pts * PayAndPointsEngine.RATE_PER_POINT))
+                        .append(" (+").append(fmtMoney(pts * PayAndPointsEngine.RATE_PER_POINT))
                         .append(provisionalReason != null ? ")" : ") · Activo");
             } else {
                 sb.append("\n✦ Puntos: ").append(PayAndPointsEngine.formatPoints(pts))
@@ -2670,10 +2750,11 @@ public class MainActivity extends AppCompatActivity {
 
         double grandTotalGross = pay.totalGross + juiciosAmount + refEuros;
 
-        tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(grandTotalGross));
+        tvPayTotal.setText(moneyUnlocked ? ("+" + fmtMoney(grandTotalGross)) : "+•••,•• €");
 
         if (llPayBar != null) {
             llPayBar.removeAllViews();
+            llPayBar.setVisibility(moneyUnlocked ? View.VISIBLE : View.GONE);
             double total = Math.max(0.01, grandTotalGross);
             addPayBarSegment(llPayBar, (float) (pay.holidaysAmount / total), "#FB923C");
             addPayBarSegment(llPayBar, (float) (pay.shiftsAmount / total), "#4ADE80");
@@ -2700,14 +2781,14 @@ public class MainActivity extends AppCompatActivity {
 
         if (llPayRows != null) {
             llPayRows.removeAllViews();
-            addPayRow(llPayRows, "#FB923C", "Festivos, Dom. y Sáb.", PayAndPointsEngine.formatEuros(pay.holidaysAmount), "#F1F5F9");
-            addPayRow(llPayRows, "#4ADE80", "Tardes y Noches", PayAndPointsEngine.formatEuros(pay.shiftsAmount), "#F1F5F9");
+            addPayRow(llPayRows, "#FB923C", "Festivos, Dom. y Sáb.", fmtMoney(pay.holidaysAmount), "#F1F5F9");
+            addPayRow(llPayRows, "#4ADE80", "Tardes y Noches", fmtMoney(pay.shiftsAmount), "#F1F5F9");
             if (currentMonth.getYear() >= 2027) {
                 if (pay.isLinearPayoutMonth) {
-                    addPayRow(llPayRows, "#38BDF8", "Productividad Lineal", PayAndPointsEngine.formatEuros(pay.linearPayoutAmount), "#38BDF8");
+                    addPayRow(llPayRows, "#38BDF8", "Productividad Lineal", fmtMoney(pay.linearPayoutAmount), "#38BDF8");
                 }
                 if (pay.isPayoutMonth) {
-                    addPayRow(llPayRows, "#FDE047", "Productividad Variable", PayAndPointsEngine.formatEuros(pay.payoutAmount), "#FDE047");
+                    addPayRow(llPayRows, "#FDE047", "Productividad Variable", fmtMoney(pay.payoutAmount), "#FDE047");
                 }
             } else if (isDimmedHistoric) {
                 addPayRow(llPayRows, "#94A3B8", "ℹ️ Estimación orientativa · Histórico anterior", "", "#94A3B8");
@@ -2718,13 +2799,13 @@ public class MainActivity extends AppCompatActivity {
                 } else if (refWithTime == 0) {
                     addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ") (en pruebas)", "Falta horario", "#FCA5A5");
                 } else {
-                    String val = PayAndPointsEngine.formatEuros(refEuros)
+                    String val = fmtMoney(refEuros)
                             + (refMissingTime > 0 ? " (+" + refMissingTime + " sin hora)" : "");
                     addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ") (en pruebas)", val, "#FCA5A5");
                 }
             }
             if (cJc > 0) {
-                addPayRow(llPayRows, "#0284C7", "Juicios a cobrar (" + cJc + ")", PayAndPointsEngine.formatEuros(juiciosAmount), "#7DD3FC");
+                addPayRow(llPayRows, "#0284C7", "Juicios a cobrar (" + cJc + ")", fmtMoney(juiciosAmount), "#7DD3FC");
             }
             if (cJh > 0) {
                 addPayRow(llPayRows, "#38BDF8", "Juicios en horas (" + cJh + ")", "+" + juiciosHours + " h", "#7DD3FC");
@@ -2822,8 +2903,8 @@ public class MainActivity extends AppCompatActivity {
         appendRateRow(sb, "• Sábados (incl. viernes noche): ", PayAndPointsEngine.formatCount(pay.effectiveSaturdays), cLabel, cFest);
         appendRateRow(sb, "• Domingos (incl. sáb. / dom. ½): ", PayAndPointsEngine.formatCount(pay.effectiveSundays), cLabel, cFest);
         appendRateRow(sb, "• Festivos / Dobles / Patrón: ", PayAndPointsEngine.formatCount(pay.effectiveHolidays), cLabel, cFest);
-        appendRateRow(sb, "• Total Festivos: ", PayAndPointsEngine.formatCount(totalFestives) + " (" + PayAndPointsEngine.formatEuros(pay.holidaysAmount) + ")", cLabel, cFest);
-        appendRateRow(sb, "• Puntos activos: ", PayAndPointsEngine.formatPoints(pay.activePoints) + " (" + PayAndPointsEngine.formatEuros(pay.pointsAmount) + ")", cLabel, cPts);
+        appendRateRow(sb, "• Total Festivos: ", PayAndPointsEngine.formatCount(totalFestives) + " (" + fmtMoney(pay.holidaysAmount) + ")", cLabel, cFest);
+        appendRateRow(sb, "• Puntos activos: ", PayAndPointsEngine.formatPoints(pay.activePoints) + " (" + fmtMoney(pay.pointsAmount) + ")", cLabel, cPts);
 
         appendSectionHeader(sb, "DÍAS QUE SUMAN", cFest);
         if (pay.festiveBreakdown.isEmpty()) {
@@ -3086,23 +3167,23 @@ public class MainActivity extends AppCompatActivity {
         SpannableStringBuilder sb = new SpannableStringBuilder();
         appendSectionHeader(sb, "RESUMEN DE PUNTOS", cPts);
         appendRateRow(sb, "• Generados este mes: ",
-                PayAndPointsEngine.formatPoints(pay.activePoints) + " (" + PayAndPointsEngine.formatEuros(pay.pointsAmount) + ")", cLabel, cPts);
+                PayAndPointsEngine.formatPoints(pay.activePoints) + " (" + fmtMoney(pay.pointsAmount) + ")", cLabel, cPts);
         if (monthRefPts > 0) {
             appendRateRow(sb, "   · Cuadrante: ",
-                    PayAndPointsEngine.formatPoints(monthQuadPts) + " (" + PayAndPointsEngine.formatEuros(monthQuadPts * PayAndPointsEngine.RATE_PER_POINT) + ")", cMuted, cLabel);
+                    PayAndPointsEngine.formatPoints(monthQuadPts) + " (" + fmtMoney(monthQuadPts * PayAndPointsEngine.RATE_PER_POINT) + ")", cMuted, cLabel);
             appendRateRow(sb, "   · Refuerzos / prolong.: ",
-                    "+" + PayAndPointsEngine.formatPoints(monthRefPts) + " (" + PayAndPointsEngine.formatEuros(monthRefPts * PayAndPointsEngine.RATE_PER_POINT) + ")", cMuted, cRef);
+                    "+" + PayAndPointsEngine.formatPoints(monthRefPts) + " (" + fmtMoney(monthRefPts * PayAndPointsEngine.RATE_PER_POINT) + ")", cMuted, cRef);
         }
         if (currentMonth.getYear() >= 2027) {
             String[] qMonths = {"", "Ene–Mar · Abril", "Abr–Jun · Julio", "Jul–Sep · Octubre", "Oct–Dic · Enero"};
             appendRateRow(sb, "• Acumulado T" + pay.currentQuarter + " (" + qMonths[pay.currentQuarter] + "): ",
-                    PayAndPointsEngine.formatPoints(pay.quarterAccumulatedPoints) + " (" + PayAndPointsEngine.formatEuros(pay.quarterAccumulatedAmount) + ")", cLabel, cSky);
+                    PayAndPointsEngine.formatPoints(pay.quarterAccumulatedPoints) + " (" + fmtMoney(pay.quarterAccumulatedAmount) + ")", cLabel, cSky);
             if (pay.isPayoutMonth) {
                 appendRateRow(sb, "• Cobro este mes (" + pay.payoutQuarterLabel + "): ",
-                        PayAndPointsEngine.formatPoints(pay.payoutPoints) + " (" + PayAndPointsEngine.formatEuros(pay.payoutAmount) + ")", cLabel, cPts);
+                        PayAndPointsEngine.formatPoints(pay.payoutPoints) + " (" + fmtMoney(pay.payoutAmount) + ")", cLabel, cPts);
             }
         }
-        appendRateRow(sb, "• Valor por punto: ", PayAndPointsEngine.formatEuros(PayAndPointsEngine.RATE_PER_POINT), cLabel, cPts);
+        appendRateRow(sb, "• Valor por punto: ", fmtMoney(PayAndPointsEngine.RATE_PER_POINT), cLabel, cPts);
         if (pay.totalPossiblePoints <= 0) {
             appendSectionHeader(sb, "ESTADO", cMuted);
             if (currentMonth.getYear() < 2027) {
@@ -3205,25 +3286,25 @@ public class MainActivity extends AppCompatActivity {
                     if (rc.minutesAt15 > 0) hourParts.add(com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.minutesAt15) + " × 1,5");
                     if (rc.minutesAt20 > 0) hourParts.add(com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.minutesAt20) + " × 2");
                     appendRateRow(sb, "• Horas (" + String.join(" + ", hourParts) + "): ",
-                            PayAndPointsEngine.formatEuros(rc.hoursAmount), cLabel, cRef);
+                            fmtMoney(rc.hoursAmount), cLabel, cRef);
 
                     if (rc.nightVariableAmount > 0) {
                         appendRateRow(sb, "• " + rc.nightVariableLabel + " ("
                                 + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.nightMinutes) + "): ",
-                                "+" + PayAndPointsEngine.formatEuros(rc.nightVariableAmount), cLabel, cNight);
+                                "+" + fmtMoney(rc.nightVariableAmount), cLabel, cNight);
                     }
                     if (rc.afternoonVariableAmount > 0) {
                         appendRateRow(sb, "• " + rc.afternoonVariableLabel + " ("
                                 + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.afternoonMinutes) + "): ",
-                                "+" + PayAndPointsEngine.formatEuros(rc.afternoonVariableAmount), cLabel, Color.parseColor("#4ADE80"));
+                                "+" + fmtMoney(rc.afternoonVariableAmount), cLabel, Color.parseColor("#4ADE80"));
                     }
                     if (rc.festiveVariableAmount > 0) {
                         appendRateRow(sb, "• " + rc.festiveVariableLabel + " ("
                                 + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.festiveMinutes) + "): ",
-                                "+" + PayAndPointsEngine.formatEuros(rc.festiveVariableAmount), cLabel, cFest);
+                                "+" + fmtMoney(rc.festiveVariableAmount), cLabel, cFest);
                     }
                     appendRateRow(sb, "• Subtotal día: ",
-                            PayAndPointsEngine.formatEuros(rc.totalAmount)
+                            fmtMoney(rc.totalAmount)
                                     + String.format(java.util.Locale.getDefault(), " · %.1f p", rc.points),
                             cLabel, cPts);
                 } catch (Exception ignored) {
@@ -3239,7 +3320,7 @@ public class MainActivity extends AppCompatActivity {
                 String tail = missingTime > 0 ? " · " + missingTime + " sin horario" : "";
                 tvNote.setText(String.format(java.util.Locale.getDefault(),
                         "Total bruto 2027+ (en pruebas): %s · %.1f puntos%s.",
-                        PayAndPointsEngine.formatEuros(totalEuros), totalPts, tail));
+                        fmtMoney(totalEuros), totalPts, tail));
             }
         } else if (!is2027Plus) {
             tvNote.setText("Cálculo económico de refuerzos activo a partir de 2027.");
@@ -3304,7 +3385,7 @@ public class MainActivity extends AppCompatActivity {
             appendSectionHeader(sb, "RESUMEN (" + total + (total == 1 ? " JUICIO)" : " JUICIOS)"), cJui);
             if (cJc > 0) {
                 appendRateRow(sb, "• JC · A cobrar (" + cJc + "): ",
-                        "+" + PayAndPointsEngine.formatEuros(cJc * jRate), cLabel, cJui);
+                        "+" + fmtMoney(cJc * jRate), cLabel, cJui);
                 appendRateRow(sb, "   Días: ", String.join(", ", jcDays), cMuted, cLabel);
             }
             if (cJh > 0) {
@@ -3314,7 +3395,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         tvBody.setText(sb);
-        tvNote.setText("Tarifa " + currentMonth.getYear() + ": " + PayAndPointsEngine.formatEuros(jRate)
+        tvNote.setText("Tarifa " + currentMonth.getYear() + ": " + fmtMoney(jRate)
                 + " por juicio o " + JUICIO_HOURS + " h de compensación (se cobra en la nómina del mes siguiente).");
 
         dialog.setContentView(sheet);
