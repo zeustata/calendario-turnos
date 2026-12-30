@@ -1,5 +1,35 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## 📋 Especificación Guardada (sin implementar aún) — Grupos G y H (`5×2 / 4×3`) y `5×2` — 2026-12-30
+*Objetivo: preparar en cuanto Adrián confirme los 2 datos pendientes (sin prisa, pero sin pausa).*
+- **Imágenes recibidas en `Buzon_Telegram` (2026-12-30):**
+  - `captura_20261230_142436.jpg`: **Grupo G · 2027**
+  - `captura_20261230_142454.jpg`: **Grupo H · 2027**
+  - `captura_20261230_142512.jpg`: **Hoja oficial del algoritmo (`5×2-4×3` y `5×2`)**
+- **Horarios exactos (confirmados por Lendo, 2026-12-30) — para Anuario PDF y `PR` (Prolongación):**
+  - Solo tienen **Mañana (`M`)** y **Tarde (`T`)** (sin Noches).
+  - **Mañana (`M`):** **`07:00 – 15:00`** (salida `PR`: `15:00`, fin por defecto `+4 h`: `19:00`).
+  - **Tarde (`T`):** **`15:00 – 23:00`** (salida `PR`: `23:00`, fin por defecto `+4 h`: `03:00`).
+- **Ciclo `5×2 / 4×3` (Grupos G y H):**
+  - **Lunes a jueves no festivos:** trabajan ambos (`G` y `H`).
+  - **Sábados, domingos y festivos:** libran ambos (no están a turno, no trabajan festivos).
+  - **Viernes alternos (ciclo de 14 días, ancla `2027-01-08`):**
+    - **Grupo H:** trabaja viernes `8 ene 2027`, `22 ene`, `5 feb`, `19 feb`, ... (`floor(daysBetween(2027-01-08, date) / 7) % 2 == 0`).
+    - **Grupo G:** trabaja viernes `15 ene 2027`, `29 ene`, `12 feb`, `26 feb`, ... (`% 2 == 1`).
+  - **Nochebuena (`24 dic 2027`, viernes):** en el cuadrante la trabaja **H** (amarillo **`2 p`**, `M/T` sobre rojo).
+  - **Nochevieja (`31 dic 2027`, viernes):** en el cuadrante la trabaja **G** (amarillo **`2 p`**, `M/T` sobre rojo).
+- **Algoritmo oficial de puntos (`captura_20261230_142512.jpg`):**
+  - **Régimen `5×2 - 4×3` (Grupos G y H):**
+    - **Verde (`1 p` · mayor actividad):** Días laborables de periodos no lectivos, excepto viernes.
+    - **Azul (`1,5 p` · gran actividad):** Viernes (excepto periodos no lectivos) y días laborales de la Semana Santa (`22–24 mar` en 2027).
+    - **Amarillo (`2 p` · extraordinaria actividad):** Viernes de periodos no lectivos; Cabalgata de Reyes (`5 ene`), Desfile de Carnaval (`8 feb`) y puentes festivos (`11 oct`, `7 dic`); Semana Grande (`9–13 ago`), Nochebuena (`24 dic`, H) y Nochevieja (`31 dic`, G); **jornadas extraordinarias superiores a 4 horas (`2 p`)**.
+  - **Régimen `5×2` (para cuando toque):**
+    - **Verde (`1 p`):** Viernes (todos) y días laborables de periodos no lectivos.
+    - **Amarillo (`2 p`):** Cabalgata de Reyes y Desfile de Carnaval; Semana Grande; **jornadas extraordinarias superiores a 4 horas (`2 p`)**.
+- **Pendiente de confirmar con Adrián antes de programar:**
+  1. **Reparto de `M` / `T`:** cómo se reparten o alternan `Mañana` y `Tarde` dentro de `G` y `H` (en los cuadrantes sale `M/T`).
+  2. **Errata al pie de las imágenes `G` / `H`:** el pie dice *"Jornada extra de + de 4 horas = 1 punto"* (heredado de la plantilla `6×6`), mientras que la **hoja oficial** y Adrián indican **`2 puntos`** (amarillo) para `5×2-4×3` y `5×2`. *(Nota técnica: en `RefuerzoCalculator.java`, `PR` sigue igual `0 / 0,5 / 1,0 p` en todos los regímenes; en `R`/`RE` `> 4 h` habrá que parametrizar `1 p` para `6×6` y `2 p` para `5×2-4×3` / `5×2`).*
+
 ## ⭐ v0.7.19 (build 110) — Hora por Defecto en Prolongación (`PR`) + Horario Noche `23:00–07:00` — 2026-12-30
 - **Corrección oficial de horario (Lendo, 2026-12-30):** el turno de Noche (`N`) es **`23:00 – 07:00`** (no `07:10`). Actualizados `AnnualPdfExporter.java` y la referencia en `RECUERDOS.md`.
 - **`MainActivity.java`:** Añadidos `getDefaultRefuerzoStart(date, code)` y `getDefaultRefuerzoDurationHours(code)`:
