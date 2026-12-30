@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.27";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.28";
     private static final String MONEY_PIN_SHA256 = "1390be8dcd7a201c1d032cd0a4740e39f3cbd5216c54d0ea2c7f888685a06eec";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
@@ -547,6 +547,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.28 (build 119) · 30/12/2026\n");
+        sb.append("• Pulido visual en móvil (360 px): la fila «Puntos del mes» | «XX,XX € (acum.)» cabe ahora en una sola línea limpia, y «Pluses brutos estimados» gana holgura junto al botón de ojo (👁).\n\n");
+
         sb.append("v0.7.27 (build 118) · 30/12/2026\n");
         sb.append("• Al desbloquear el ojo (👁), en los meses de 2027+ que no son de cobro trimestral se añade ahora la fila informativa «Puntos del mes (cobro Abr/Jul/Oct/Ene)» con su importe acumulado.\n\n");
 
@@ -2684,7 +2687,7 @@ public class MainActivity extends AppCompatActivity {
                 if (pay.isPayoutMonth) {
                     addPayRow(llPayRows, "#FDE047", "Productividad Variable", fmtPointMoney(pay.payoutAmount), "#FDE047");
                 } else if (moneyUnlocked && pay.activePoints > 0) {
-                    addPayRow(llPayRows, "#FDE047", "Puntos del mes (cobro trim.)",
+                    addPayRow(llPayRows, "#FDE047", "Puntos del mes",
                             fmtPointMoney(pay.pointsAmount) + " (acum.)", "#FDE047");
                 }
             } else if (isDimmedHistoric) {

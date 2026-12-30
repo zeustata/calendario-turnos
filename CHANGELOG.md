@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.28 (build 119) — 2026-12-30
+- **Pulido visual en 360 px (`MainActivity.java`, `activity_main.xml`):**
+  - Acortada la etiqueta de la fila de puntos al desbloquear a **`Puntos del mes`** | **`XX,XX € (acum.)`** para que encaje siempre en una sola línea limpia.
+  - Ajustado `tv_pay_total` (`20sp`) y padding del botón **`👁`** para dar holgura al título `PLUSES BRUTOS ESTIMADOS`.
+
 ## v0.7.27 (build 118) — 2026-12-30
 - **Fila de puntos visibles al desbloquear en meses no trimestrales (`MainActivity.java`):**
   - Al introducir el código en el ojo **`👁`**, en los meses de 2027+ que no son de cobro trimestral (`Ene`, `Feb`, `Mar`, `May`, `Jun`, `Ago`, `Sep`, `Nov`, `Dic`) se añade ahora la fila **`Puntos del mes (cobro trim.)`** con su importe acumulado (sin duplicarlo en el total mensual, porque se liquida en `Abr / Jul / Oct / Ene`).

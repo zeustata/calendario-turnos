@@ -1,5 +1,10 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.28 (build 119) — Pulido Visual 360 px en Fila «Puntos del mes» y Cabecera de Pluses — 2026-12-30
+- **`MainActivity.java`:** fila al desbloquear acortada a **`Puntos del mes`** | **`XX,XX € (acum.)`** (antes `Puntos del mes (cobro trim.)`, que saltaba a 2 líneas en 360 px).
+- **`activity_main.xml`:** `tv_pay_total` de `22sp` a `20sp` y padding/tamaño del botón `btn_toggle_money_eye` compactado para evitar saltos innecesarios en `PLUSES BRUTOS ESTIMADOS`.
+- **Versión:** `app/build.gradle` (`versionCode 119`, `versionName "0.7.28"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.28"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.27 (build 118) — Fila «Puntos del mes (cobro trim.)» al Desbloquear el Ojo — 2026-12-30
 - **`MainActivity.java` (`renderStats()`):** en meses 2027+ sin cobro trimestral (`!pay.isPayoutMonth`), cuando `moneyUnlocked == true` y `pay.activePoints > 0`, se añade en `llPayRows` la fila **`Puntos del mes (cobro trim.)`** | `fmtPointMoney(pay.pointsAmount) + " (acum.)"` en `#FDE047` (sin sumarla al total del mes `tvPayTotal` para no duplicar con `Abr/Jul/Oct/Ene`).
 - **Versión:** `app/build.gradle` (`versionCode 118`, `versionName "0.7.27"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.27"`, `CHANGELOG.md`.
