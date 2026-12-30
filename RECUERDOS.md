@@ -1,5 +1,10 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.23 (build 114) — Actualización Obligatoria + Subgrupos `GA/GB/HA/HB` en «Próximamente» — 2026-12-30
+- **`AppUpdateManager.java`:** Si hay conexión y GitHub `releases/latest` confirma una versión superior, el aviso de actualización es obligatorio (`btnLater` oculto, `setCancelable(false)`, `setCanceledOnTouchOutside(false)`, ignora el enfriamiento de 24 h y no se cierra al abrir el instalador). Sin conexión, la app sigue abriendo normal. *(Aplica a partir de `v0.7.23`; versiones anteriores ya instaladas no se pueden bloquear en remoto).*
+- **`MainActivity.java`:** Sección atenuada actualizada a **`GRUPOS G / H (5×2 · 4×3) · PRÓXIMAMENTE`** con **`GA`**, **`GB`**, **`HA`** y **`HB`**.
+- **Versión:** `app/build.gradle` (`versionCode 114`, `versionName "0.7.23"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.23"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.22 (build 113) — Aviso Visible «App Independiente y No Oficial» — 2026-12-30
 - **`activity_main.xml` (`tv_unofficial_disclaimer`) + `MainActivity.java` (`showRatesBottomSheet()`):**
   - Añadido el aviso *«App independiente y no oficial · Importes brutos orientativos (antes de IRPF). Prevalecen siempre la nómina y el cuadrante oficiales.»* tanto en el pie de la pantalla principal como al pie de **`Ver más`** (Ley 15/16).

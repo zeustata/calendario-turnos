@@ -1,5 +1,11 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.23 (build 114) — 2026-12-30
+- **Actualización obligatoria en `AppUpdateManager.java`:**
+  - Cuando el móvil tiene conexión y GitHub confirma una versión nueva en `releases/latest`, la hoja de actualización se muestra sin botón *«Más tarde»* y no se puede cerrar (`setCancelable(false)` / `setCanceledOnTouchOutside(false)`): requiere pulsar **`Actualizar ahora`** (sin conexión, la app sigue funcionando con normalidad).
+- **Selector de grupos (`MainActivity.java`):**
+  - Actualizada la sección atenuada **`GRUPOS G / H (5×2 · 4×3) · PRÓXIMAMENTE`** mostrando los 4 subgrupos: **`GA`**, **`GB`**, **`HA`** y **`HB`**.
+
 ## v0.7.22 (build 113) — 2026-12-30
 - **Aviso visible de herramienta no oficial (`activity_main.xml`, `MainActivity.java`):**
   - Añadido descargo discreto al pie de la pantalla principal y en el panel **`Ver más`**: *«App independiente y no oficial · Importes brutos orientativos (antes de IRPF). Prevalecen siempre la nómina y el cuadrante oficiales.»*

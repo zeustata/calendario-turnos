@@ -110,10 +110,6 @@ public final class AppUpdateManager {
                     listener.onUpdateAvailable(info);
                 }
 
-                if (!manualCheck && isRecentlyDismissed(activity, info.versionName)) {
-                    return;
-                }
-
                 showUpdateSheet(activity, info);
             });
         });
@@ -257,12 +253,11 @@ public final class AppUpdateManager {
         nowBg.setColor(Color.parseColor("#10B981"));
         btnNow.setBackground(nowBg);
 
-        final File[] downloadedApk = {null};
+        btnLater.setVisibility(View.GONE);
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
 
-        btnLater.setOnClickListener(v -> {
-            markDismissed(activity, info.versionName);
-            dialog.dismiss();
-        });
+        final File[] downloadedApk = {null};
 
         btnNow.setOnClickListener(v -> {
             if (downloadedApk[0] != null && downloadedApk[0].exists()) {
@@ -299,9 +294,6 @@ public final class AppUpdateManager {
                     pbDownload.setIndeterminate(false);
                     pbDownload.setProgress(100);
                     tvStatus.setText("Descarga completada. Abriendo instalador…");
-                    dialog.setCancelable(true);
-                    btnLater.setEnabled(true);
-                    btnLater.setAlpha(1f);
                     btnNow.setEnabled(true);
                     btnNow.setAlpha(1f);
                     btnNow.setText("Instalar ahora");
@@ -310,9 +302,6 @@ public final class AppUpdateManager {
 
                 @Override
                 public void onError(String message) {
-                    dialog.setCancelable(true);
-                    btnLater.setEnabled(true);
-                    btnLater.setAlpha(1f);
                     btnNow.setEnabled(true);
                     btnNow.setAlpha(1f);
                     btnNow.setText("Reintentar");
@@ -457,8 +446,5 @@ public final class AppUpdateManager {
         installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         activity.startActivity(installIntent);
-        if (dialog != null && dialog.isShowing()) {
-            dialog.dismiss();
-        }
     }
 }

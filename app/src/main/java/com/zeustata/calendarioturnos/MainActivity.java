@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.22";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.23";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -516,6 +516,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.23 (build 114) · 30/12/2026\n");
+        sb.append("• Actualización obligatoria: cuando haya internet y exista una versión nueva en GitHub, se requiere pulsar «Actualizar ahora» para continuar (sin conexión la app sigue funcionando con normalidad).\n");
+        sb.append("• Selector de grupos: desglosados GA, GB, HA y HB en la sección «Próximamente» (5×2 · 4×3).\n\n");
+
         sb.append("v0.7.22 (build 113) · 30/12/2026\n");
         sb.append("• Añadido aviso visible de «App independiente y no oficial» e importes brutos orientativos (antes de IRPF) en el pie principal y en «Ver más».\n\n");
 
@@ -1766,7 +1770,7 @@ public class MainActivity extends AppCompatActivity {
             LinearLayout rootGroups = (LinearLayout) sheet;
             float d = getResources().getDisplayMetrics().density;
             TextView tvSoon = new TextView(this);
-            tvSoon.setText("GRUPOS G / H (M/T) · PRÓXIMAMENTE");
+            tvSoon.setText("GRUPOS G / H (5×2 · 4×3) · PRÓXIMAMENTE");
             tvSoon.setTextColor(Color.parseColor("#94A3B8"));
             tvSoon.setTextSize(11f);
             tvSoon.setTypeface(null, Typeface.BOLD);
@@ -1778,7 +1782,7 @@ public class MainActivity extends AppCompatActivity {
             rootGroups.addView(tvSoon);
 
             ChipGroup cgSoon = new ChipGroup(this);
-            String[] soonGroups = {"Grupo G", "Grupo H"};
+            String[] soonGroups = {"GA", "GB", "HA", "HB"};
             for (String sg : soonGroups) {
                 Chip chip = new Chip(this);
                 chip.setText(sg);
