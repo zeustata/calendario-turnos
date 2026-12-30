@@ -1,5 +1,10 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.18 (build 109) — 2026-12-30
+- **Refuerzos sumados al total mensual (`MainActivity.java`):**
+  - Los importes de Refuerzos y Prolongaciones (2027+) se calculan ahora antes de `grandTotalGross` en `renderStats()` y se suman automáticamente al total de **Pluses brutos estimados (`tvPayTotal`)**.
+  - Añadido el segmento rojo (`#DC2626`) de Refuerzos en la barra mensual `llPayBar` cuando hay importe positivo. Se mantiene la etiqueta `(en pruebas)` en la fila `Refuerzos (N) (en pruebas)`.
+
 ## v0.7.17 (build 108) — 2026-12-29
 - **Puntos de Refuerzos y Prolongaciones integrados (`MainActivity.java`):**
   - Los puntos generados por Refuerzos (`> 4 h = 1,0 p`) y Prolongaciones (`31–60 min = 0,5 p`, `> 60 min = 1,0 p`) en 2027+ se suman ahora automáticamente al KPI **`Puntos ⓘ`**, al acumulado del trimestre y al cobro de **Productividad Variable** (Abr / Jul / Oct / Ene).

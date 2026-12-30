@@ -1,5 +1,14 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.18 (build 109) — Euros de Refuerzos Sumados a «Pluses brutos estimados» — 2026-12-30
+- **Confirmación de Adrián (2026-12-30):** el cálculo de refuerzos está bien; lo único que faltaba era sumarlo al total de **Pluses brutos estimados**.
+- **`MainActivity.java` (`renderStats()`):**
+  - Movido el cálculo de `totalRef`, `refEuros`, `refWithTime` y `refMissingTime` antes de `grandTotalGross`.
+  - `grandTotalGross = pay.totalGross + juiciosAmount + refEuros` (solo 2027+, donde `RefuerzoCalculator` está activo).
+  - Añadido segmento rojo (`#DC2626`) en `llPayBar` cuando `refEuros > 0`.
+  - Mantenida la etiqueta **`(en pruebas)`** en `Refuerzos (N) (en pruebas)` por indicación de Lendo.
+- **Versión:** `app/build.gradle` (`versionCode 109`, `versionName "0.7.18"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.18"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.17 (build 108) — Puntos de Refuerzos y Prolongaciones Conectados a `Puntos ⓘ` y Trimestre — 2026-12-29
 - **`MainActivity.java`:**
   - Añadido `sumRefuerzoPointsRange(start, end)` para sumar los puntos activos (`RefuerzoCalculator`) de refuerzos (`> 4 h = 1,0 p`) y prolongaciones (`31–60 min = 0,5 p`, `> 60 min = 1,0 p`) en 2027+.

@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.17";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.18";
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -516,6 +516,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.18 (build 109) · 30/12/2026\n");
+        sb.append("• Los importes de Refuerzos y Prolongaciones (2027+, en pruebas) se suman ahora automáticamente al total de «Pluses brutos estimados» y añaden su segmento rojo (#DC2626) en la barra mensual.\n\n");
+
         sb.append("v0.7.17 (build 108) · 29/12/2026\n");
         sb.append("• Puntos de Refuerzos (>4 h = 1 p) y Prolongaciones (31–60 m = 0,5 p · >60 m = 1 p) conectados al KPI «Puntos ⓘ», al acumulado trimestral y al cobro de Productividad Variable, con desglose separado entre Cuadrante y Refuerzos/Prolong.\n\n");
 
@@ -2600,7 +2603,34 @@ public class MainActivity extends AppCompatActivity {
         int cJh = countMonthJuiciosByCode(JUI_HORAS);
         double juiciosAmount = cJc * getJuicioRateForYear(currentMonth.getYear());
         int juiciosHours = cJh * JUICIO_HOURS;
-        double grandTotalGross = pay.totalGross + juiciosAmount;
+
+        int totalRef = getMonthRefuerzosTotal();
+        double refEuros = 0.0;
+        int refWithTime = 0;
+        int refMissingTime = 0;
+        boolean is2027PlusRef = currentMonth.getYear() >= com.zeustata.calendarioturnos.engine.RefuerzoCalculator.MIN_ACTIVE_YEAR;
+        if (totalRef > 0 && is2027PlusRef) {
+            String ymP = currentMonth.toString() + "-";
+            for (Map.Entry<String, String> e : dayRefuerzos.entrySet()) {
+                if (!e.getKey().startsWith(ymP)) continue;
+                int[] rng = getRefuerzoTimeRange(e.getKey());
+                if (rng == null) {
+                    refMissingTime++;
+                    continue;
+                }
+                try {
+                    LocalDate rd = LocalDate.parse(e.getKey());
+                    com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result rc =
+                            com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, e.getValue(), rng[0], rng[1]);
+                    if (rc.active) {
+                        refWithTime++;
+                        refEuros += rc.totalAmount;
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
+
+        double grandTotalGross = pay.totalGross + juiciosAmount + refEuros;
 
         tvPayTotal.setText("+" + PayAndPointsEngine.formatEuros(grandTotalGross));
 
@@ -2609,6 +2639,9 @@ public class MainActivity extends AppCompatActivity {
             double total = Math.max(0.01, grandTotalGross);
             addPayBarSegment(llPayBar, (float) (pay.holidaysAmount / total), "#FB923C");
             addPayBarSegment(llPayBar, (float) (pay.shiftsAmount / total), "#4ADE80");
+            if (refEuros > 0) {
+                addPayBarSegment(llPayBar, (float) (refEuros / total), "#DC2626");
+            }
             if (juiciosAmount > 0) {
                 addPayBarSegment(llPayBar, (float) (juiciosAmount / total), "#0284C7");
             }
@@ -2641,39 +2674,14 @@ public class MainActivity extends AppCompatActivity {
             } else if (isDimmedHistoric) {
                 addPayRow(llPayRows, "#94A3B8", "ℹ️ Estimación orientativa · Histórico anterior", "", "#94A3B8");
             }
-            int totalRef = getMonthRefuerzosTotal();
             if (totalRef > 0) {
-                double refEuros = 0.0;
-                double refPts = 0.0;
-                int withTime = 0;
-                int missingTime = 0;
-                boolean is2027Plus = currentMonth.getYear() >= com.zeustata.calendarioturnos.engine.RefuerzoCalculator.MIN_ACTIVE_YEAR;
-                String ymP = currentMonth.toString() + "-";
-                for (Map.Entry<String, String> e : dayRefuerzos.entrySet()) {
-                    if (!e.getKey().startsWith(ymP)) continue;
-                    int[] rng = getRefuerzoTimeRange(e.getKey());
-                    if (rng == null) {
-                        missingTime++;
-                        continue;
-                    }
-                    try {
-                        LocalDate rd = LocalDate.parse(e.getKey());
-                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result rc =
-                                com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, e.getValue(), rng[0], rng[1]);
-                        if (rc.active) {
-                            withTime++;
-                            refEuros += rc.totalAmount;
-                            refPts += rc.points;
-                        }
-                    } catch (Exception ignored) {}
-                }
-                if (!is2027Plus) {
+                if (!is2027PlusRef) {
                     addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ") (en pruebas)", "Sin cálculo (2026)", "#FCA5A5");
-                } else if (withTime == 0) {
+                } else if (refWithTime == 0) {
                     addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ") (en pruebas)", "Falta horario", "#FCA5A5");
                 } else {
                     String val = PayAndPointsEngine.formatEuros(refEuros)
-                            + (missingTime > 0 ? " (+" + missingTime + " sin hora)" : "");
+                            + (refMissingTime > 0 ? " (+" + refMissingTime + " sin hora)" : "");
                     addPayRow(llPayRows, "#DC2626", "Refuerzos (" + totalRef + ") (en pruebas)", val, "#FCA5A5");
                 }
             }
