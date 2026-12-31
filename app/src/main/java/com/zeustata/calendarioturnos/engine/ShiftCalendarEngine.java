@@ -39,19 +39,29 @@ public final class ShiftCalendarEngine {
         AP_3TURNOS("AP_3TURNOS", "3 Turnos · AP", true, LocalDate.of(2026, 5, 1)),
         BN_3TURNOS("BN_3TURNOS", "3 Turnos · BN", true, LocalDate.of(2026, 5, 7)),
         BP_3TURNOS("BP_3TURNOS", "3 Turnos · BP", true, LocalDate.of(2026, 5, 13)),
-        CN_3TURNOS("CN_3TURNOS", "3 Turnos · CN", true, LocalDate.of(2026, 5, 19)),
-        CP_3TURNOS("CP_3TURNOS", "3 Turnos · CP", true, LocalDate.of(2026, 5, 25));
+        CN_3TURNOS("CN_3TURNOS", "3 Turnos · CN", true, LocalDate.of(2026, 5, 19), false),
+        CP_3TURNOS("CP_3TURNOS", "3 Turnos · CP", true, LocalDate.of(2026, 5, 25), false),
+        GA_5243("GA_5243", "5×2/4×3 · GA", false, LocalDate.of(2027, 1, 4), true),
+        GB_5243("GB_5243", "5×2/4×3 · GB", false, LocalDate.of(2027, 1, 4), true),
+        HA_5243("HA_5243", "5×2/4×3 · HA", false, LocalDate.of(2027, 1, 4), true),
+        HB_5243("HB_5243", "5×2/4×3 · HB", false, LocalDate.of(2027, 1, 4), true);
 
         public final String id;
         public final String displayName;
         public final boolean isThreeShifts;
         public final LocalDate anchorDate;
+        public final boolean isFiveTwoFourThree;
 
         ShiftGroup(String id, String displayName, boolean isThreeShifts, LocalDate anchorDate) {
+            this(id, displayName, isThreeShifts, anchorDate, false);
+        }
+
+        ShiftGroup(String id, String displayName, boolean isThreeShifts, LocalDate anchorDate, boolean isFiveTwoFourThree) {
             this.id = id;
             this.displayName = displayName;
             this.isThreeShifts = isThreeShifts;
             this.anchorDate = anchorDate;
+            this.isFiveTwoFourThree = isFiveTwoFourThree;
         }
 
         public static ShiftGroup fromId(String id) {
@@ -116,8 +126,36 @@ public final class ShiftCalendarEngine {
 
     private ShiftCalendarEngine() {}
 
+    private static boolean isOfficialDayOffFor5243(LocalDate date) {
+        if (!GijonHolidaysEngine.isHoliday(date)) return false;
+        if (GijonHolidaysEngine.isPatronDay(date)) return false;
+        int m = date.getMonthValue();
+        int d = date.getDayOfMonth();
+        if (m == 12 && (d == 24 || d == 31)) return false;
+        return true;
+    }
+
     public static ShiftType getShift(LocalDate date, ShiftGroup group) {
         if (date == null || group == null) return ShiftType.L;
+        if (group.isFiveTwoFourThree) {
+            DayOfWeek dow = date.getDayOfWeek();
+            if (dow == DayOfWeek.SATURDAY || dow == DayOfWeek.SUNDAY || isOfficialDayOffFor5243(date)) {
+                return ShiftType.L;
+            }
+            long diffDays = ChronoUnit.DAYS.between(group.anchorDate, date);
+            long weekIdx = Math.floorDiv(diffDays, 7L);
+            int pos4 = (int) Math.floorMod(weekIdx, 4L);
+            boolean isG = (group == ShiftGroup.GA_5243 || group == ShiftGroup.GB_5243);
+            if (dow == DayOfWeek.FRIDAY) {
+                boolean worksFriday = isG ? (pos4 % 2 == 1) : (pos4 % 2 == 0);
+                if (!worksFriday) return ShiftType.L;
+            }
+            boolean isFirstHalf = (pos4 < 2);
+            boolean isSubA = (group == ShiftGroup.GA_5243 || group == ShiftGroup.HA_5243);
+            return isSubA
+                    ? (isFirstHalf ? ShiftType.M : ShiftType.T)
+                    : (isFirstHalf ? ShiftType.T : ShiftType.M);
+        }
         long diffDays = ChronoUnit.DAYS.between(group.anchorDate, date);
         if (group.isThreeShifts) {
             int cycleDay = (int) (((diffDays % 36) + 36) % 36);

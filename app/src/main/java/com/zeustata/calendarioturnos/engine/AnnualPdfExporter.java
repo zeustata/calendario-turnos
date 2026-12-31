@@ -295,11 +295,18 @@ public final class AnnualPdfExporter {
 
         // Leyenda visual con cuadritos de color reales
         float ly = footTop + 62f;
-        drawLegendSwatch(c, 56f, ly, "#0284C7", "M = Mañana (06:50–15:10)");
-        drawLegendSwatch(c, 260f, ly, "#16A34A", "T = Tarde (14:50–23:10)");
-        drawLegendSwatch(c, 456f, ly, "#312E81", "N = Noche (23:00–07:00)");
-        drawLegendSwatch(c, 654f, ly, "#FFFFFF", "D = Descanso");
-        drawLegendSwatch(c, 815f, ly, "#FEF08A", "29-S / Festivos");
+        if (group.isFiveTwoFourThree) {
+            drawLegendSwatch(c, 56f, ly, "#0284C7", "M = Mañana (07:00–15:00)");
+            drawLegendSwatch(c, 276f, ly, "#16A34A", "T = Tarde (15:00–23:00)");
+            drawLegendSwatch(c, 496f, ly, "#FFFFFF", "D = Descanso");
+            drawLegendSwatch(c, 680f, ly, "#FEF08A", "29-S / Festivos");
+        } else {
+            drawLegendSwatch(c, 56f, ly, "#0284C7", "M = Mañana (06:50–15:10)");
+            drawLegendSwatch(c, 260f, ly, "#16A34A", "T = Tarde (14:50–23:10)");
+            drawLegendSwatch(c, 456f, ly, "#312E81", "N = Noche (23:00–07:00)");
+            drawLegendSwatch(c, 654f, ly, "#FFFFFF", "D = Descanso");
+            drawLegendSwatch(c, 815f, ly, "#FEF08A", "29-S / Festivos");
+        }
 
         doc.finishPage(page);
 

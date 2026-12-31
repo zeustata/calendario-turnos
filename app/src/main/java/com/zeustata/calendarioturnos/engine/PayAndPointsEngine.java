@@ -212,6 +212,9 @@ public final class PayAndPointsEngine {
         if (date.getYear() != 2027) {
             return 0.0;
         }
+        if (group.isFiveTwoFourThree) {
+            return getPointsForDate5243(date, effectiveShift);
+        }
 
         int m = date.getMonthValue();
         int day = date.getDayOfMonth();
@@ -286,6 +289,50 @@ public final class PayAndPointsEngine {
         }
 
         return pts;
+    }
+
+    /**
+     * Motor oficial de puntos 2027 para Régimen 5×2 - 4×3 (Grupos GA, GB, HA, HB):
+     * - 2,0 p (amarillo): viernes en periodos no lectivos (verano y 24/31 dic), Cabalgata (5 ene),
+     *   Desfile Carnaval (8 feb), puentes festivos (28 jun, 11 oct, 7 dic) y Semana Grande (9-13 ago).
+     * - 1,5 p (azul): viernes lectivos (incl. 8 ene) y laborables de Semana Santa (22-24 mar).
+     * - 1,0 p (verde): laborables lunes-jueves de periodos no lectivos (4-7 ene, 24 jun-7 sep, 22-30 dic).
+     */
+    private static double getPointsForDate5243(LocalDate date, ShiftType effectiveShift) {
+        if (date == null || date.getYear() != 2027 || effectiveShift == null || !effectiveShift.isWorkDay()) {
+            return 0.0;
+        }
+        int m = date.getMonthValue();
+        int d = date.getDayOfMonth();
+        DayOfWeek dow = date.getDayOfWeek();
+
+        // Extraordinaria actividad (2,0 p · amarillo)
+        if ((m == 1 && d == 5)
+                || (m == 2 && d == 8)
+                || (m == 6 && d == 28)
+                || (m == 10 && d == 11)
+                || (m == 12 && (d == 7 || d == 24 || d == 31))
+                || inRange2027(date, 8, 9, 8, 13)) {
+            return 2.0;
+        }
+
+        // Semana Santa laborables (22-24 mar): 1,5 p · azul
+        if (inRange2027(date, 3, 22, 3, 24)) {
+            return 1.5;
+        }
+
+        boolean inSummerNonSchool = inRange2027(date, 6, 24, 9, 7);
+        boolean inWinterNonSchool = inRange2027(date, 1, 4, 1, 7) || inRange2027(date, 12, 22, 12, 30);
+
+        if (dow == DayOfWeek.FRIDAY) {
+            return inSummerNonSchool ? 2.0 : 1.5;
+        }
+
+        if (inSummerNonSchool || inWinterNonSchool) {
+            return 1.0;
+        }
+
+        return 0.0;
     }
 
     /**

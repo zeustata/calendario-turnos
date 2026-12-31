@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.30";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.31";
     // Control de acceso remoto (Firestore) gestionado por AccessControlManager
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
@@ -547,6 +547,9 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.31 (build 122) · 31/12/2026\n");
+        sb.append("• Activados los grupos GA, GB, HA y HB (régimen 5×2 · 4×3) con horarios 07:00–15:00 / 15:00–23:00, puntos oficiales 2027, jornada extra >4 h = 2 puntos y Anuario PDF adaptado.\n\n");
+
         sb.append("v0.7.30 (build 121) · 31/12/2026\n");
         sb.append("• Nuevo control de acceso en el ojo (👁) vinculado a cada móvil: pide solo un alias corto y tu grupo (sin PIN compartido ni datos personales). Una vez aprobado, queda vinculado.\n");
         sb.append("• Bloqueo dinámico de capturas (FLAG_SECURE): con el ojo abierto se bloquean capturas y grabación de pantalla; con el ojo cerrado puedes capturar el calendario con normalidad.\n\n");
@@ -556,9 +559,6 @@ public class MainActivity extends AppCompatActivity {
 
         sb.append("v0.7.28 (build 119) · 30/12/2026\n");
         sb.append("• Pulido visual en móvil (360 px): la fila «Puntos del mes» | «XX,XX € (acum.)» cabe ahora en una sola línea limpia, y «Pluses brutos estimados» gana holgura junto al botón de ojo (👁).\n\n");
-
-        sb.append("v0.7.27 (build 118) · 30/12/2026\n");
-        sb.append("• Al desbloquear el ojo (👁), en los meses de 2027+ que no son de cobro trimestral se añade ahora la fila informativa «Puntos del mes (cobro Abr/Jul/Oct/Ene)» con su importe acumulado.\n\n");
         sb.append("Historial completo disponible en CHANGELOG.md.");
         tvBody.setText(sb.toString());
 
@@ -910,8 +910,9 @@ public class MainActivity extends AppCompatActivity {
     private int[] getDefaultRefuerzoStart(LocalDate date, String code) {
         if (REF_PROLONG.equals(code)) {
             ShiftType st = getEffectiveShift(date);
-            if (st == ShiftType.M) return new int[]{15, 10};
-            if (st == ShiftType.T) return new int[]{23, 10};
+            boolean is5243 = currentGroup != null && currentGroup.isFiveTwoFourThree;
+            if (st == ShiftType.M) return is5243 ? new int[]{15, 0} : new int[]{15, 10};
+            if (st == ShiftType.T) return is5243 ? new int[]{23, 0} : new int[]{23, 10};
             if (st == ShiftType.N) return new int[]{7, 0};
         }
         return new int[]{23, 0};
@@ -1184,7 +1185,7 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
                 com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result calc =
-                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(date, fCode, range[0], range[1]);
+                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(date, fCode, range[0], range[1], currentGroup);
                 if (!calc.active) {
                     tvRefCalc.setText("2026: sin cálculo económico (activo desde 2027).");
                 } else {
@@ -1772,10 +1773,33 @@ public class MainActivity extends AppCompatActivity {
         View sheet = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_groups, null);
         ChipGroup cgTwo = sheet.findViewById(R.id.cg_two_shifts);
         ChipGroup cgThree = sheet.findViewById(R.id.cg_three_shifts);
+        ChipGroup cgFiveTwo = null;
+
+        if (sheet instanceof LinearLayout) {
+            LinearLayout rootGroups = (LinearLayout) sheet;
+            float d = getResources().getDisplayMetrics().density;
+            TextView tv5243 = new TextView(this);
+            tv5243.setText("GRUPOS G / H (5×2 · 4×3)");
+            tv5243.setTextColor(Color.parseColor("#7DD3FC"));
+            tv5243.setTextSize(11f);
+            tv5243.setTypeface(null, Typeface.BOLD);
+            LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            sLp.topMargin = (int) (14 * d);
+            sLp.bottomMargin = (int) (6 * d);
+            tv5243.setLayoutParams(sLp);
+            rootGroups.addView(tv5243);
+
+            cgFiveTwo = new ChipGroup(this);
+            rootGroups.addView(cgFiveTwo);
+        }
 
         for (ShiftGroup group : ShiftGroup.values()) {
             Chip chip = new Chip(this);
-            chip.setText(group.displayName.replace("2 Turnos · ", "").replace("3 Turnos · ", ""));
+            chip.setText(group.displayName
+                    .replace("2 Turnos · ", "")
+                    .replace("3 Turnos · ", "")
+                    .replace("5×2/4×3 · ", ""));
             chip.setCheckable(true);
             boolean isSelected = (group == currentGroup);
             chip.setChecked(isSelected);
@@ -1800,42 +1824,13 @@ public class MainActivity extends AppCompatActivity {
                 renderAll();
                 dialog.dismiss();
             });
-            if (group.isThreeShifts) {
+            if (group.isFiveTwoFourThree && cgFiveTwo != null) {
+                cgFiveTwo.addView(chip);
+            } else if (group.isThreeShifts) {
                 cgThree.addView(chip);
             } else {
                 cgTwo.addView(chip);
             }
-        }
-
-        if (sheet instanceof LinearLayout) {
-            LinearLayout rootGroups = (LinearLayout) sheet;
-            float d = getResources().getDisplayMetrics().density;
-            TextView tvSoon = new TextView(this);
-            tvSoon.setText("GRUPOS G / H (5×2 · 4×3) · PRÓXIMAMENTE");
-            tvSoon.setTextColor(Color.parseColor("#94A3B8"));
-            tvSoon.setTextSize(11f);
-            tvSoon.setTypeface(null, Typeface.BOLD);
-            LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            sLp.topMargin = (int) (14 * d);
-            sLp.bottomMargin = (int) (6 * d);
-            tvSoon.setLayoutParams(sLp);
-            rootGroups.addView(tvSoon);
-
-            ChipGroup cgSoon = new ChipGroup(this);
-            String[] soonGroups = {"GA", "GB", "HA", "HB"};
-            for (String sg : soonGroups) {
-                Chip chip = new Chip(this);
-                chip.setText(sg);
-                chip.setEnabled(false);
-                chip.setAlpha(0.55f);
-                chip.setTextColor(Color.parseColor("#CBD5E1"));
-                chip.setChipBackgroundColor(ColorStateList.valueOf(Color.parseColor("#1A94A3B8")));
-                chip.setChipStrokeWidth(1.5f);
-                chip.setChipStrokeColor(ColorStateList.valueOf(Color.parseColor("#4D94A3B8")));
-                cgSoon.addView(chip);
-            }
-            rootGroups.addView(cgSoon);
         }
 
         dialog.setContentView(sheet);
@@ -2547,7 +2542,7 @@ public class MainActivity extends AppCompatActivity {
                 String rangeStr = com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(rng[0])
                         + "–" + com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatTime(rng[1]);
                 com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result rc =
-                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(date, refuerzoCode, rng[0], rng[1]);
+                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(date, refuerzoCode, rng[0], rng[1], currentGroup);
                 if (rc.active) {
                     sb.append(" · ").append(rangeStr)
                             .append(" (").append(com.zeustata.calendarioturnos.engine.RefuerzoCalculator.formatDuration(rc.totalMinutes))
@@ -2615,7 +2610,7 @@ public class MainActivity extends AppCompatActivity {
                 int[] rng = getRefuerzoTimeRange(e.getKey());
                 if (rng == null) continue;
                 com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result rc =
-                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, e.getValue(), rng[0], rng[1]);
+                        com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, e.getValue(), rng[0], rng[1], currentGroup);
                 if (rc.active && rc.points > 0) {
                     sum += rc.points;
                 }
@@ -2700,7 +2695,7 @@ public class MainActivity extends AppCompatActivity {
                 try {
                     LocalDate rd = LocalDate.parse(e.getKey());
                     com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result rc =
-                            com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, e.getValue(), rng[0], rng[1]);
+                            com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, e.getValue(), rng[0], rng[1], currentGroup);
                     if (rc.active) {
                         refWithTime++;
                         refEuros += rc.totalAmount;
@@ -3239,7 +3234,7 @@ public class MainActivity extends AppCompatActivity {
                 try {
                     LocalDate rd = LocalDate.parse(key);
                     com.zeustata.calendarioturnos.engine.RefuerzoCalculator.Result rc =
-                            com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, code, rng[0], rng[1]);
+                            com.zeustata.calendarioturnos.engine.RefuerzoCalculator.calculate(rd, code, rng[0], rng[1], currentGroup);
                     withTime++;
                     totalEuros += rc.totalAmount;
                     totalPts += rc.points;

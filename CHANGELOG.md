@@ -1,5 +1,12 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.31 (build 122) — 2026-12-31
+- **Activados los grupos `GA`, `GB`, `HA` y `HB` (régimen `5×2 / 4×3`) (`ShiftCalendarEngine`, `PayAndPointsEngine`, `RefuerzoCalculator`, `MainActivity`, `AnnualPdfExporter`):**
+  - Turnos `M` (`07:00–15:00`) y `T` (`15:00–23:00`) en ciclo de 4 semanas cambiando cada 2 semanas (`GA`/`HA` empiezan `4–15 ene 2027` de Mañana; `GB`/`HB` de Tarde), lunes–jueves no festivos y viernes alternos (`H`: `8 ene`, `22 ene`, ..., `24 dic`; `G`: `15 ene`, `29 ene`, ..., `31 dic`).
+  - Motor oficial de puntos 2027 para `5×2 / 4×3` (`1 p` verde, `1,5 p` azul, `2 p` amarillo) verificado contra los cuadrantes oficiales `G` y `H`.
+  - Jornada extraordinaria `> 4 h` (`R`/`RE`) en `GA/GB/HA/HB` = **`2 puntos`** (confirmado sobre la hoja oficial; en `6×6` sigue en `1 punto`), hora por defecto de `PR` en `15:00` / `23:00` y leyenda de horarios adaptada en el Anuario PDF.
+  - **Seguridad `v0.7.30` 100 % intacta** (`AccessControlManager`, `FLAG_SECURE`, `R8` y misma firma APK).
+
 ## v0.7.30 (build 121) — 2026-12-31
 - **Control de acceso por dispositivo en el ojo (`👁`) vía Firebase Firestore (`AccessControlManager.java`, `MainActivity.java`):**
   - Sustituido el antiguo PIN fijo de 4 cifras por **solicitud con `alias + grupo`** vinculada a la huella SHA-256 del móvil (sin correo, DNI ni teléfono).

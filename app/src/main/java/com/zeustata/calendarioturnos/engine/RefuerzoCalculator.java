@@ -143,6 +143,11 @@ public final class RefuerzoCalculator {
     }
 
     public static Result calculate(LocalDate date, String code, int startMinutes, int endMinutes) {
+        return calculate(date, code, startMinutes, endMinutes, null);
+    }
+
+    public static Result calculate(LocalDate date, String code, int startMinutes, int endMinutes,
+                                   ShiftCalendarEngine.ShiftGroup group) {
         if (date == null || code == null || date.getYear() < MIN_ACTIVE_YEAR) {
             return new Result(false, 0, 0, 0, 0, 0, 0, 0, 0.0, 0.0, 0.0, "", 0.0, "", 0.0, "", 0.0);
         }
@@ -248,8 +253,10 @@ public final class RefuerzoCalculator {
             else if (totalMinutes <= 60) points = 0.5;
             else points = 1.0;
         } else {
-            // Punto 3.1: jornada extraordinaria estrictamente superior a 4 h (> 240 min) = 1 p en 6x6
-            points = (totalMinutes > 240) ? 1.0 : 0.0;
+            // Punto 3.1: jornada extraordinaria estrictamente superior a 4 h (> 240 min):
+            // 1,0 p en 6×6 y 2,0 p en 5×2-4×3 (Grupos G/H)
+            double extraPts = (group != null && group.isFiveTwoFourThree) ? 2.0 : 1.0;
+            points = (totalMinutes > 240) ? extraPts : 0.0;
         }
 
         return new Result(

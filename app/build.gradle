@@ -17,8 +17,8 @@ android {
         applicationId 'com.zeustata.calendarioturnos'
         minSdk 26
         targetSdk 36
-        versionCode 121
-        versionName "0.7.30"
+        versionCode 122
+        versionName "0.7.31"
         buildConfigField "String", "FIREBASE_API_KEY", "\"${firebaseApiKey}\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -1,5 +1,12 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.31 (build 122) — Activados Grupos `GA`, `GB`, `HA` y `HB` (`5×2 / 4×3`) — 2026-12-31
+- **Seguridad 100 % intacta:** cero modificaciones en `AccessControlManager.java`, `FLAG_SECURE`, reglas de Firestore, `panel_admin/`, `R8` ni firma APK (`SHA-256: 9d999d...`).
+- **`ShiftCalendarEngine.java`:** añadidos `GA_5243`, `GB_5243`, `HA_5243`, `HB_5243` (`isFiveTwoFourThree = true`, ancla lunes `2027-01-04`). Lunes–jueves no festivos (respetando San Miguel `29 sep`, Nochebuena `24 dic` para `H` y Nochevieja `31 dic` para `G`), sábados/domingos/festivos libres, viernes alternos (`H` semanas pares `8 ene`, `22 ene`, ...; `G` impares `15 ene`, `29 ene`, ...). Alternancia `M`/`T` cada 2 semanas (Opción 1: `4–15 ene` `GA/HA = M`, `GB/HB = T`; `18–29 ene` invertido; hacia atrás `31 dic 2026` confirma `GB = M`).
+- **`PayAndPointsEngine.java` (`getPointsForDate5243`):** motor oficial 2027 verificado fecha a fecha contra `GRUPO G · 2027` y `GRUPO H · 2027` (`2,0 p`: `5 ene`, `8 feb`, `28 jun`, `11 oct`, `7 dic`, `9–13 ago`, `24/31 dic` y viernes `24 jun–7 sep`; `1,5 p`: viernes lectivos incl. `8 ene` y `22–24 mar`; `1,0 p`: L–J de `4–7 ene`, `24 jun–7 sep`, `22–30 dic`).
+- **`RefuerzoCalculator.java` + `MainActivity.java` + `AnnualPdfExporter.java`:** `R`/`RE` `> 4 h` = **`2,0 p`** en `5×2/4×3` (`1,0 p` en `6×6`), `PR` con salida `15:00` (`M`) / `23:00` (`T`), selector de grupos activado (`GRUPOS G / H (5×2 · 4×3)`) y horarios `07:00–15:00` / `15:00–23:00` en el Anuario PDF.
+- **Versión:** `app/build.gradle` (`versionCode 122`, `versionName "0.7.31"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.31"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.30 (build 121) — Control de Acceso Remoto (Firebase) en el Ojo (`👁`) + `FLAG_SECURE` Dinámico + `R8` — 2026-12-31
 - **Proyecto Firebase (`calendario-turnos-gijon`, plan gratuito Spark `0 $/mes`):**
   - Firestore **`(default)`** en **`eur3`** (Modo de producción) con reglas publicadas y verificadas (`isAdmin()` exclusivo para `zeustata@gmail.com` verificado; en `solicitudes/{deviceId}`: `allow list: if isAdmin()`, `allow get: if true`, `allow create` solo `estado == 'pendiente'` con `alias`/`grupo`/`createdAt == request.time`, y `allow update, delete: if isAdmin()`).
