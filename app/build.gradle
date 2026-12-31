@@ -2,6 +2,13 @@ plugins {
     id 'com.android.application'
 }
 
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def firebaseApiKey = localProps.getProperty('firebase.apiKey', '')
+
 android {
     namespace 'com.zeustata.calendarioturnos'
     compileSdk 36
@@ -10,8 +17,9 @@ android {
         applicationId 'com.zeustata.calendarioturnos'
         minSdk 26
         targetSdk 36
-        versionCode 120
-        versionName "0.7.29"
+        versionCode 121
+        versionName "0.7.30"
+        buildConfigField "String", "FIREBASE_API_KEY", "\"${firebaseApiKey}\""
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -26,7 +34,9 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
             minifyEnabled false

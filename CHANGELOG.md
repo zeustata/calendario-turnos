@@ -1,5 +1,12 @@
 # CHANGELOG — CalendarioDeTurno Gijón
 
+## v0.7.30 (build 121) — 2026-12-31
+- **Control de acceso por dispositivo en el ojo (`👁`) vía Firebase Firestore (`AccessControlManager.java`, `MainActivity.java`):**
+  - Sustituido el antiguo PIN fijo de 4 cifras por **solicitud con `alias + grupo`** vinculada a la huella SHA-256 del móvil (sin correo, DNI ni teléfono).
+  - Conexión directa por **Firestore REST API** (cero dependencias externas, cero sobrepeso en el APK), caché offline de **30 días** para dispositivos aprobados y revocación/reseteo instantáneo desde el panel privado del administrador.
+- **Bloqueo dinámico de capturas (`FLAG_SECURE`):** con el ojo **`👁`** abierto, Android bloquea capturas de pantalla, grabación y vista en apps recientes; con el ojo cerrado (o al salir en `onStop()`), las capturas del calendario vuelven a permitirse.
+- **Ofuscación `R8` en compilación *release*** (`app/build.gradle` + `app/proguard-rules.pro`).
+
 ## v0.7.29 (build 120) — 2026-12-30
 - **Ojo (`👁`) protege TODOS los importes en `€` y los puntos (`MainActivity.java`, `activity_main.xml`):**
   - Con el ojo cerrado (por defecto y al salir de la app en `onStop()`), quedan ocultos **todos los importes en `€`** (total, barra, filas, desgloses KPI, detalle del día y `Productividades aplicadas · Ver ▾`) **y todos los puntos/productividad** (`+1 / +1.5 / +2`, `Puntos ⓘ`, `Puntos del mes`, `Productividad Lineal/Variable`).

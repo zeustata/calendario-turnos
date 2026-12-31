@@ -88,8 +88,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_GROUP = "selected_group";
     private static final String KEY_UNCHECKED_POINTS = "unchecked_point_dates";
     private static final String KEY_LAST_CHANGELOG_VERSION = "last_changelog_prompt_version";
-    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.29";
-    private static final String MONEY_PIN_SHA256 = "1390be8dcd7a201c1d032cd0a4740e39f3cbd5216c54d0ea2c7f888685a06eec";
+    private static final String CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.30";
+    // Control de acceso remoto (Firestore) gestionado por AccessControlManager
     private static final String KEY_ONBOARDING_SEEN = "has_seen_onboarding_v1";
     private static final String TUTORIAL_VIDEO_URL = "https://zeustata.github.io/calendario-turnos/tutorial.html";
     private static final String KEY_ABSENCES = "day_absences_map";
@@ -547,6 +547,10 @@ public class MainActivity extends AppCompatActivity {
 
         tvTitle.setText("Novedades · v" + BuildConfig.VERSION_NAME + " (Fase Beta)");
         StringBuilder sb = new StringBuilder();
+        sb.append("v0.7.30 (build 121) · 31/12/2026\n");
+        sb.append("• Nuevo control de acceso en el ojo (👁) vinculado a cada móvil: pide solo un alias corto y tu grupo (sin PIN compartido ni datos personales). Una vez aprobado, queda vinculado.\n");
+        sb.append("• Bloqueo dinámico de capturas (FLAG_SECURE): con el ojo abierto se bloquean capturas y grabación de pantalla; con el ojo cerrado puedes capturar el calendario con normalidad.\n\n");
+
         sb.append("v0.7.29 (build 120) · 30/12/2026\n");
         sb.append("• El botón de ojo (👁) vuelve a protegerlo TODO: con el ojo cerrado se ocultan todos los importes en € y los puntos/productividad (barra, desgloses y tarifas). Se vuelve a bloquear al salir de la app.\n\n");
 
@@ -555,9 +559,6 @@ public class MainActivity extends AppCompatActivity {
 
         sb.append("v0.7.27 (build 118) · 30/12/2026\n");
         sb.append("• Al desbloquear el ojo (👁), en los meses de 2027+ que no son de cobro trimestral se añade ahora la fila informativa «Puntos del mes (cobro Abr/Jul/Oct/Ene)» con su importe acumulado.\n\n");
-
-        sb.append("v0.7.26 (build 117) · 30/12/2026\n");
-        sb.append("• Ojo (👁) con código SHA-256 y auto-bloqueo al pasar a segundo plano.\n\n");
         sb.append("Historial completo disponible en CHANGELOG.md.");
         tvBody.setText(sb.toString());
 
@@ -1544,6 +1545,11 @@ public class MainActivity extends AppCompatActivity {
         if (btnToggleMoneyEye != null) {
             btnToggleMoneyEye.setText(moneyUnlocked ? "🙈" : "👁");
         }
+        if (moneyUnlocked) {
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        } else {
+            getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        }
     }
 
     private String fmtMoney(double amount) {
@@ -1569,35 +1575,102 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void promptMoneyPin(Runnable onUnlocked) {
-        float d = getResources().getDisplayMetrics().density;
-        android.widget.EditText input = new android.widget.EditText(this);
-        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(4)});
-        input.setHint("Código de 4 cifras");
-        input.setGravity(Gravity.CENTER);
-        input.setTextSize(18f);
-        input.setPadding((int) (16 * d), (int) (14 * d), (int) (16 * d), (int) (14 * d));
+        if (isFinishing() || isDestroyed()) return;
+        Toast.makeText(this, "Comprobando permiso...", Toast.LENGTH_SHORT).show();
+        AccessControlManager.checkStatus(this, res -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (res.status == AccessControlManager.Status.ACTIVO) {
+                moneyUnlocked = true;
+                updateMoneyEyeIcon();
+                renderCalendarGrid();
+                renderStats();
+                if (selectedDate != null) renderDayDetail(selectedDate);
+                if (onUnlocked != null) onUnlocked.run();
+                return;
+            }
+            if (res.status == AccessControlManager.Status.PENDIENTE) {
+                String info = res.alias.isEmpty() ? "" : (" (" + res.alias + (res.grupo.isEmpty() ? "" : " · " + res.grupo) + ")");
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("Solicitud pendiente")
+                        .setMessage("Tu solicitud" + info + " está enviada y pendiente de aprobación por el administrador.\n\nEn cuanto te apruebe, pulsa de nuevo el ojo para ver euros y puntos.")
+                        .setNegativeButton("Cerrar", null)
+                        .setPositiveButton("Reintentar", (d, w) -> promptMoneyPin(onUnlocked))
+                        .show();
+                return;
+            }
+            if (res.status == AccessControlManager.Status.BLOQUEADO) {
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("Acceso no autorizado")
+                        .setMessage("Este móvil no tiene permiso para visualizar euros ni puntos. El calendario y el Anuario PDF siguen disponibles con normalidad.")
+                        .setPositiveButton("Entendido", null)
+                        .show();
+                return;
+            }
+            if (res.errorMessage != null && res.fromCache) {
+                Toast.makeText(this, res.errorMessage, Toast.LENGTH_LONG).show();
+                return;
+            }
+            showAccessRequestDialog(onUnlocked);
+        });
+    }
 
-        android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
-                .setTitle("Mostrar importes y puntos")
-                .setMessage("Introduce el código para visualizar los importes en € y los puntos.")
-                .setView(input)
+    private void showAccessRequestDialog(Runnable onUnlocked) {
+        if (isFinishing() || isDestroyed()) return;
+        float d = getResources().getDisplayMetrics().density;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (20 * d), (int) (10 * d), (int) (20 * d), (int) (4 * d));
+
+        android.widget.EditText etAlias = new android.widget.EditText(this);
+        etAlias.setHint("Alias corto (ej. Carlos)");
+        etAlias.setSingleLine(true);
+        etAlias.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(40)});
+        box.addView(etAlias);
+
+        android.widget.EditText etGrupo = new android.widget.EditText(this);
+        etGrupo.setHint("Grupo (ej. 2T, 3T...)");
+        etGrupo.setSingleLine(true);
+        etGrupo.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(12)});
+        if (currentGroup != null && currentGroup.displayName != null) {
+            String g = currentGroup.displayName.length() > 12
+                    ? currentGroup.displayName.substring(0, 12)
+                    : currentGroup.displayName;
+            etGrupo.setText(g);
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = (int) (10 * d);
+        box.addView(etGrupo, lp);
+
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Solicitar acceso a € y puntos")
+                .setMessage("Escribe solo tu alias y grupo (sin correo, DNI ni teléfono). Una vez aprobado, este móvil quedará vinculado.")
+                .setView(box)
                 .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Desbloquear", (dialog, which) -> {
-                    String entered = input.getText() != null ? input.getText().toString().trim() : "";
-                    if (MONEY_PIN_SHA256.equals(sha256Hex(entered))) {
-                        moneyUnlocked = true;
-                        updateMoneyEyeIcon();
-                        renderCalendarGrid();
-                        renderStats();
-                        if (selectedDate != null) renderDayDetail(selectedDate);
-                        if (onUnlocked != null) onUnlocked.run();
-                    } else {
-                        Toast.makeText(this, "Código incorrecto.", Toast.LENGTH_SHORT).show();
-                    }
+                .setPositiveButton("Enviar solicitud", (dialog, which) -> {
+                    String alias = etAlias.getText() != null ? etAlias.getText().toString().trim() : "";
+                    String grupo = etGrupo.getText() != null ? etGrupo.getText().toString().trim() : "";
+                    AccessControlManager.submitRequest(this, alias, grupo, submitRes -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (submitRes.errorMessage != null) {
+                            Toast.makeText(this, submitRes.errorMessage, Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        if (submitRes.status == AccessControlManager.Status.ACTIVO) {
+                            moneyUnlocked = true;
+                            updateMoneyEyeIcon();
+                            renderCalendarGrid();
+                            renderStats();
+                            if (selectedDate != null) renderDayDetail(selectedDate);
+                            if (onUnlocked != null) onUnlocked.run();
+                        } else if (submitRes.status == AccessControlManager.Status.BLOQUEADO) {
+                            Toast.makeText(this, "Este móvil no tiene acceso autorizado.", Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(this, "Solicitud enviada. Pendiente de aprobación.", Toast.LENGTH_LONG).show();
+                        }
+                    });
                 })
-                .create();
-        dlg.show();
+                .show();
     }
 
     private void showRatesBottomSheet() {

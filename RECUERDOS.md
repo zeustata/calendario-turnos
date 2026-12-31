@@ -1,5 +1,21 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## ⭐ v0.7.30 (build 121) — Control de Acceso Remoto (Firebase) en el Ojo (`👁`) + `FLAG_SECURE` Dinámico + `R8` — 2026-12-31
+- **Proyecto Firebase (`calendario-turnos-gijon`, plan gratuito Spark `0 $/mes`):**
+  - Firestore **`(default)`** en **`eur3`** (Modo de producción) con reglas publicadas y verificadas (`isAdmin()` exclusivo para `zeustata@gmail.com` verificado; en `solicitudes/{deviceId}`: `allow list: if isAdmin()`, `allow get: if true`, `allow create` solo `estado == 'pendiente'` con `alias`/`grupo`/`createdAt == request.time`, y `allow update, delete: if isAdmin()`).
+  - Authentication con **Google** habilitado (`zeustata@gmail.com`). App Web **`Panel Admin Turnos`** y App Android **`com.zeustata.calendarioturnos`** registradas (`google-services.json` descargado en local).
+- **Mini-panel privado de administración (`panel_admin/index.html`):**
+  - Publicado gratis en **Firebase Hosting**: **`https://calendario-turnos-gijon.web.app`** (con `firebase.json` + `.firebaserc` y cabeceras `noindex, nofollow`, `nosniff`, `DENY`).
+  - Panel web responsive (`360 px`) con login Google exclusivo de `zeustata@gmail.com`, escucha en tiempo real, contadores (`Pendientes`/`Activos`/`Bloqueados`), pestañas, buscador y botones **`✓ Aprobar`**, **`✕ Rechazar` / `🚫 Bloquear`** y **`↻ Resetear`**.
+- **App Android (`AccessControlManager.java` + `MainActivity.java`):**
+  - Eliminado el antiguo PIN compartido (`MONEY_PIN_SHA256`).
+  - Integración ligera vía **Firestore REST API** (`HttpURLConnection`, 0 librerías nuevas, 0 sobrepeso APK) con huella SHA-256 del `ANDROID_ID` (32 hex), caché offline de **30 días** y revocación/reseteo remoto instantáneo.
+  - **`FLAG_SECURE` dinámico** en `updateMoneyEyeIcon()`: se activa únicamente mientras `moneyUnlocked == true` y se limpia al cerrar el ojo o en `onStop()`.
+  - Verificado extremo a extremo en **tablet real** (solicitud → aprobación en `panel_admin` → desbloqueo → bloqueo de capturas OK).
+- **Endurecimiento *release* (`R8`):** activado `minifyEnabled true` + `shrinkResources true` en `app/build.gradle` con `app/proguard-rules.pro`.
+- **Infografía compartible:** `infografia_proteccion_euros_puntos.html` / `.png` (vertical, sin datos privados, enviada a Telegram).
+- **Versión:** `app/build.gradle` (`versionCode 121`, `versionName "0.7.30"`), `CURRENT_CHANGELOG_PROMPT_VERSION = "0.7.30"`, `CHANGELOG.md`.
+
 ## ⭐ v0.7.29 (build 120) — Ojo (`👁`) Protege TODOS los Euros y Puntos (Opción A) — 2026-12-30
 - **`MainActivity.java` + `activity_main.xml`:**
   - `fmtMoney(double)` y `fmtPointMoney(double)` devuelven `"•••,•• €"` cuando `!moneyUnlocked`.
