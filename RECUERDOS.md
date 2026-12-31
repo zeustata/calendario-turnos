@@ -1,5 +1,15 @@
 # MEMORIA Y RECUERDOS DEL PROYECTO (CALENDARIO DE TURNOS)
 
+## 📌 Pendiente para Otra Sesión — Régimen `5×2` (Jefes, Oficinas y Notificadores) — 2026-12-31
+- **Estado:** Anotado para implementar otro día (sin empezar aún).
+- **Perfiles incluidos:**
+  - **Jefes y Oficinas:** solo **Mañana (`M`)**.
+  - **Notificadores:** **Mañana (`M`) y Tarde (`T`)**.
+- **Referencia de puntos ya guardada** (`captura_20261230_142512.jpg`):
+  - **Verde (`1 p`):** viernes (todos) y días laborables de periodos no lectivos.
+  - **Amarillo (`2 p`):** Cabalgata de Reyes, Desfile de Carnaval, Semana Grande y jornadas extraordinarias `> 4 h` (`2 p`).
+- **Confirmación cerrada de `v0.7.31`:** Lendo confirmó el `2026-12-31` que `GA / GB / HA / HB` (`5×2 / 4×3`) cuadran correctamente.
+
 ## ⭐ v0.7.31 (build 122) — Activados Grupos `GA`, `GB`, `HA` y `HB` (`5×2 / 4×3`) — 2026-12-31
 - **Seguridad 100 % intacta:** cero modificaciones en `AccessControlManager.java`, `FLAG_SECURE`, reglas de Firestore, `panel_admin/`, `R8` ni firma APK (`SHA-256: 9d999d...`).
 - **`ShiftCalendarEngine.java`:** añadidos `GA_5243`, `GB_5243`, `HA_5243`, `HB_5243` (`isFiveTwoFourThree = true`, ancla lunes `2027-01-04`). Lunes–jueves no festivos (respetando San Miguel `29 sep`, Nochebuena `24 dic` para `H` y Nochevieja `31 dic` para `G`), sábados/domingos/festivos libres, viernes alternos (`H` semanas pares `8 ene`, `22 ene`, ...; `G` impares `15 ene`, `29 ene`, ...). Alternancia `M`/`T` cada 2 semanas (Opción 1: `4–15 ene` `GA/HA = M`, `GB/HB = T`; `18–29 ene` invertido; hacia atrás `31 dic 2026` confirma `GB = M`).
